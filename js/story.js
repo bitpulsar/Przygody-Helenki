@@ -1,0 +1,51 @@
+// FABUŁA: co się dzieje przy rozmowie z postaciami i otwieraniu skrzyni.
+import { G } from './state.js';
+import { TOTAL_STARS, FLOWERS_NEEDED } from './data/items.js';
+import { lines } from './data/dialogs.js';
+import { say, hud, ending, vars } from './ui.js';
+import { jingle } from './audio.js';
+
+const L = key => lines(key, vars());
+
+export function talk(npc) {
+  const S = G.S;
+  switch (npc.id) {
+    case 'mama':
+      if (S.q.mama === 0) { S.q.mama = 1; say(L('mamaStart'), hud); }
+      else if (S.q.mama === 1 && S.inv.flower >= FLOWERS_NEEDED) {
+        S.inv.flower -= FLOWERS_NEEDED; S.q.mama = 2; S.inv.cookie++;
+        jingle(); say(L('mamaDone'), hud);
+      }
+      else if (S.q.mama === 1) say(L('mamaProgress'));
+      else say(L('mamaAfter'));
+      break;
+
+    case 'cat':
+      if (S.inv.ball) {
+        S.inv.ball = 0; S.q.cat = 2; S.stars++;
+        jingle(); say(L('catGive'), () => { hud(); checkWin(); });
+      }
+      else if (S.q.cat === 2) say(L('catAfter'));
+      else { S.q.cat = 1; say(L('catStart'), hud); }
+      break;
+
+    case 'dog':
+      say(L('dog'));
+      break;
+  }
+}
+
+export function chest() {
+  const S = G.S;
+  if (S.open) return say(L('chestEmpty'));
+  if (!S.inv.key) return say(L('chestLocked'));
+  S.inv.key = 0; S.open = true; S.q.chest = 2; S.inv.telescope = 1;
+  jingle();
+  const ls = L('chestOpen');
+  if (S.stars < TOTAL_STARS) ls.push(...L('chestNeedStars'));
+  say(ls, () => { hud(); checkWin(); });
+}
+
+export function checkWin() {
+  if (G.S.inv.telescope && G.S.stars >= TOTAL_STARS && !G.ended) say(L('win'), ending);
+}

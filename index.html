@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Przygody Helenki</title>
+<meta name="description" content="Pikselowa gra przygodowa dla Helenki: gwiazdki, dom i park.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+
+</head>
+<body>
+<header class="band"><div style="max-width:1100px;margin:0 auto">
+<h1>Gwiezdna przygoda</h1>
+<p class="sub">Bohaterka: <b id="hName">Helena</b>. Zbierz gwiazdki w domu i w parku, pomóż mamie i Mruczkowi i odkryj, co kryje skrzynia.</p>
+</div></header>
+
+<main class="band" style="padding-top:0">
+<div class="wrap">
+ <section class="console" aria-label="Gra">
+  <div class="screen">
+   <canvas id="game" width="224" height="160"></canvas>
+   <div class="flash" id="flash"></div>
+   <div class="dlg" id="dlg" role="dialog" aria-live="polite"><b id="dlgN"></b><span id="dlgT"></span><i>dalej ▸</i></div>
+  </div>
+  <div class="pad">
+   <div class="dpad">
+    <button class="u" data-d="up" aria-label="Do góry">▲</button>
+    <button class="l" data-d="left" aria-label="W lewo">◀</button>
+    <span class="c"></span>
+    <button class="r" data-d="right" aria-label="W prawo">▶</button>
+    <button class="d" data-d="down" aria-label="W dół">▼</button>
+   </div>
+   <button class="abtn" id="abtn" aria-label="Dalej">A</button>
+  </div>
+  <p class="hint">Idź na postać, żeby porozmawiać. Na komputerze: strzałki lub WASD, spacja = dalej.</p>
+ </section>
+
+ <aside class="side">
+  <div class="card"><h2>Gwiazdki</h2><div class="stars"><canvas class="ico" id="icoStar" width="8" height="8"></canvas><span id="starN">0 / 9</span></div></div>
+  <div class="card"><h2>Plecak</h2><div class="bag" id="bag"></div></div>
+  <div class="card"><h2>Zadania</h2><ul class="q" id="quests"></ul></div>
+  <div class="btns"><button class="btn" id="bLook">Zmień wygląd</button><button class="btn" id="bReset">Zacznij od nowa</button></div>
+ </aside>
+</div>
+</main>
+
+<div class="modal" id="creator" role="dialog" aria-label="Stwórz bohaterkę">
+ <div class="box">
+  <h2>Stwórz bohaterkę</h2>
+  <canvas id="prev" width="12" height="16"></canvas>
+  <div>
+   <div class="opt"><span>Imię</span><input id="nm" maxlength="14" value="Helena"></div>
+   <div class="opt"><span>Włosy</span><div class="sw" id="swHair"></div></div>
+   <div class="opt"><span>Fryzura</span><div class="sw" id="swStyle"></div></div>
+   <div class="opt"><span>Skóra</span><div class="sw" id="swSkin"></div></div>
+   <div class="opt"><span>Ubranko</span><div class="sw" id="swOut"></div></div>
+   <div class="opt"><span>Okulary</span><div class="sw" id="swGl"></div></div>
+   <button class="btn main" id="bGo" style="width:100%;margin-top:6px">Gotowe – gramy!</button>
+  </div>
+ </div>
+</div>
+
+<div class="modal" id="ending" role="dialog" aria-label="Koniec">
+ <div class="end">
+  <canvas id="sky" width="320" height="240"></canvas>
+  <h2>Brawo!</h2>
+  <p id="endT"></p>
+  <button class="btn main" id="bAgain">Zagraj jeszcze raz</button>
+ </div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

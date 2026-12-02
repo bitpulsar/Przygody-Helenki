@@ -1,0 +1,68 @@
+# Przygody Helenki
+
+Pikselowa gra przygodowa dla Helenki. Bohaterka zbiera gwiazdki w domu i w parku, pomaga mamie i kotu Mruczkowi, otwiera skrzynię skarbów i na koniec patrzy przez teleskop w gwiazdy.
+
+Gra to czysty HTML, CSS i JavaScript (moduły ES). Nie trzeba niczego budować ani instalować bibliotek.
+
+## Uruchomienie lokalnie
+
+Moduły ES nie działają po otwarciu pliku dwuklikiem (`file://`), więc potrzebny jest mały serwer lokalny.
+
+**Sposób 1: VS Code + Live Server (najprościej)**
+1. Zainstaluj polecane rozszerzenie *Live Server* (VS Code samo je zaproponuje).
+2. Kliknij prawym na `index.html` i wybierz **Open with Live Server**.
+
+**Sposób 2: terminal (wymaga Node.js)**
+```bash
+npm start
+```
+Następnie otwórz http://localhost:5500.
+
+**Sposób 3: Python**
+```bash
+python -m http.server 5500
+```
+
+Grę można też otworzyć na tablecie w tej samej sieci Wi-Fi pod adresem `http://<IP-komputera>:5500`.
+
+## Publikacja na GitHub Pages
+
+W repozytorium jest gotowy workflow `.github/workflows/pages.yml`.
+
+1. Wypchnij kod na gałąź `main`.
+2. Na GitHubie wejdź w **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+3. Po każdym `git push` gra sama się opublikuje pod adresem `https://<login>.github.io/<nazwa-repo>/`.
+
+## Struktura
+
+```
+index.html            – szkielet strony (ekran gry, pad, panel, okna)
+css/style.css         – wygląd strony
+js/
+  main.js             – start i pętla gry
+  config.js           – rozmiar kafelka, widoku, prędkość
+  state.js            – stan gry, zapis wyglądu postaci
+  game.js             – ruch, zbieranie, drzwi
+  story.js            – fabuła: rozmowy, skrzynia, wygrana
+  render.js           – rysowanie klatki
+  tiles.js            – grafika kafelków
+  sprites.js          – grafika postaci i przedmiotów, opcje kreatora
+  ui.js               – panel, dialogi, kreator, ekran końcowy
+  input.js            – klawiatura i pad dotykowy
+  audio.js            – dźwięki 8-bit
+  data/
+    maps.js           – mapy, przejścia między nimi, start
+    items.js          – przedmioty i postacie na mapach
+    dialogs.js        – wszystkie teksty
+```
+
+## Jak rozbudować grę
+
+- **Zmiana tekstów:** `js/data/dialogs.js`. Można używać `{name}`, `{stars}`, `{total}`, `{flowers}` i `{need}`.
+- **Nowy przedmiot na mapie:** dopisz `['out', x, y, 'star']` w `js/data/items.js`. Licznik gwiazdek przelicza się sam.
+- **Nowa mapa** (np. plac zabaw):
+  1. Dopisz tablicę wierszy w `MAPS` (`js/data/maps.js`).
+  2. Dodaj znak drzwi i dopisz dwa wpisy w `DOORS`: tam i z powrotem.
+  3. Jeśli używasz nowych kafelków, narysuj je w `js/tiles.js`. Te, przez które nie da się przejść, dopisz do `SOLID`.
+- **Nowa postać:** wpis w `NPCS` (`items.js`), wygląd w `NPC_LOOK` / `ANIM` (`sprites.js`) i reakcja w `talk()` (`story.js`).
+- **Nowy wygląd bohaterki** (np. kolor czy fryzura): `OPT` i `HAIRX` w `js/sprites.js`.

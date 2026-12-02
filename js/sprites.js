@@ -1,0 +1,94 @@
+// GRAFIKA PIKSELOWA – szablony z literami, każda litera to kolor z palety.
+// '.' = przezroczysty piksel.
+
+// Bohaterka: głowa (8 wierszy) + tułów (5) + nogi (3) = 16×12 pikseli.
+const HEAD = {
+  down: ['...hhhhhh...', '..hhhhhhhh..', '.hhhhhhhhhh.', '.hhsssssshh.', '.hsessssesh.', '.hssssssssh.', '..spssssps..', '...ssssss...'],
+  up:   ['...hhhhhh...', '..hhhhhhhh..', '.hhhhhhhhhh.', '.hhhhhhhhhh.', '.hhhhhhhhhh.', '.hhhhhhhhhh.', '..hhhhhhhh..', '...ssssss...'],
+  side: ['...hhhhhh...', '..hhhhhhhh..', '.hhhhhhhhhh.', '.hhhhsssss..', '.hhhssssess.', '.hhhsssssss.', '..hhssspss..', '...ssssss...'],
+};
+const BODY = ['..oooooooo..', '.soooooooos.', '.soooooooos.', '..oddddddo..', '.oooooooooo.'];
+const LEGS = [
+  ['...ss..ss...', '...ss..ss...', '...kk..kk...'],
+  ['..ss....ss..', '..s......s..', '..kk....kk..'],
+];
+// Dodatkowe piksele włosów dla fryzur: [wiersz, kolumna]
+const HAIRX = {
+  kucyki: {
+    down: [[2,0],[3,0],[4,0],[5,0],[2,11],[3,11],[4,11],[5,11]],
+    up:   [[2,0],[3,0],[4,0],[5,0],[2,11],[3,11],[4,11],[5,11]],
+    side: [[3,0],[4,0],[5,0],[6,0]],
+  },
+  dlugie: {
+    down: [[4,1],[5,1],[6,1],[7,1],[8,1],[4,10],[5,10],[6,10],[7,10],[8,10],[6,2],[7,2],[6,9],[7,9]],
+    up:   [[7,2],[7,3],[7,4],[7,5],[7,6],[7,7],[7,8],[7,9],[8,3],[8,4],[8,5],[8,6],[8,7],[8,8],[9,4],[9,5],[9,6],[9,7]],
+    side: [[6,1],[7,1],[7,2],[8,1],[8,2],[9,2],[6,0],[7,0]],
+  },
+  krotkie: { down: [], up: [], side: [] },
+};
+
+export function shade(hex, f) {
+  const n = parseInt(hex.slice(1), 16);
+  return 'rgb(' + [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.round(v * f)).join(',') + ')';
+}
+
+export function person(dir, frame, c) {
+  const key = dir === 'left' || dir === 'right' ? 'side' : dir;
+  const g = [...HEAD[key], ...BODY, ...LEGS[frame]].map(r => r.split(''));
+  for (const [r, cc] of HAIRX[c.style][key]) {
+    if (r < g.length && (g[r][cc] === '.' || key === 'up' || (c.style === 'dlugie' && r >= 7))) g[r][cc] = 'h';
+  }
+  if (c.gl && key !== 'up') {
+    const cells = key === 'down' ? [[4,2],[4,4],[4,7],[4,9],[3,3],[3,8]] : [[4,6],[4,8],[3,7],[4,9]];
+    for (const [r, cc] of cells) g[r][cc] = 'g';
+  }
+  return g;
+}
+
+export function personPal(c) {
+  return { h: c.hair, s: c.skin, e: '#2a1a2e', p: '#f39ab0', o: c.out, d: shade(c.out, 0.72), k: '#4a2e3a', g: '#1b1b2b' };
+}
+
+// Rysuje szablon na kontekście canvas; flip = odbicie w poziomie.
+export function blit(ctx, g, x, y, pal, flip) {
+  for (let r = 0; r < g.length; r++) {
+    const row = g[r];
+    for (let i = 0; i < row.length; i++) {
+      const ch = row[i];
+      if (ch === '.' || !pal[ch]) continue;
+      ctx.fillStyle = pal[ch];
+      ctx.fillRect(x + (flip ? row.length - 1 - i : i), y + r, 1, 1);
+    }
+  }
+}
+
+// Postacie poboczne
+export const ANIM = {
+  cat: ['..o.....o...', '..oo...oo...', '..ooooooo...', '..oeoooeo...', '..ooopooo..o', '...ooooo...o', '..ooooooo.o.', '..ooooooooo.', '..ooooooo...', '..o.o.o.o...'],
+  dog: ['.bb....bb...', 'bbbbbbbbbb..', 'bbewbbewbb..', '.bbbbbbbbb..', '..bbnnbb....', '...bbbb.....', '..bbbbbbbb.b', '..bbbbbbbbbb', '..bbbbbbbb..', '..b.b..b.b..'],
+};
+export const NPC_LOOK = {
+  mama: { cfg: { style: 'dlugie', gl: false }, pal: { h: '#6b3f22', s: '#f3cfb3', e: '#2a1a2e', p: '#f39ab0', o: '#46b07a', d: '#2f8a5c', k: '#4a2e3a' } },
+  cat:  { pal: { o: '#f0974a', e: '#2a1a2e', p: '#ff9fb5' } },
+  dog:  { pal: { b: '#a8713f', e: '#2a1a2e', w: '#fff', n: '#2a1a2e' } },
+};
+
+// Przedmioty 8×8
+export const ITEM = {
+  star:      ['...yy...', '...yy...', 'yyyyyyyy', '.yyyyyy.', '..yyyy..', '.yy..yy.', 'yy....yy', '........'],
+  flower:    ['..p..p..', '.ppyypp.', '..pyyp..', '..p..p..', '...g....', '..gg.g..', '...gg...', '...g....'],
+  ball:      ['..rrrr..', '.rrwwrr.', 'rrwwrrrr', 'rrrrrrrr', 'wwwwwwww', 'rrrrrrrr', '.rrrrrr.', '..rrrr..'],
+  key:       ['.yyy....', 'y...y...', 'y...y...', '.yyyyyyy', '......y.', '.....yy.', '......y.', '........'],
+  cookie:    ['..bbbb..', '.bbcbbb.', 'bbbbbcbb', 'bcbbbbbb', 'bbbbcbbb', '.bbbbbb.', '..bbbb..', '........'],
+  telescope: ['......tt', '.....ttt', '....ttt.', '...ttt..', '..ttt...', '...l....', '..l.l...', '.l...l..'],
+};
+export const IPAL = { y: '#ffd23f', p: '#ff7eb6', g: '#3fae5a', r: '#e5484d', w: '#ffffff', b: '#d39a5a', c: '#6b3f1f', t: '#6b7cf0', l: '#8a6a4a' };
+
+// Opcje w kreatorze postaci
+export const OPT = {
+  hair:  ['#f2c45a', '#b9772f', '#6b3f22', '#2e2024', '#d4602a'],
+  style: [['kucyki', 'Kucyki'], ['dlugie', 'Długie'], ['krotkie', 'Krótkie']],
+  skin:  ['#f8dcc6', '#eab792', '#c98d62', '#8d5a3c'],
+  out:   ['#ff6fae', '#8a5cf0', '#1fb6a8', '#e5484d', '#f2b632', '#3b82f6'],
+  gl:    [[false, 'Bez'], [true, 'Z okularami']],
+};

@@ -1,0 +1,10 @@
+{
+  "name": "przygody-helenki",
+  "version": "1.0.0",
+  "description": "Pikselowa gra przygodowa dla Helenki",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "npx --yes serve -l 5500 ."
+  }
+}
