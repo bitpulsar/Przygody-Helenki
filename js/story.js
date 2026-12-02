@@ -3,7 +3,7 @@ import { G } from './state.js';
 import { TOTAL_STARS, FLOWERS_NEEDED } from './data/items.js';
 import { lines } from './data/dialogs.js';
 import { say, hud, ending, vars } from './ui.js';
-import { jingle } from './audio.js';
+import { beep, jingle } from './audio.js';
 
 const L = key => lines(key, vars());
 
@@ -42,6 +42,12 @@ export function talk(npc) {
       say(L('dog'));
       break;
   }
+}
+
+// Rzeczy w domu: krótki tekst po wejściu w nie (mikrofon jeszcze gra melodyjkę).
+export function look(key) {
+  if (key === 'mic') jingle(); else beep(440, 0.08, 'triangle');
+  say(L(key));
 }
 
 export function chest() {

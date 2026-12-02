@@ -68,7 +68,7 @@ export const ANIM = {
   dog: ['.bb....bb...', 'bbbbbbbbbb..', 'bbewbbewbb..', '.bbbbbbbbb..', '..bbnnbb....', '...bbbb.....', '..bbbbbbbb.b', '..bbbbbbbbbb', '..bbbbbbbb..', '..b.b..b.b..'],
 };
 export const NPC_LOOK = {
-  mama: { cfg: { style: 'dlugie', gl: false }, pal: { h: '#6b3f22', s: '#f3cfb3', e: '#2a1a2e', p: '#f39ab0', o: '#46b07a', d: '#2f8a5c', k: '#4a2e3a' } },
+  mama: { cfg: { style: 'dlugie', gl: false }, pal: { h: '#6b3f22', s: '#f3cfb3', e: '#2a1a2e', p: '#f39ab0', o: '#e5484d', d: '#b8323a', k: '#4a2e3a' } },
   cat:  { pal: { o: '#f0974a', e: '#2a1a2e', p: '#ff9fb5' } },
   dog:  { pal: { b: '#a8713f', e: '#2a1a2e', w: '#fff', n: '#2a1a2e' } },
   zuzia: { cfg: { style: 'kucyki', gl: false }, pal: { h: '#2e2024', s: '#e8b48e', e: '#2a1a2e', p: '#f39ab0', o: '#f2b632', d: '#c98a1a', k: '#4a2e3a' } },

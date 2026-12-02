@@ -1,9 +1,9 @@
 // Logika ruchu: chodzenie, zbieranie, drzwi, wpadanie na postacie.
 import { SPEED } from './config.js';
 import { G, tile, npcAt, walkable } from './state.js';
-import { DOORS } from './data/maps.js';
+import { DOORS, TOUCH } from './data/maps.js';
 import { NAMES, TOTAL_STARS } from './data/items.js';
-import { talk, chest, checkWin } from './story.js';
+import { talk, chest, look, checkWin } from './story.js';
 import { hud, toast, modalOpen } from './ui.js';
 import { beep } from './audio.js';
 import { curDir } from './input.js';
@@ -60,5 +60,6 @@ export function update(dt) {
   const n = npcAt(nx, ny);
   if (n) return talk(n);
   if (tile(nx, ny) === 'C') return chest();
+  if (TOUCH[tile(nx, ny)]) return look(TOUCH[tile(nx, ny)]);
   if (walkable(nx, ny)) { S.tx = nx; S.ty = ny; S.moving = true; S.t = 0; }
 }

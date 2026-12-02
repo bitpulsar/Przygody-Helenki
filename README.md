@@ -64,5 +64,6 @@ js/
   1. Dopisz tablicę wierszy w `MAPS` (`js/data/maps.js`).
   2. Dodaj znak drzwi i dopisz dwa wpisy w `DOORS`: tam i z powrotem.
   3. Jeśli używasz nowych kafelków, narysuj je w `js/tiles.js`. Te, przez które nie da się przejść, dopisz do `SOLID`.
+- **Rzecz, która coś „mówi” po dotknięciu** (np. sedes, lustro): dopisz jej kafelek w `TOUCH` (`js/data/maps.js`) i tekst w `js/data/dialogs.js`.
 - **Nowa postać:** wpis w `NPCS` (`items.js`), wygląd w `NPC_LOOK` / `ANIM` (`sprites.js`) i reakcja w `talk()` (`story.js`).
 - **Nowy wygląd bohaterki** (np. kolor czy fryzura): `OPT` i `HAIRX` w `js/sprites.js`.

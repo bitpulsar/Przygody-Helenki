@@ -3,24 +3,27 @@
 export const T = {
   intro: [
     ['', 'Cześć, {name}! Dziś jest dzień wielkich przygód.'],
+    ['', 'Budzisz się w sypialni. Schody prowadzą na górę do kuchni i na dół do piwnicy.'],
     ['', 'Rozejrzyj się po domu. Może ktoś potrzebuje pomocy? Wykrzyknik pokazuje, z kim warto porozmawiać.'],
+    ['', 'Podejdź też do różnych rzeczy w domu. Zobaczysz, co się stanie!'],
   ],
   reset: [['', 'Nowa przygoda! Wszystkie gwiazdki wróciły na swoje miejsca.']],
 
   mamaStart: [
     ['Mama', 'Dzień dobry, córeczko! W ogrodzie i w parku zakwitły kwiatki.'],
-    ['Mama', 'Przyniesiesz mi {need} do wazonu? Wyjście jest na dole, przez korytarz.'],
+    ['Mama', 'Przyniesiesz mi {need} do wazonu? Wyjście jest na dole, w korytarzu.'],
   ],
   mamaProgress: [['Mama', 'Masz już {flowers} z {need} kwiatków. Szukaj dalej!']],
   mamaDone: [
     ['Mama', 'Jakie piękne! Dziękuję, kochanie. Masz ciasteczko!'],
-    ['Mama', 'Aha… tata mówił, że zgubił w sypialni mały złoty klucz. Może go znajdziesz?'],
+    ['Mama', 'Aha… tata zgubił w sypialni mały złoty klucz. Może go znajdziesz?'],
+    ['Mama', 'Tylko cichutko. Tata jeszcze śpi!'],
   ],
   mamaAfter: [['Mama', 'Uważaj na siebie w parku, {name}!']],
 
   catStart: [
     ['Mruczek', 'Miau… miau…'],
-    ['', 'Mruczek zgubił swoją czerwoną piłeczkę. Chyba została w parku, niedaleko stawu.'],
+    ['', 'Mruczek zgubił swoją czerwoną piłeczkę. Chyba potoczyła się do piwnicy.'],
   ],
   catGive: [
     ['Mruczek', 'Mrrrau!'],
@@ -45,6 +48,35 @@ export const T = {
   ],
   zuziaAfter: [['Zuzia', 'Zjeżdżalnia jest super! Wpadaj jutro!']],
 
+  // Rzeczy w domu (kafelki z TOUCH w maps.js)
+  tata: [
+    ['Tata', 'Chrrr… chrrr…'],
+    ['Tata', 'Mmm… złoty klucz… koło kapci… chrrr…'],
+    ['', 'Tata jeszcze śpi. Ciii!'],
+  ],
+  toilet: [['', 'Szuuu! Woda spłukana. Teraz umyj rączki!']],
+  sink: [['', 'Myjesz rączki niebieskim mydełkiem. Czyściutko!']],
+  stove: [['', 'Na kuchence gotuje się obiad. Uwaga, gorące!']],
+  flowerPot: [['', 'Różowy kwiatek w doniczce. Mama bardzo lubi kwiatki.']],
+  backpack: [
+    ['', 'Na wieszaku wisi twój niebieski plecak.'],
+    ['', 'To w nim chowasz wszystko, co znajdziesz!'],
+  ],
+  lamp: [['', 'Lampka nocna. Klik! Klik!']],
+  mirror: [
+    ['', 'Okrągłe lustro. Widzisz w nim siebie!'],
+    ['', 'Ładnie dziś wyglądasz, {name}!'],
+  ],
+  mic: [
+    ['', 'Śpiewasz do mikrofonu. La la la!'],
+    ['', 'Pięknie! Brawo, {name}!'],
+  ],
+  castle: [['', 'Zielony zamek z klocków. Ktoś go pięknie zbudował!']],
+  teddy: [
+    ['', 'W pudle siedzi różowy miś.'],
+    ['', 'Przytulasz go mocno. Miś się cieszy!'],
+  ],
+
   chestLocked: [['', 'Stara skrzynia jest zamknięta na kłódkę. Potrzebny jest klucz.']],
   chestEmpty: [['', 'Skrzynia jest pusta. Teleskop masz w plecaku.']],
   chestOpen: [
@@ -63,10 +95,10 @@ export const T = {
 // Teksty zadań w panelu bocznym.
 export const QUESTS = {
   stars: 'Zbierz wszystkie gwiazdki ({stars}/{total})',
-  mama0: 'Porozmawiaj z mamą w kuchni',
+  mama0: 'Porozmawiaj z mamą w kuchni na górze',
   mama1: 'Kwiatki dla mamy ({flowers}/{need})',
   mama2: 'Kwiatki dla mamy',
-  cat0: 'Mruczek w salonie jest smutny',
+  cat0: 'Mruczek w sypialni jest smutny',
   cat1: 'Znajdź piłeczkę Mruczka',
   chest0: 'Tajemnicza skrzynia w parku',
   zuzia0: 'Zuzia na placu zabaw',
