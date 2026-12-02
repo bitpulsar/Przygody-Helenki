@@ -39,6 +39,7 @@ export function hud() {
     [S.stars >= TOTAL_STARS, QUESTS.stars],
     [S.q.mama === 2, QUESTS['mama' + S.q.mama]],
     [S.q.cat === 2, S.q.cat === 0 ? QUESTS.cat0 : QUESTS.cat1],
+    [S.q.zuzia === 2, S.q.zuzia === 0 ? QUESTS.zuzia0 : QUESTS.zuzia1],
     [S.q.chest === 2, S.q.chest === 2 ? QUESTS.chest2 : S.inv.key ? QUESTS.chestKey : QUESTS.chest0],
   ];
   const ul = $('quests');

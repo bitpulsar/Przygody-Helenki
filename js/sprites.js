@@ -71,6 +71,7 @@ export const NPC_LOOK = {
   mama: { cfg: { style: 'dlugie', gl: false }, pal: { h: '#6b3f22', s: '#f3cfb3', e: '#2a1a2e', p: '#f39ab0', o: '#46b07a', d: '#2f8a5c', k: '#4a2e3a' } },
   cat:  { pal: { o: '#f0974a', e: '#2a1a2e', p: '#ff9fb5' } },
   dog:  { pal: { b: '#a8713f', e: '#2a1a2e', w: '#fff', n: '#2a1a2e' } },
+  zuzia: { cfg: { style: 'kucyki', gl: false }, pal: { h: '#2e2024', s: '#e8b48e', e: '#2a1a2e', p: '#f39ab0', o: '#f2b632', d: '#c98a1a', k: '#4a2e3a' } },
 };
 
 // Przedmioty 8×8
@@ -80,9 +81,10 @@ export const ITEM = {
   ball:      ['..rrrr..', '.rrwwrr.', 'rrwwrrrr', 'rrrrrrrr', 'wwwwwwww', 'rrrrrrrr', '.rrrrrr.', '..rrrr..'],
   key:       ['.yyy....', 'y...y...', 'y...y...', '.yyyyyyy', '......y.', '.....yy.', '......y.', '........'],
   cookie:    ['..bbbb..', '.bbcbbb.', 'bbbbbcbb', 'bcbbbbbb', 'bbbbcbbb', '.bbbbbb.', '..bbbb..', '........'],
+  shovel:    ['......ll', '.....ll.', '....ll..', '...ll...', '.mm.....', 'mmmm....', 'mmm.....', '.m......'],
   telescope: ['......tt', '.....ttt', '....ttt.', '...ttt..', '..ttt...', '...l....', '..l.l...', '.l...l..'],
 };
-export const IPAL = { y: '#ffd23f', p: '#ff7eb6', g: '#3fae5a', r: '#e5484d', w: '#ffffff', b: '#d39a5a', c: '#6b3f1f', t: '#6b7cf0', l: '#8a6a4a' };
+export const IPAL = { y: '#ffd23f', p: '#ff7eb6', g: '#3fae5a', r: '#e5484d', w: '#ffffff', b: '#d39a5a', c: '#6b3f1f', t: '#6b7cf0', l: '#8a6a4a', m: '#4aa3f0' };
 
 // Opcje w kreatorze postaci
 export const OPT = {

@@ -1,5 +1,5 @@
 // PRZEDMIOTY do zebrania: [mapa, x, y, typ]
-// Typy: star, flower, ball, key, cookie (grafika w js/sprites.js → ITEM)
+// Typy: star, flower, ball, key, cookie, shovel (grafika w js/sprites.js → ITEM)
 export const ITEMS = [
   ['house', 4, 9, 'star'],
   ['house', 14, 2, 'star'],
@@ -15,6 +15,10 @@ export const ITEMS = [
   ['out', 16, 5, 'flower'],
   ['out', 14, 13, 'flower'],
   ['out', 22, 13, 'ball'],
+  ['out', 4, 10, 'shovel'],
+  ['plac', 4, 1, 'star'],
+  ['plac', 14, 4, 'star'],
+  ['plac', 3, 8, 'star'],
 ];
 
 // POSTACIE: id musi pasować do obsługi w js/story.js
@@ -22,6 +26,7 @@ export const NPCS = [
   { map: 'house', x: 2, y: 2, id: 'mama' },
   { map: 'house', x: 8, y: 2, id: 'cat' },
   { map: 'out',   x: 6, y: 12, id: 'dog' },
+  { map: 'plac',  x: 11, y: 8, id: 'zuzia' },
 ];
 
 // Nazwy przedmiotów wyświetlane w plecaku i komunikatach.
@@ -31,9 +36,10 @@ export const NAMES = {
   key: 'złoty klucz',
   cookie: 'ciasteczko',
   telescope: 'teleskop',
+  shovel: 'łopatka',
 };
 
 export const FLOWERS_NEEDED = 3;
-// Gwiazdki dawane w nagrodę (np. przez Mruczka), nie leżące na mapie.
-export const REWARD_STARS = 1;
+// Gwiazdki dawane w nagrodę (Mruczek i Zuzia), nie leżące na mapie.
+export const REWARD_STARS = 2;
 export const TOTAL_STARS = ITEMS.filter(i => i[3] === 'star').length + REWARD_STARS;

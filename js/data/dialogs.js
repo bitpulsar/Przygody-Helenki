@@ -32,7 +32,18 @@ export const T = {
     ['Burek', 'Hau hau! Cześć, {name}!'],
     ['Burek', 'Widziałem, że w piaskownicy coś błyszczy!'],
     ['Burek', 'A ta stara skrzynia pod drzewem otwiera się małym złotym kluczem. Hau!'],
+    ['Burek', 'Idź ulicą w prawo, to dojdziesz na plac zabaw!'],
   ],
+
+  zuziaStart: [
+    ['Zuzia', 'Cześć, {name}! Pobawisz się ze mną?'],
+    ['Zuzia', 'Tylko… zgubiłam moją niebieską łopatkę. Chyba w piaskownicy w parku.'],
+  ],
+  zuziaGive: [
+    ['Zuzia', 'Moja łopatka! Dziękuję!'],
+    ['Zuzia', 'Znalazłam w piasku coś błyszczącego. Proszę, to dla ciebie… Gwiazdka!'],
+  ],
+  zuziaAfter: [['Zuzia', 'Zjeżdżalnia jest super! Wpadaj jutro!']],
 
   chestLocked: [['', 'Stara skrzynia jest zamknięta na kłódkę. Potrzebny jest klucz.']],
   chestEmpty: [['', 'Skrzynia jest pusta. Teleskop masz w plecaku.']],
@@ -46,7 +57,7 @@ export const T = {
     ['', 'Masz wszystkie gwiazdki i teleskop. Robi się ciemno…'],
     ['', 'Czas spojrzeć w niebo!'],
   ],
-  ending: '{name} zebrała wszystkie {total} gwiazdek, pomogła mamie i Mruczkowi i znalazła teleskop. Teraz każda zebrana gwiazdka świeci na niebie i układa się w jej własny gwiazdozbiór.',
+  ending: '{name} zebrała wszystkie {total} gwiazdek, pomogła mamie, Mruczkowi i Zuzi i znalazła teleskop. Teraz każda zebrana gwiazdka świeci na niebie i układa się w jej własny gwiazdozbiór.',
 };
 
 // Teksty zadań w panelu bocznym.
@@ -58,6 +69,8 @@ export const QUESTS = {
   cat0: 'Mruczek w salonie jest smutny',
   cat1: 'Znajdź piłeczkę Mruczka',
   chest0: 'Tajemnicza skrzynia w parku',
+  zuzia0: 'Zuzia na placu zabaw',
+  zuzia1: 'Znajdź łopatkę Zuzi',
   chestKey: 'Masz klucz! Otwórz skrzynię w parku',
   chest2: 'Teleskop ze skrzyni',
 };

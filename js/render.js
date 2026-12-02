@@ -41,7 +41,7 @@ export function draw(cv, cx) {
     cx.fillRect(X + 3, Y + 14, 10, 2);
     if (look.cfg) blit(cx, person('down', 0, look.cfg), X + 2, Y - 1 + b, look.pal);
     else blit(cx, ANIM[n.id], X + 2, Y + 5 + b, look.pal);
-    const waiting = (n.id === 'mama' && S.q.mama < 2) || (n.id === 'cat' && S.q.cat < 2);
+    const waiting = n.id in S.q && S.q[n.id] < 2; // wykrzyknik, dopóki zadanie postaci nie jest skończone
     if (waiting) {
       cx.fillStyle = '#ffd23f';
       cx.fillRect(X + 7, Y - 8 + b, 2, 5);
