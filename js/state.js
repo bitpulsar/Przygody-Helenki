@@ -32,8 +32,8 @@ export function fresh() {
   G.S = {
     map: START.map, x: START.x, y: START.y, tx: START.x, ty: START.y,
     t: 0, moving: false, dir: START.dir, step: 0, stars: 0,
-    inv: { flower: 0, ball: 0, key: 0, cookie: 0, telescope: 0 },
-    q: { mama: 0, cat: 0, chest: 0 },
+    inv: { flower: 0, ball: 0, key: 0, cookie: 0, shovel: 0, telescope: 0 },
+    q: { mama: 0, cat: 0, zuzia: 0, chest: 0 },
     items: ITEMS.map(([m, x, y, t]) => ({ m, x, y, t, got: false })),
     open: false,
   };

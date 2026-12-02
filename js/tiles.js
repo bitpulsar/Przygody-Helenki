@@ -56,6 +56,31 @@ export function drawTile(cx, c, x, y, X, Y) {
       if (G.S.open) { R('#3a2412', X + 2, Y + 3, 12, 4); R('#a46c40', X + 1, Y + 1, 14, 3); }
       else { R('#8b5a34', X + 1, Y + 3, 14, 4); R('#ffd23f', X + 7, Y + 7, 2, 3); }
       break;
+    case 'E': // przejście na sąsiednią mapę: ścieżka ze strzałką
+      R('#e8cf9c', X, Y, 16, 16); R('#c9a86a', X + 5, Y + 7, 6, 2);
+      if (x === 0) { R('#c9a86a', X + 5, Y + 5, 2, 6); } else { R('#c9a86a', X + 9, Y + 5, 2, 6); }
+      break;
+    case 'Z': // zjeżdżalnia 2×2: lewa kolumna to drabinka, prawa to ślizg
+      grass();
+      if (x % 2 === 0) { R('#e5484d', X + 3, Y, 2, 16); R('#e5484d', X + 11, Y, 2, 16); for (let i = 2; i < 16; i += 4) R('#ffd23f', X + 3, Y + i, 10, 2); }
+      else { R('#3b82f6', X, Y + (y % 2 ? 0 : 2), 10, 14); R('#7fb2ff', X + 2, Y + (y % 2 ? 0 : 2), 2, 14); }
+      break;
+    case 'X': // huśtawki: belka u góry, siedziska u dołu
+      grass();
+      if (tile(x, y - 1) !== 'X') { R('#8b5a34', X, Y + 2, 16, 3); R('#5a3a22', X + 7, Y + 5, 1, 11); }
+      else { R('#5a3a22', X + 7, Y, 1, 8); R('#ff7eb6', X + 4, Y + 8, 7, 2); }
+      if (tile(x - 1, y) !== 'X' || tile(x + 1, y) !== 'X') R('#6b4226', tile(x - 1, y) !== 'X' ? X : X + 14, Y + 2, 2, 14);
+      break;
+    case 'K': { // karuzela 2×2
+      grass();
+      const ox = tile(x - 1, y) === 'K' ? -16 : 0, oy = tile(x, y - 1) === 'K' ? -16 : 0;
+      cx.save(); cx.beginPath(); cx.rect(X, Y, 16, 16); cx.clip();
+      cx.fillStyle = '#9b5de5'; cx.beginPath(); cx.arc(X + ox + 16, Y + oy + 16, 14, 0, Math.PI * 2); cx.fill();
+      cx.fillStyle = '#ffd23f'; cx.beginPath(); cx.arc(X + ox + 16, Y + oy + 16, 9, 0, Math.PI * 2); cx.fill();
+      cx.fillStyle = '#e5484d'; cx.fillRect(X + ox + 15, Y + oy + 4, 2, 24); cx.fillRect(X + ox + 4, Y + oy + 15, 24, 2);
+      cx.restore();
+      break;
+    }
     default: R('#000', X, Y, 16, 16);
   }
 }

@@ -4,6 +4,7 @@
 //         b łóżko   P roślina  L skrzynia z zabawkami     D drzwi na podwórko
 //  Dwór:  g trawa   F kwiatki (ozdoba)  T drzewo  H dom  d drzwi do domu
 //         p ścieżka f płot  w woda  S piasek  B ławka  C skrzynia skarbów
+//  Plac:  Z zjeżdżalnia  X huśtawki  K karuzela  E przejście na sąsiednią mapę
 // Wszystkie wiersze jednej mapy muszą mieć tę samą długość.
 
 export const MAPS = {
@@ -29,7 +30,7 @@ export const MAPS = {
     'TgHHHdHHgggFgggggggTgggT',
     'TggggpggggggggggggggggFT',
     'fffffpffffffffffffffffff',
-    'pppppppppppppppppppppppp',
+    'pppppppppppppppppppppppE',
     'ffffffffffppffffffffffff',
     'TgggFgggggpggggggTgggggT',
     'TgSSSggggggpgggggggwwwgT',
@@ -39,16 +40,32 @@ export const MAPS = {
     'TggggggggggTggggggCggFgT',
     'TTTTTTTTTTTTTTTTTTTTTTTT',
   ],
+  plac: [
+    'TTTTTTTTTTTTTTTT',
+    'TggggFggggggTggT',
+    'TgZZggggXXXgggFT',
+    'TgZZggggXXXggggT',
+    'TggggggggggggggT',
+    'EpppppppppgggggT',
+    'TggggggggpggKKgT',
+    'TgSSSSgggpggKKgT',
+    'TgSSSSgggpggggBT',
+    'TggFgggggpgggggT',
+    'TggggggTggggFggT',
+    'TTTTTTTTTTTTTTTT',
+  ],
 };
 
 // Kafelki, przez które nie da się przejść.
-export const SOLID = 'WktsbLPHTfwBCc';
+export const SOLID = 'WktsbLPHTfwBCcZXK';
 
 // Przejścia między mapami: wejście na kafelek `tile` na mapie `map`
 // przenosi na mapę `to`, na pozycję (x, y), z twarzą w kierunku `dir`.
 export const DOORS = [
   { map: 'house', tile: 'D', to: 'out',   x: 5, y: 5,  dir: 'down' },
   { map: 'out',   tile: 'd', to: 'house', x: 8, y: 10, dir: 'up' },
+  { map: 'out',   tile: 'E', to: 'plac',  x: 1, y: 5,  dir: 'right' },
+  { map: 'plac',  tile: 'E', to: 'out',   x: 22, y: 7, dir: 'left' },
 ];
 
 // Miejsce startu.

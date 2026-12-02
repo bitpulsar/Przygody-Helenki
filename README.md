@@ -1,6 +1,6 @@
 # Przygody Helenki
 
-Pikselowa gra przygodowa dla Helenki. Bohaterka zbiera gwiazdki w domu i w parku, pomaga mamie i kotu Mruczkowi, otwiera skrzynię skarbów i na koniec patrzy przez teleskop w gwiazdy.
+Pikselowa gra przygodowa dla Helenki. Bohaterka zbiera gwiazdki w domu, w parku i na placu zabaw, pomaga mamie, kotu Mruczkowi i Zuzi, otwiera skrzynię skarbów i na koniec patrzy przez teleskop w gwiazdy.
 
 Gra to czysty HTML, CSS i JavaScript (moduły ES). Nie trzeba niczego budować ani instalować bibliotek.
 

@@ -29,6 +29,15 @@ export function talk(npc) {
       else { S.q.cat = 1; say(L('catStart'), hud); }
       break;
 
+    case 'zuzia':
+      if (S.inv.shovel && S.q.zuzia >= 1) {
+        S.inv.shovel = 0; S.q.zuzia = 2; S.stars++;
+        jingle(); say(L('zuziaGive'), () => { hud(); checkWin(); });
+      }
+      else if (S.q.zuzia === 2) say(L('zuziaAfter'));
+      else { S.q.zuzia = 1; say(L('zuziaStart'), hud); }
+      break;
+
     case 'dog':
       say(L('dog'));
       break;
