@@ -1,8 +1,9 @@
-// Rysowanie klatki: mapa, przedmioty, postacie, bohaterka.
+// Rysowanie klatki: mapa, zabawki, przedmioty, postacie, bohaterka.
 import { TS, VW, VH } from './config.js';
-import { G, map, tile } from './state.js';
+import { G, map, tile, npcHidden } from './state.js';
 import { NPCS } from './data/items.js';
 import { drawTile } from './tiles.js';
+import { drawToys, ridePose } from './rides.js';
 import { blit, person, personPal, ANIM, ITEM, IPAL, NPC_LOOK } from './sprites.js';
 
 export function draw(cv, cx) {
@@ -23,6 +24,9 @@ export function draw(cv, cx) {
       if (c !== '#') drawTile(cx, c, x, y, x * TS - camX, y * TS - camY);
     }
 
+  // ruchome części zabawek na placu (siedziska, tarcza karuzeli, deska ważki)
+  drawToys(cx, camX, camY);
+
   // przedmioty (lekko podskakują)
   for (const it of S.items) {
     if (it.got || it.m !== S.map) continue;
@@ -34,7 +38,7 @@ export function draw(cv, cx) {
 
   // postacie
   for (const n of NPCS) {
-    if (n.map !== S.map) continue;
+    if (n.map !== S.map || npcHidden(n)) continue;
     const X = n.x * TS - camX, Y = n.y * TS - camY, b = Math.floor(G.clock * 2) % 2;
     const look = NPC_LOOK[n.id];
     cx.fillStyle = '#0003';
@@ -49,11 +53,28 @@ export function draw(cv, cx) {
     }
   }
 
-  // bohaterka
-  const fr = S.moving ? Math.floor(S.step * 2) % 2 : 0;
-  cx.fillStyle = '#0003';
-  cx.fillRect(Math.round(fx - camX) + 3, Math.round(fy - camY) + 14, 10, 2);
-  blit(cx, person(S.dir, fr, G.cfg), Math.round(fx - camX) + 2, Math.round(fy - camY) - 1 - (fr ? 1 : 0), personPal(G.cfg), S.dir === 'left');
+  // Gargamel, kiedy już chodzi za Helenką
+  if (S.pet) {
+    const p = S.pet;
+    const px = Math.round((p.moving ? p.x + (p.tx - p.x) * S.t : p.x) * TS) - camX;
+    const py = Math.round((p.moving ? p.y + (p.ty - p.y) * S.t : p.y) * TS) - camY;
+    const b = p.moving ? Math.floor(G.clock * 8) % 2 : 0;
+    cx.fillStyle = '#0003';
+    cx.fillRect(px + 3, py + 14, 10, 2);
+    blit(cx, ANIM.dog, px + 2, py + 5 - b, NPC_LOOK.dog.pal);
+  }
+
+  // bohaterka (na zabawce ma swoje miejsce i nie przebiera nóżkami)
+  const pose = ridePose();
+  const fr = !pose && S.moving ? Math.floor(S.step * 2) % 2 : 0;
+  const dir = pose ? pose.dir : S.dir;
+  const hx = Math.round(pose ? pose.px - camX : fx - camX + 2);
+  const hy = Math.round(pose ? pose.py - camY : fy - camY - 1 - (fr ? 1 : 0));
+  if (!pose) {
+    cx.fillStyle = '#0003';
+    cx.fillRect(Math.round(fx - camX) + 3, Math.round(fy - camY) + 14, 10, 2);
+  }
+  blit(cx, person(dir, fr, G.cfg), hx, hy, personPal(G.cfg), dir === 'left');
 
   if (G.flash > 0) {
     cx.fillStyle = 'rgba(10,6,25,' + Math.min(1, G.flash * 2.5) + ')';

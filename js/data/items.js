@@ -1,12 +1,14 @@
 // PRZEDMIOTY do zebrania: [mapa, x, y, typ]
 // Typy: star, flower, ball, key, cookie, shovel (grafika w js/sprites.js → ITEM)
 export const ITEMS = [
-  ['house', 4, 9, 'star'],
-  ['house', 14, 2, 'star'],
-  ['house', 11, 8, 'star'],
-  ['house', 10, 5, 'star'],
-  ['house', 3, 5, 'cookie'],
-  ['house', 13, 5, 'key'],
+  ['pietro', 3, 6, 'star'],
+  ['pietro', 19, 7, 'star'],
+  ['pietro', 10, 4, 'cookie'],
+  ['house', 17, 3, 'star'],
+  ['house', 2, 6, 'key'],
+  ['piwnica', 2, 7, 'star'],
+  ['piwnica', 19, 7, 'star'],
+  ['piwnica', 15, 6, 'ball'],
   ['out', 12, 1, 'star'],
   ['out', 21, 3, 'star'],
   ['out', 3, 11, 'star'],
@@ -14,17 +16,16 @@ export const ITEMS = [
   ['out', 8, 2, 'flower'],
   ['out', 16, 5, 'flower'],
   ['out', 14, 13, 'flower'],
-  ['out', 22, 13, 'ball'],
   ['out', 4, 10, 'shovel'],
   ['plac', 4, 1, 'star'],
-  ['plac', 14, 4, 'star'],
+  ['plac', 18, 4, 'star'],
   ['plac', 3, 8, 'star'],
 ];
 
 // POSTACIE: id musi pasować do obsługi w js/story.js
 export const NPCS = [
-  { map: 'house', x: 2, y: 2, id: 'mama' },
-  { map: 'house', x: 8, y: 2, id: 'cat' },
+  { map: 'pietro', x: 17, y: 3, id: 'mama' },
+  { map: 'house',  x: 6, y: 3, id: 'cat' },
   { map: 'out',   x: 6, y: 12, id: 'dog' },
   { map: 'plac',  x: 11, y: 8, id: 'zuzia' },
 ];
@@ -40,6 +41,7 @@ export const NAMES = {
 };
 
 export const FLOWERS_NEEDED = 3;
-// Gwiazdki dawane w nagrodę (Mruczek i Zuzia), nie leżące na mapie.
-export const REWARD_STARS = 2;
+// Gwiazdki dawane w nagrodę, nie leżące na mapie:
+// Gacek, Zuzia, Gargamel i wypróbowanie wszystkich zabawek na placu.
+export const REWARD_STARS = 4;
 export const TOTAL_STARS = ITEMS.filter(i => i[3] === 'star').length + REWARD_STARS;

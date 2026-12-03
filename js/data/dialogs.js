@@ -1,39 +1,56 @@
 // DIALOGI – każda linia to [kto mówi, tekst]. Pusty "kto" = narrator.
-// W tekstach można używać: {name} – imię bohaterki, {stars}, {total}, {flowers}, {need}.
+// W tekstach można używać: {name} – imię bohaterki, {stars}, {total}, {flowers}, {need},
+// {toys} – wypróbowane zabawki na placu, {alltoys} – ile ich jest.
 export const T = {
   intro: [
     ['', 'Cześć, {name}! Dziś jest dzień wielkich przygód.'],
+    ['', 'Budzisz się w sypialni. Schody prowadzą na górę do kuchni i na dół do piwnicy.'],
     ['', 'Rozejrzyj się po domu. Może ktoś potrzebuje pomocy? Wykrzyknik pokazuje, z kim warto porozmawiać.'],
+    ['', 'Podejdź też do różnych rzeczy w domu i do zabawek na placu. Zobaczysz, co się stanie!'],
   ],
   reset: [['', 'Nowa przygoda! Wszystkie gwiazdki wróciły na swoje miejsca.']],
 
   mamaStart: [
     ['Mama', 'Dzień dobry, córeczko! W ogrodzie i w parku zakwitły kwiatki.'],
-    ['Mama', 'Przyniesiesz mi {need} do wazonu? Wyjście jest na dole, przez korytarz.'],
+    ['Mama', 'Przyniesiesz mi {need} do wazonu? Wyjście jest na dole, w korytarzu.'],
   ],
   mamaProgress: [['Mama', 'Masz już {flowers} z {need} kwiatków. Szukaj dalej!']],
   mamaDone: [
     ['Mama', 'Jakie piękne! Dziękuję, kochanie. Masz ciasteczko!'],
-    ['Mama', 'Aha… tata mówił, że zgubił w sypialni mały złoty klucz. Może go znajdziesz?'],
+    ['Mama', 'Aha… tata zgubił w sypialni mały złoty klucz. Może go znajdziesz?'],
+    ['Mama', 'Tylko cichutko. Tata jeszcze śpi!'],
   ],
   mamaAfter: [['Mama', 'Uważaj na siebie w parku, {name}!']],
 
   catStart: [
-    ['Mruczek', 'Miau… miau…'],
-    ['', 'Mruczek zgubił swoją czerwoną piłeczkę. Chyba została w parku, niedaleko stawu.'],
+    ['Gacek', 'Miau… miau…'],
+    ['', 'Gacek to szary dachowiec w czarne cętki. Zgubił swoją czerwoną piłeczkę.'],
+    ['', 'Chyba potoczyła się do piwnicy.'],
   ],
   catGive: [
-    ['Mruczek', 'Mrrrau!'],
-    ['', 'Mruczek bawi się piłeczką i przynosi ci coś błyszczącego… Gwiazdkę!'],
+    ['Gacek', 'Mrrrau!'],
+    ['', 'Gacek bawi się piłeczką i przynosi ci coś błyszczącego… Gwiazdkę!'],
   ],
-  catAfter: [['Mruczek', 'Mrrr… (Mruczek mruczy z radości.)']],
+  catAfter: [['Gacek', 'Mrrr… (Gacek mruczy z radości.)']],
 
-  dog: [
-    ['Burek', 'Hau hau! Cześć, {name}!'],
-    ['Burek', 'Widziałem, że w piaskownicy coś błyszczy!'],
-    ['Burek', 'A ta stara skrzynia pod drzewem otwiera się małym złotym kluczem. Hau!'],
-    ['Burek', 'Idź ulicą w prawo, to dojdziesz na plac zabaw!'],
+  // Gargamel – brązowy wilczur z parku. Za ciasteczko zostaje przyjacielem.
+  dogStart: [
+    ['Gargamel', 'Hau hau! Cześć, {name}! Jestem Gargamel.'],
+    ['Gargamel', 'Widziałem, że w piaskownicy coś błyszczy!'],
+    ['Gargamel', 'A ta stara skrzynia pod drzewem otwiera się małym złotym kluczem. Hau!'],
+    ['Gargamel', 'Idź ulicą w prawo, to dojdziesz na plac zabaw!'],
+    ['Gargamel', 'Jestem trochę głodny… Masz może ciasteczko? Hau!'],
   ],
+  dogWait: [
+    ['Gargamel', 'Hau! Marzę o ciasteczku.'],
+    ['', 'Mama w kuchni na górze ma pyszne ciasteczka.'],
+  ],
+  dogGive: [
+    ['', 'Dajesz Gargamelowi ciasteczko. Chrup, chrup!'],
+    ['Gargamel', 'Hau hau! Teraz jesteśmy przyjaciółmi!'],
+    ['', 'Gargamel merda ogonem i od teraz chodzi za tobą. Dostajesz gwiazdkę!'],
+  ],
+  dogAfter: [['Gargamel', 'Hau! (Gargamel idzie za tobą i macha ogonem.)']],
 
   zuziaStart: [
     ['Zuzia', 'Cześć, {name}! Pobawisz się ze mną?'],
@@ -43,7 +60,56 @@ export const T = {
     ['Zuzia', 'Moja łopatka! Dziękuję!'],
     ['Zuzia', 'Znalazłam w piasku coś błyszczącego. Proszę, to dla ciebie… Gwiazdka!'],
   ],
-  zuziaAfter: [['Zuzia', 'Zjeżdżalnia jest super! Wpadaj jutro!']],
+  zuziaAfter: [
+    ['Zuzia', 'Zjeżdżalnia jest super! Wejdź na nią, a potem na huśtawkę!'],
+    ['Zuzia', 'Jest tu jeszcze karuzela, bujak i ważka. Spróbuj wszystkiego!'],
+  ],
+
+  // Zabawy na placu (kafelki z RIDES w js/data/rides.js)
+  slide: [
+    ['', 'Wchodzisz po drabince na samą górę…'],
+    ['', 'Zjuuuuu! Zjechałaś na dół. Ale szybko!'],
+  ],
+  swing: [
+    ['', 'Siadasz na huśtawce. Hop! W górę i w dół!'],
+    ['', 'Trzymaj się mocno, {name}!'],
+  ],
+  merry: [['', 'Karuzela kręci się w kółko. Wszystko wiruje!']],
+  rocker: [['', 'Bujak na sprężynie: hop, hop, hop! Jak na koniku.']],
+  seesaw: [['', 'Ważka raz w górę, raz w dół. Miś huśta się razem z tobą!']],
+  toysAll: [
+    ['', 'Wypróbowałaś wszystkie zabawki na placu zabaw!'],
+    ['', 'Za odwagę dostajesz gwiazdkę!'],
+  ],
+
+  // Rzeczy w domu (kafelki z TOUCH w maps.js)
+  tata: [
+    ['Tata', 'Chrrr… chrrr…'],
+    ['Tata', 'Mmm… złoty klucz… koło kapci… chrrr…'],
+    ['', 'Tata jeszcze śpi. Ciii!'],
+  ],
+  toilet: [['', 'Szuuu! Woda spłukana. Teraz umyj rączki!']],
+  sink: [['', 'Myjesz rączki niebieskim mydełkiem. Czyściutko!']],
+  stove: [['', 'Na kuchence gotuje się obiad. Uwaga, gorące!']],
+  flowerPot: [['', 'Różowy kwiatek w doniczce. Mama bardzo lubi kwiatki.']],
+  backpack: [
+    ['', 'Na wieszaku wisi twój niebieski plecak.'],
+    ['', 'To w nim chowasz wszystko, co znajdziesz!'],
+  ],
+  lamp: [['', 'Lampka nocna. Klik! Klik!']],
+  mirror: [
+    ['', 'Okrągłe lustro. Widzisz w nim siebie!'],
+    ['', 'Ładnie dziś wyglądasz, {name}!'],
+  ],
+  mic: [
+    ['', 'Śpiewasz do mikrofonu. La la la!'],
+    ['', 'Pięknie! Brawo, {name}!'],
+  ],
+  castle: [['', 'Zielony zamek z klocków. Ktoś go pięknie zbudował!']],
+  teddy: [
+    ['', 'W pudle siedzi różowy miś.'],
+    ['', 'Przytulasz go mocno. Miś się cieszy!'],
+  ],
 
   chestLocked: [['', 'Stara skrzynia jest zamknięta na kłódkę. Potrzebny jest klucz.']],
   chestEmpty: [['', 'Skrzynia jest pusta. Teleskop masz w plecaku.']],
@@ -57,17 +123,20 @@ export const T = {
     ['', 'Masz wszystkie gwiazdki i teleskop. Robi się ciemno…'],
     ['', 'Czas spojrzeć w niebo!'],
   ],
-  ending: '{name} zebrała wszystkie {total} gwiazdek, pomogła mamie, Mruczkowi i Zuzi i znalazła teleskop. Teraz każda zebrana gwiazdka świeci na niebie i układa się w jej własny gwiazdozbiór.',
+  ending: '{name} zebrała wszystkie {total} gwiazdek, pomogła mamie, Gackowi i Zuzi, zaprzyjaźniła się z Gargamelem i znalazła teleskop. Teraz każda zebrana gwiazdka świeci na niebie i układa się w jej własny gwiazdozbiór.',
 };
 
 // Teksty zadań w panelu bocznym.
 export const QUESTS = {
   stars: 'Zbierz wszystkie gwiazdki ({stars}/{total})',
-  mama0: 'Porozmawiaj z mamą w kuchni',
+  mama0: 'Porozmawiaj z mamą w kuchni na górze',
   mama1: 'Kwiatki dla mamy ({flowers}/{need})',
   mama2: 'Kwiatki dla mamy',
-  cat0: 'Mruczek w salonie jest smutny',
-  cat1: 'Znajdź piłeczkę Mruczka',
+  cat0: 'Gacek w sypialni jest smutny',
+  cat1: 'Znajdź piłeczkę Gacka',
+  dog0: 'Poznaj pieska w parku',
+  dog1: 'Daj Gargamelowi ciasteczko',
+  toys: 'Wypróbuj zabawki na placu ({toys}/{alltoys})',
   chest0: 'Tajemnicza skrzynia w parku',
   zuzia0: 'Zuzia na placu zabaw',
   zuzia1: 'Znajdź łopatkę Zuzi',

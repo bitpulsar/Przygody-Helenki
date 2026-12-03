@@ -1,7 +1,32 @@
 // Rysowanie kafelków map (kod zamiast plików graficznych).
 import { G, tile } from './state.js';
+import { shade } from './sprites.js';
+import { blockCol, blockRow } from './rides.js';
 
 const hash = (x, y) => (x * 73 + y * 151 + x * y * 7) % 11;
+
+// Podłogi pokoi (kolory jak na rysunku domu):
+// znak: [podłoga, wzorek, ściana nad podłogą, rodzaj wzorku]
+const FL = {
+  '1': ['#dcc3f2', '#c7a3e8', '#a97ad6', 'plytki'], // łazienka – fioletowa
+  '2': ['#ffd9ab', '#f4c088', '#f7a94f', 'plytki'], // kuchnia – pomarańczowa
+  '3': ['#c4e6f8', '#a9d6f0', '#7fc0e6', 'dywan'],  // sypialnia – błękitna
+  '4': ['#86d6c6', '#6cc3b1', '#2c9e8c', 'dywan'],  // do wychodzenia – morska
+  '5': ['#ffc6da', '#f7aac4', '#f28bb0', 'dywan'],  // piwnica – różowa
+  '6': ['#bcc0c8', '#a5a9b2', '#878c97', 'beton'],  // piwnica – szara
+};
+// Na jakiej podłodze stoją meble i ozdoby.
+const ON = {
+  o: '1', u: '1', I: '1',
+  k: '2', c: '2', y: '2', t: '2', h: '2',
+  b: '3', z: '3', l: '3', e: '3', J: '3',
+  m: '4', n: '4', '7': '4',
+  N: '5', Y: '5',
+  U: '6',
+};
+const floorOf = c => (FL[c] ? c : ON[c]);
+// Kafelki, które wyglądają jak ściana (nad nimi rysujemy wierzch muru, a nie lico).
+const WALLISH = 'WGMOD#';
 
 export function drawTile(cx, c, x, y, X, Y) {
   const R = (col, a, b, w, h) => { cx.fillStyle = col; cx.fillRect(a, b, w, h); };
@@ -12,24 +37,177 @@ export function drawTile(cx, c, x, y, X, Y) {
     R('#78cf72', X + ((h * 5) % 14), Y + ((h * 7) % 14), 1, 2);
   };
   const floor = () => { R('#d39a62', X, Y, 16, 16); };
+  const room = k => {
+    const [a, b, , kind] = FL[k];
+    R(a, X, Y, 16, 16);
+    if (kind === 'plytki') {
+      R(b, X, Y + 15, 16, 1); R(b, X + 15, Y, 1, 16);
+      if ((x + y) % 2) { R(b, X + 3, Y + 3, 9, 9); R(a, X + 4, Y + 4, 7, 7); }
+    } else {
+      const h = hash(x, y);
+      R(b, X + h + 2, Y + ((h * 3) % 12) + 2, kind === 'beton' ? 2 : 3, 1);
+      R(b, X + ((h * 5) % 12) + 2, Y + ((h * 7) % 12) + 2, 1, kind === 'beton' ? 1 : 2);
+    }
+  };
+  const on = () => room(ON[c]);
+  // Lico ściany w kolorze pokoju, który jest pod nią.
+  const wallFace = () => {
+    let k = null;
+    for (let i = 1; i <= 5 && !k; i++) k = floorOf(tile(x, y + i)) || null;
+    const col = k ? FL[k][2] : '#f1dcc0';
+    R(col, X, Y, 16, 16); R(shade(col, 0.86), X, Y + 12, 16, 4); R('#5b3a5e', X, Y, 16, 3);
+  };
+  const zz = (col, a, b) => { R(col, a, b, 3, 1); R(col, a + 1, b + 1, 1, 1); R(col, a, b + 2, 3, 1); };
   const below = tile(x, y + 1);
 
   switch (c) {
-    case '.': case 'D':
+    case '.':
       floor(); R('#c08752', X, Y + (y % 2 ? 5 : 11), 16, 1); R('#c08752', X + ((x * 5) % 16), Y, 1, 16);
-      if (c === 'D') { R('#7a4a2a', X + 2, Y, 12, 16); R('#ffd23f', X + 11, Y + 8, 2, 2); }
+      break;
+    case '1': case '2': case '3': case '4': case '5': case '6': room(c); break;
+    case '7': // różowy chodnik w korytarzu
+      on(); R('#f28bb0', X, Y + 3, 16, 10); R('#ffb6cf', X, Y + 4, 16, 1); R('#d9709a', X, Y + 12, 16, 1);
       break;
     case 'r': floor(); R('#9b5de5', X + 1, Y, 14, 16); R('#c39bf2', X + 3, Y + (y % 2 ? 2 : 6), 10, 2); break;
     case 'W':
-      if (below === 'W' || below === '#') { R('#5b3a5e', X, Y, 16, 16); R('#6c4870', X, Y, 16, 2); }
-      else { R('#f1dcc0', X, Y, 16, 16); R('#e2c6a4', X, Y + 12, 16, 4); R('#5b3a5e', X, Y, 16, 3); }
+      if (WALLISH.includes(below)) { R('#5b3a5e', X, Y, 16, 16); R('#6c4870', X, Y, 16, 2); }
+      else wallFace();
       break;
-    case 'k': floor(); R('#c7ccd6', X, Y, 16, 11); R('#9aa1ad', X, Y + 11, 16, 3); R('#7a808a', X + 5, Y + 3, 6, 4); break;
-    case 't': floor(); R('#8b5a34', X + 1, Y + 1, 14, 14); R('#a46c40', X + 1, Y + 1, 14, 3); break;
-    case 's': floor(); R('#3b6fd8', X, Y + 2, 16, 12); R('#5d8cf0', X, Y + 2, 16, 4); break;
-    case 'b':
-      floor(); R('#fff', X + 1, Y + 1, 14, 14);
-      if (y === 1) R('#ff8fc3', X + 1, Y + 8, 14, 8); else R('#ff8fc3', X + 1, Y, 14, 15);
+    case 'M': // okno w ścianie
+      wallFace(); R('#fff', X + 1, Y + 3, 14, 10); R('#8fd3ff', X + 2, Y + 4, 12, 8); R('#c9ecff', X + 3, Y + 5, 3, 2);
+      R('#fff', X + 7, Y + 4, 2, 8); R('#e9d7bf', X, Y + 12, 16, 2);
+      break;
+    case 'G': // wieszak z niebieskim plecakiem
+      wallFace(); R('#5a3a22', X + 5, Y + 4, 6, 1); R('#5a3a22', X + 7, Y + 3, 2, 3);
+      R('#1f4fa8', X + 3, Y + 8, 2, 5); R('#1f4fa8', X + 11, Y + 8, 2, 5);
+      R('#2f6fd8', X + 4, Y + 5, 8, 10); R('#4aa3f0', X + 4, Y + 5, 8, 3);
+      R('#1f4fa8', X + 6, Y + 10, 4, 3); R('#6b4fc8', X + 7, Y + 11, 2, 1);
+      break;
+    case 'O': { // okrągłe lustro – widać w nim bohaterkę
+      wallFace();
+      cx.fillStyle = '#1f8f86'; cx.beginPath(); cx.arc(X + 8, Y + 8, 6.5, 0, Math.PI * 2); cx.fill();
+      cx.fillStyle = '#d8f1f5'; cx.beginPath(); cx.arc(X + 8, Y + 8, 5, 0, Math.PI * 2); cx.fill();
+      R(G.cfg.hair, X + 5, Y + 4, 6, 3); R(G.cfg.hair, X + 5, Y + 6, 1, 4); R(G.cfg.hair, X + 10, Y + 6, 1, 4);
+      R(G.cfg.skin, X + 6, Y + 6, 4, 5);
+      R(G.cfg.eyes, X + 6, Y + 7, 1, 1); R(G.cfg.eyes, X + 9, Y + 7, 1, 1); R('#c0506a', X + 7, Y + 9, 2, 1);
+      break;
+    }
+    case 'D': // drzwi wyjściowe (brązowe, w ścianie)
+      R('#5b3a5e', X, Y, 16, 16); R('#7a3e1a', X + 2, Y + 1, 12, 15);
+      for (let i = 3; i < 16; i += 4) R('#9a5428', X + 2, Y + i, 12, 1);
+      R('#2a1a2e', X + 4, Y + 7, 2, 3);
+      break;
+    case 'I': case 'J': // drzwi między pokojami: fioletowe (łazienka) i brązowo-pomarańczowe (sypialnia)
+      R('#5b3a5e', X, Y, 16, 16);
+      if (c === 'I') { R('#8a5cf0', X + 2, Y + 1, 12, 15); R('#a985f5', X + 2, Y + 1, 12, 2); }
+      else { R('#8b4a1f', X + 2, Y + 1, 6, 15); R('#f2a541', X + 8, Y + 1, 6, 15); R('#a85d28', X + 3, Y + 4, 4, 1); R('#a85d28', X + 3, Y + 9, 4, 1); }
+      R('#2a1a2e', X + 3, Y + 7, 2, 3); R('#2a1a2e', X + 11, Y + 7, 2, 3);
+      break;
+    case '^': case 'v': { // schody: ^ na górę, v w dół
+      const cols = ['#7d828c', '#959aa4', '#adb2bb', '#c5c9d1'];
+      if (c === 'v') cols.reverse();
+      for (let i = 0; i < 4; i++) { R(cols[i], X, Y + i * 4, 16, 4); R('#5a5e66', X, Y + i * 4 + 3, 16, 1); }
+      R('#2a1a2e', X, Y, 1, 16); R('#2a1a2e', X + 15, Y, 1, 16);
+      const ay = c === '^' ? 0 : 1; // strzałka: w którą stronę prowadzą schody
+      R('#fff', X + 7, Y + 3, 2, 10);
+      R('#fff', X + 4, Y + (ay ? 9 : 6), 8, 1); R('#fff', X + 5, Y + (ay ? 10 : 5), 6, 1); R('#fff', X + 6, Y + (ay ? 11 : 4), 4, 1);
+      break;
+    }
+    case 'o': // żółty sedes z niebieską wodą
+      on(); R('#d9c75a', X + 3, Y, 10, 5); R('#f4e77f', X + 3, Y, 10, 4);
+      R('#d9c75a', X + 2, Y + 5, 12, 10); R('#f4e77f', X + 3, Y + 5, 10, 9);
+      R('#2f8fd6', X + 5, Y + 7, 6, 5); R('#9fd8ff', X + 6, Y + 8, 2, 1);
+      break;
+    case 'u': // umywalka z kranem i niebieskim mydłem
+      on(); R('#d9c75a', X + 1, Y + 2, 14, 13); R('#f4e77f', X + 1, Y + 2, 14, 5);
+      R('#cfe8f5', X + 4, Y + 3, 8, 3); R('#8a8f99', X + 7, Y, 2, 4); R('#3b5bd8', X + 12, Y + 3, 2, 2);
+      R('#b8a648', X + 7, Y + 10, 2, 1);
+      break;
+    case 'k': on(); R('#c7ccd6', X, Y, 16, 11); R('#9aa1ad', X, Y + 11, 16, 3); R('#7a808a', X + 5, Y + 3, 6, 4); break;
+    case 'c': { // kuchenka z patelnią
+      on(); R('#3a3a44', X, Y, 16, 11); R('#24242c', X, Y + 11, 16, 3);
+      const f = Math.floor(G.clock * 6) % 2;
+      R('#55555f', X + 1, Y + 3, 6, 6); R(f ? '#ff7a3a' : '#ffb03a', X + 2, Y + 4, 4, 4);
+      R('#111', X + 8, Y + 2, 6, 6); R('#111', X + 14, Y + 4, 2, 2); R('#e9e0a0', X + 10, Y + 4, 2, 2);
+      break;
+    }
+    case 'y': // blat z różowym kwiatkiem w doniczce
+      on(); R('#c7ccd6', X, Y, 16, 11); R('#9aa1ad', X, Y + 11, 16, 3);
+      R('#f28bb0', X + 5, Y + 6, 6, 5); R('#ffb6cf', X + 5, Y + 6, 6, 1);
+      R('#3fae5a', X + 7, Y + 2, 2, 4); R('#8a3a6a', X + 5, Y - 1, 6, 4); R('#c05a8a', X + 6, Y, 4, 2);
+      break;
+    case 't': { // stół z talerzem i garnkiem
+      on();
+      const l = tile(x - 1, y) !== 't', rr = tile(x + 1, y) !== 't';
+      R('#b86b2e', X + (l ? 1 : 0), Y + 2, 16 - (l ? 1 : 0) - (rr ? 1 : 0), 12);
+      R('#d98a45', X + (l ? 1 : 0), Y + 2, 16 - (l ? 1 : 0) - (rr ? 1 : 0), 3);
+      if (l) { R('#fff', X + 4, Y + 6, 8, 6); R('#9ad24a', X + 7, Y + 8, 3, 2); }
+      else { R('#222', X + 4, Y + 5, 8, 7); R('#555', X + 5, Y + 6, 3, 1); }
+      break;
+    }
+    case 'h': { // krzesło (oparcie z dala od stołu)
+      on();
+      const left = tile(x + 1, y) === 't';
+      R('#7a4a2a', X + 4, Y + 5, 8, 8); R('#a46c40', X + 4, Y + 5, 8, 2);
+      R('#5a3a22', left ? X + 3 : X + 11, Y + 1, 2, 13);
+      break;
+    }
+    case 'b': case 'z': { // fioletowe łóżko; z = poduszka, na której śpi tata
+      on();
+      const bed = 'bz';
+      const top = !bed.includes(tile(x, y - 1)), bot = !bed.includes(tile(x, y + 1));
+      const l = !bed.includes(tile(x - 1, y)), r = !bed.includes(tile(x + 1, y));
+      R('#6a2160', X, Y + (top ? 1 : 0), 16, 16 - (top ? 1 : 0));
+      const dx = X + (l ? 1 : 0), dw = 16 - (l ? 1 : 0) - (r ? 1 : 0);
+      if (top) { R('#fff', X + 2, Y + 2, 12, 7); R('#b0359a', dx, Y + 10, dw, 6); R('#c94fb3', dx, Y + 10, dw, 2); }
+      else R('#b0359a', dx, Y, dw, bot ? 14 : 16);
+      if (c === 'z') {
+        R('#3a2418', X + 4, Y + 2, 8, 4); R('#f3cfb3', X + 5, Y + 4, 6, 5);
+        R('#2a1a2e', X + 6, Y + 6, 1, 1); R('#2a1a2e', X + 9, Y + 6, 1, 1);
+        const k = Math.floor(G.clock * 1.5) % 3; // chrapanie: Z z z
+        zz('#3b2a6e', X + 11, Y - 2);
+        if (k > 0) zz('#3b2a6e', X + 13, Y - 6);
+        if (k > 1) zz('#3b2a6e', X + 11, Y - 10);
+      }
+      if (tile(x, y - 1) === 'z') { // pod kołdrą: tata przytula fioletowego misia
+        R('#9c2a87', X + 3, Y, 10, 12);
+        R('#6b4fc8', X + 9, Y + 1, 5, 5); R('#6b4fc8', X + 8, Y + 2, 7, 3); R('#2a1a2e', X + 10, Y + 2, 1, 1);
+      }
+      break;
+    }
+    case 'l': // czerwona szafka nocna z lampką
+      on(); R('#a8282c', X + 2, Y + 5, 12, 10); R('#e5484d', X + 2, Y + 5, 12, 4); R('#7a1a1e', X + 7, Y + 11, 2, 1);
+      R('#5a3a22', X + 7, Y + 2, 2, 4); R('#f2a541', X + 5, Y - 1, 6, 4); R('#ffd27a', X + 6, Y - 1, 4, 1);
+      break;
+    case 'e': // fioletowe kapcie
+      on(); R('#6b3fc8', X + 3, Y + 4, 4, 8); R('#6b3fc8', X + 9, Y + 5, 4, 8);
+      R('#a98af5', X + 4, Y + 5, 2, 3); R('#a98af5', X + 10, Y + 6, 2, 3);
+      break;
+    case 'm': // wycieraczka
+      on(); R('#2a2a2a', X + 1, Y + 2, 14, 12);
+      for (let i = 4; i < 13; i += 3) R('#5a5a5a', X + 2, Y + i, 12, 1);
+      break;
+    case 'n': // różowe buty
+      on(); R('#e06d9e', X + 2, Y + 3, 5, 9); R('#e06d9e', X + 9, Y + 4, 5, 9);
+      R('#ffb6cf', X + 3, Y + 4, 3, 2); R('#ffb6cf', X + 10, Y + 5, 3, 2);
+      R('#7a2a4a', X + 3, Y + 7, 3, 1); R('#7a2a4a', X + 10, Y + 8, 3, 1);
+      break;
+    case 'N': // mikrofon na stojaku
+      on(); R('#0003', X + 4, Y + 13, 8, 2); R('#333', X + 5, Y + 12, 6, 2); R('#666', X + 7, Y + 4, 2, 9);
+      R('#2a2a2a', X + 6, Y, 4, 5); R('#888', X + 7, Y + 1, 2, 1);
+      break;
+    case 'Y': // pomarańczowy stolik; na lewej części zielony zamek z klocków
+      on(); R('#c06e1e', X, Y + 5, 16, 9); R('#f2a541', X, Y + 5, 16, 3);
+      if (tile(x - 1, y) !== 'Y') {
+        R('#1f8f86', X + 4, Y - 1, 9, 8); R('#1f8f86', X + 4, Y - 3, 2, 2); R('#1f8f86', X + 11, Y - 3, 2, 2);
+        R('#2bb3a7', X + 4, Y - 1, 9, 2); R('#0f5a54', X + 7, Y + 3, 3, 4);
+      }
+      break;
+    case 'U': // pudło z różowym misiem
+      on(); R('#8b5a34', X + 2, Y, 1, 7); R('#8b5a34', X + 13, Y, 1, 7);
+      R('#ff9fc8', X + 4, Y, 2, 2); R('#ff9fc8', X + 10, Y, 2, 2); R('#ff9fc8', X + 5, Y + 1, 6, 5); R('#ff9fc8', X + 3, Y + 6, 10, 2);
+      R('#2a1a2e', X + 6, Y + 3, 1, 1); R('#2a1a2e', X + 9, Y + 3, 1, 1); R('#c0506a', X + 7, Y + 4, 2, 1);
+      R('#c9a06a', X + 1, Y + 7, 14, 8); R('#e0bd86', X + 1, Y + 7, 14, 2);
       break;
     case 'P': floor(); R('#b5653a', X + 4, Y + 10, 8, 6); R('#3fae5a', X + 2, Y + 1, 12, 10); R('#5fd07a', X + 4, Y + 2, 4, 4); break;
     case 'L': floor(); R('#e5484d', X + 1, Y + 3, 14, 12); R('#ffd23f', X + 1, Y + 3, 14, 3); R('#3b82f6', X + 5, Y + 8, 6, 4); break;
@@ -60,27 +238,52 @@ export function drawTile(cx, c, x, y, X, Y) {
       R('#e8cf9c', X, Y, 16, 16); R('#c9a86a', X + 5, Y + 7, 6, 2);
       if (x === 0) { R('#c9a86a', X + 5, Y + 5, 2, 6); } else { R('#c9a86a', X + 9, Y + 5, 2, 6); }
       break;
-    case 'Z': // zjeżdżalnia 2×2: lewa kolumna to drabinka, prawa to ślizg
+    case 'Z': { // zjeżdżalnia 2×3: lewa kolumna to drabinka, prawa to ślizg
       grass();
-      if (x % 2 === 0) { R('#e5484d', X + 3, Y, 2, 16); R('#e5484d', X + 11, Y, 2, 16); for (let i = 2; i < 16; i += 4) R('#ffd23f', X + 3, Y + i, 10, 2); }
-      else { R('#3b82f6', X, Y + (y % 2 ? 0 : 2), 10, 14); R('#7fb2ff', X + 2, Y + (y % 2 ? 0 : 2), 2, 14); }
+      const c0 = blockCol('Z', x, y), r0 = blockRow('Z', x, y);
+      if (r0 === 0) { // podest na górze, z czerwoną poręczą
+        R('#8b5a34', X, Y + 9, 16, 7); R('#b5793f', X, Y + 4, 16, 5); R('#d9995a', X, Y + 4, 16, 2);
+        R('#e5484d', c0 ? X + 13 : X + 1, Y - 6, 2, 11);
+        if (c0 === 0) { R('#e5484d', X + 1, Y - 6, 11, 2); }
+        else { R('#3b82f6', X + 1, Y + 2, 13, 3); R('#9fd8ff', X + 4, Y + 2, 3, 3); }
+      } else if (c0 === 0) { // drabinka
+        R('#e5484d', X + 2, Y, 2, 16); R('#e5484d', X + 11, Y, 2, 16);
+        for (let i = 1; i < 16; i += 4) R('#ffd23f', X + 4, Y + i, 7, 2);
+      } else { // ślizg
+        R('#2a5fae', X, Y, 16, 16); R('#3b82f6', X + 2, Y, 13, 16); R('#9fd8ff', X + 4, Y, 3, 16);
+        if (tile(x, y + 1) !== 'Z') { R('#2a5fae', X, Y + 10, 16, 6); R('#3b82f6', X, Y + 11, 16, 4); }
+      }
       break;
-    case 'X': // huśtawki: belka u góry, siedziska u dołu
+    }
+    case 'X': { // huśtawki 3×2: belka i słupki (siedziska rysuje js/rides.js)
       grass();
-      if (tile(x, y - 1) !== 'X') { R('#8b5a34', X, Y + 2, 16, 3); R('#5a3a22', X + 7, Y + 5, 1, 11); }
-      else { R('#5a3a22', X + 7, Y, 1, 8); R('#ff7eb6', X + 4, Y + 8, 7, 2); }
-      if (tile(x - 1, y) !== 'X' || tile(x + 1, y) !== 'X') R('#6b4226', tile(x - 1, y) !== 'X' ? X : X + 14, Y + 2, 2, 14);
+      const c0 = blockCol('X', x, y), r0 = blockRow('X', x, y);
+      if (c0 === 0) R('#6b4226', X, r0 ? Y : Y + 4, 3, r0 ? 14 : 12);
+      if (c0 === 2) R('#6b4226', X + 13, r0 ? Y : Y + 4, 3, r0 ? 14 : 12);
+      if (r0 === 0) { R('#8b5a34', X, Y + 3, 16, 4); R('#a46c40', X, Y + 3, 16, 1); }
       break;
-    case 'K': { // karuzela 2×2
+    }
+    case 'K': { // karuzela 2×2: piaskowe kółko pod spodem (tarcza w js/rides.js)
       grass();
-      const ox = tile(x - 1, y) === 'K' ? -16 : 0, oy = tile(x, y - 1) === 'K' ? -16 : 0;
+      const ox = X - blockCol('K', x, y) * 16, oy = Y - blockRow('K', x, y) * 16;
       cx.save(); cx.beginPath(); cx.rect(X, Y, 16, 16); cx.clip();
-      cx.fillStyle = '#9b5de5'; cx.beginPath(); cx.arc(X + ox + 16, Y + oy + 16, 14, 0, Math.PI * 2); cx.fill();
-      cx.fillStyle = '#ffd23f'; cx.beginPath(); cx.arc(X + ox + 16, Y + oy + 16, 9, 0, Math.PI * 2); cx.fill();
-      cx.fillStyle = '#e5484d'; cx.fillRect(X + ox + 15, Y + oy + 4, 2, 24); cx.fillRect(X + ox + 4, Y + oy + 15, 24, 2);
+      cx.fillStyle = '#c9a86a'; cx.beginPath(); cx.arc(ox + 16, oy + 18, 15, 0, Math.PI * 2); cx.fill();
+      cx.fillStyle = '#e8cf9c'; cx.beginPath(); cx.arc(ox + 16, oy + 18, 13, 0, Math.PI * 2); cx.fill();
       cx.restore();
       break;
     }
+    case 'R': // bujak na sprężynie (konika rysuje js/rides.js)
+      grass(); R('#0002', X + 3, Y + 14, 10, 2);
+      R('#6b6f78', X + 5, Y + 13, 6, 3); R('#9aa1ad', X + 7, Y + 8, 2, 6);
+      for (let i = 8; i < 14; i += 2) R('#c7ccd6', X + 6, Y + i, 4, 1);
+      break;
+    case 'V': // ważka: czop w środku bloku (deskę rysuje js/rides.js)
+      grass();
+      if (blockCol('V', x, y) === 1) {
+        R('#0002', X - 5, Y + 14, 10, 2);
+        R('#6b6f78', X - 4, Y + 11, 8, 4); R('#9aa1ad', X - 1, Y + 6, 2, 6);
+      }
+      break;
     default: R('#000', X, Y, 16, 16);
   }
 }

@@ -1,9 +1,10 @@
-// FABUŁA: co się dzieje przy rozmowie z postaciami i otwieraniu skrzyni.
+// FABUŁA: co się dzieje przy rozmowie z postaciami, zabawie i otwieraniu skrzyni.
 import { G } from './state.js';
 import { TOTAL_STARS, FLOWERS_NEEDED } from './data/items.js';
+import { TOYS } from './data/rides.js';
 import { lines } from './data/dialogs.js';
-import { say, hud, ending, vars } from './ui.js';
-import { jingle } from './audio.js';
+import { say, hud, toast, ending, vars } from './ui.js';
+import { beep, jingle } from './audio.js';
 
 const L = key => lines(key, vars());
 
@@ -29,6 +30,17 @@ export function talk(npc) {
       else { S.q.cat = 1; say(L('catStart'), hud); }
       break;
 
+    // Gargamel chce ciasteczko. Po poczęstunku zostaje przyjacielem i chodzi za Helenką.
+    case 'dog':
+      if (S.inv.cookie) {
+        S.inv.cookie--; S.q.dog = 2; S.stars++;
+        S.pet = { x: npc.x, y: npc.y, tx: npc.x, ty: npc.y, dir: 'down', moving: false };
+        jingle(); say(L('dogGive'), () => { hud(); checkWin(); });
+      }
+      else if (S.q.dog === 1) say(L('dogWait'));
+      else { S.q.dog = 1; say(L('dogStart'), hud); }
+      break;
+
     case 'zuzia':
       if (S.inv.shovel && S.q.zuzia >= 1) {
         S.inv.shovel = 0; S.q.zuzia = 2; S.stars++;
@@ -37,11 +49,25 @@ export function talk(npc) {
       else if (S.q.zuzia === 2) say(L('zuziaAfter'));
       else { S.q.zuzia = 1; say(L('zuziaStart'), hud); }
       break;
-
-    case 'dog':
-      say(L('dog'));
-      break;
   }
+}
+
+// Rzeczy w domu: krótki tekst po wejściu w nie (mikrofon jeszcze gra melodyjkę).
+export function look(key) {
+  if (key === 'mic') jingle(); else beep(440, 0.08, 'triangle');
+  say(L(key));
+}
+
+// Koniec zabawy na placu: pierwszy raz z opowiadaniem, potem już tylko okrzyk.
+// Za wypróbowanie wszystkich zabawek jest gwiazdka.
+export function played(ride) {
+  const S = G.S;
+  if (S.toys[ride.id]) { toast(ride.name + '! Super!'); return beep(760, 0.08, 'triangle'); }
+  S.toys[ride.id] = true;
+  if (Object.keys(S.toys).length < TOYS) { beep(880, 0.1); return say(L(ride.key), hud); }
+  S.stars++;
+  jingle();
+  say([...L(ride.key), ...L('toysAll')], () => { hud(); checkWin(); });
 }
 
 export function chest() {

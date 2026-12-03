@@ -1,6 +1,7 @@
 // Interfejs: panel boczny, okno dialogowe, kreator postaci, ekran końcowy.
 import { G, fresh, saveCfg } from './state.js';
 import { NAMES, TOTAL_STARS, FLOWERS_NEEDED } from './data/items.js';
+import { TOYS } from './data/rides.js';
 import { T, QUESTS, fill, lines } from './data/dialogs.js';
 import { blit, person, personPal, ITEM, IPAL, OPT } from './sprites.js';
 import { beep, jingle } from './audio.js';
@@ -9,6 +10,7 @@ export const $ = id => document.getElementById(id);
 export const vars = () => ({
   name: G.cfg.name, stars: G.S.stars, total: TOTAL_STARS,
   flowers: Math.min(FLOWERS_NEEDED, G.S.inv.flower), need: FLOWERS_NEEDED,
+  toys: Object.keys(G.S.toys).length, alltoys: TOYS,
 });
 
 function icon(c, t) {
@@ -39,7 +41,9 @@ export function hud() {
     [S.stars >= TOTAL_STARS, QUESTS.stars],
     [S.q.mama === 2, QUESTS['mama' + S.q.mama]],
     [S.q.cat === 2, S.q.cat === 0 ? QUESTS.cat0 : QUESTS.cat1],
+    [S.q.dog === 2, S.q.dog === 0 ? QUESTS.dog0 : QUESTS.dog1],
     [S.q.zuzia === 2, S.q.zuzia === 0 ? QUESTS.zuzia0 : QUESTS.zuzia1],
+    [v.toys >= TOYS, QUESTS.toys],
     [S.q.chest === 2, S.q.chest === 2 ? QUESTS.chest2 : S.inv.key ? QUESTS.chestKey : QUESTS.chest0],
   ];
   const ul = $('quests');
@@ -113,6 +117,7 @@ export function openCreator() {
   swatches('swHair', OPT.hair, 'hair', true);
   swatches('swStyle', OPT.style, 'style');
   swatches('swSkin', OPT.skin, 'skin', true);
+  swatches('swEyes', OPT.eyes, 'eyes', true);
   swatches('swOut', OPT.out, 'out', true);
   swatches('swGl', OPT.gl, 'gl');
   preview();

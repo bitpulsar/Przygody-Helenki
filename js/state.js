@@ -5,7 +5,10 @@ import { OPT } from './sprites.js';
 import { SAVE_KEY, DEFAULT_NAME } from './config.js';
 
 function loadCfg() {
-  const base = { name: DEFAULT_NAME, hair: OPT.hair[0], style: 'kucyki', skin: OPT.skin[0], out: OPT.out[0], gl: false };
+  const base = {
+    name: DEFAULT_NAME, hair: OPT.hair[0], style: 'kucyki',
+    skin: OPT.skin[0], eyes: OPT.eyes[0], out: OPT.out[0], gl: false,
+  };
   try {
     const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
     if (s) return { ...base, ...s };
@@ -33,9 +36,13 @@ export function fresh() {
     map: START.map, x: START.x, y: START.y, tx: START.x, ty: START.y,
     t: 0, moving: false, dir: START.dir, step: 0, stars: 0,
     inv: { flower: 0, ball: 0, key: 0, cookie: 0, shovel: 0, telescope: 0 },
-    q: { mama: 0, cat: 0, zuzia: 0, chest: 0 },
+    q: { mama: 0, cat: 0, dog: 0, zuzia: 0, chest: 0 },
     items: ITEMS.map(([m, x, y, t]) => ({ m, x, y, t, got: false })),
     open: false,
+    ride: null,        // zabawka, na której właśnie jest Helenka
+    spin: 0,           // obrót karuzeli
+    toys: {},          // wypróbowane zabawki na placu
+    pet: null,         // Gargamel, kiedy już chodzi za Helenką
   };
   G.ended = false;
 }
@@ -45,7 +52,10 @@ export function tile(x, y) {
   const m = map();
   return y < 0 || y >= m.length || x < 0 || x >= m[0].length ? '#' : m[y][x];
 }
-export const npcAt = (x, y) => NPCS.find(n => n.map === G.S.map && n.x === x && n.y === y);
+// Gargamela nie ma już w parku, kiedy chodzi za Helenką.
+export const npcHidden = n => n.id === 'dog' && G.S.q.dog === 2;
+export const npcAt = (x, y) =>
+  NPCS.find(n => n.map === G.S.map && n.x === x && n.y === y && !npcHidden(n));
 export function walkable(x, y) {
   const c = tile(x, y);
   return c !== '#' && !SOLID.includes(c) && !npcAt(x, y);
