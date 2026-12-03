@@ -46,7 +46,7 @@ export function person(dir, frame, c) {
 }
 
 export function personPal(c) {
-  return { h: c.hair, s: c.skin, e: '#2a1a2e', p: '#f39ab0', o: c.out, d: shade(c.out, 0.72), k: '#4a2e3a', g: '#1b1b2b' };
+  return { h: c.hair, s: c.skin, e: c.eyes || '#3a2418', p: '#f39ab0', o: c.out, d: shade(c.out, 0.72), k: '#4a2e3a', g: '#1b1b2b' };
 }
 
 // Rysuje szablon na kontekście canvas; flip = odbicie w poziomie.
@@ -63,14 +63,16 @@ export function blit(ctx, g, x, y, pal, flip) {
 }
 
 // Postacie poboczne
+// Gacek – szary dachowiec w czarne cętki ('s' = cętka).
+// Gargamel – brązowy wilczur ('k' = ciemna sierść na uszach, grzbiecie i pyszczku).
 export const ANIM = {
-  cat: ['..o.....o...', '..oo...oo...', '..ooooooo...', '..oeoooeo...', '..ooopooo..o', '...ooooo...o', '..ooooooo.o.', '..ooooooooo.', '..ooooooo...', '..o.o.o.o...'],
-  dog: ['.bb....bb...', 'bbbbbbbbbb..', 'bbewbbewbb..', '.bbbbbbbbb..', '..bbnnbb....', '...bbbb.....', '..bbbbbbbb.b', '..bbbbbbbbbb', '..bbbbbbbb..', '..b.b..b.b..'],
+  cat: ['..o.....o...', '..oo...oo...', '..osoooso...', '..oeoooeo...', '..ooopooo..o', '...ooooo...o', '..osooooo.o.', '..oooossooo.', '..osooooo...', '..o.o.o.o...'],
+  dog: ['.kk....kk...', 'kkkkkkkkkk..', 'kbewbbewbk..', '.bbbbbbbbb..', '..bknnkb....', '...bkkb.....', '..bbbbbbbb.k', '..bbbbbbbbbk', '..bbbbbbbb..', '..k.k..k.k..'],
 };
 export const NPC_LOOK = {
   mama: { cfg: { style: 'dlugie', gl: false }, pal: { h: '#6b3f22', s: '#f3cfb3', e: '#2a1a2e', p: '#f39ab0', o: '#e5484d', d: '#b8323a', k: '#4a2e3a' } },
-  cat:  { pal: { o: '#f0974a', e: '#2a1a2e', p: '#ff9fb5' } },
-  dog:  { pal: { b: '#a8713f', e: '#2a1a2e', w: '#fff', n: '#2a1a2e' } },
+  cat:  { pal: { o: '#9aa0a8', s: '#2f2f36', e: '#f2e14c', p: '#ff9fb5' } },
+  dog:  { pal: { b: '#a8753c', k: '#3a2a1e', e: '#2a1a2e', w: '#fff', n: '#1a1016' } },
   zuzia: { cfg: { style: 'kucyki', gl: false }, pal: { h: '#2e2024', s: '#e8b48e', e: '#2a1a2e', p: '#f39ab0', o: '#f2b632', d: '#c98a1a', k: '#4a2e3a' } },
 };
 
@@ -91,6 +93,7 @@ export const OPT = {
   hair:  ['#f2c45a', '#b9772f', '#6b3f22', '#2e2024', '#d4602a'],
   style: [['kucyki', 'Kucyki'], ['dlugie', 'Długie'], ['krotkie', 'Krótkie']],
   skin:  ['#f8dcc6', '#eab792', '#c98d62', '#8d5a3c'],
+  eyes:  ['#3a2418', '#2f6fd8', '#2f8f4f', '#8a6a2a', '#5f7b8c'],
   out:   ['#ff6fae', '#8a5cf0', '#1fb6a8', '#e5484d', '#f2b632', '#3b82f6'],
   gl:    [[false, 'Bez'], [true, 'Z okularami']],
 };

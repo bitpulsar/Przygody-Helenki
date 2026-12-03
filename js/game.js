@@ -1,19 +1,29 @@
-// Logika ruchu: chodzenie, zbieranie, drzwi, wpadanie na postacie.
+// Logika ruchu: chodzenie, zbieranie, drzwi, wpadanie na postacie i zabawki.
 import { SPEED } from './config.js';
 import { G, tile, npcAt, walkable } from './state.js';
 import { DOORS, TOUCH } from './data/maps.js';
 import { NAMES, TOTAL_STARS } from './data/items.js';
-import { talk, chest, look, checkWin } from './story.js';
+import { RIDES } from './data/rides.js';
+import { startRide, tickRide } from './rides.js';
+import { talk, chest, look, played, checkWin } from './story.js';
 import { hud, toast, modalOpen } from './ui.js';
 import { beep } from './audio.js';
 import { curDir } from './input.js';
 
 const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 
+// Gargamel idzie tam, gdzie Helenka właśnie była.
+function petFollow(dir) {
+  const S = G.S;
+  if (!S.pet) return;
+  S.pet.tx = S.x; S.pet.ty = S.y; S.pet.dir = dir; S.pet.moving = true;
+}
+
 function go(door) {
   const S = G.S;
   S.map = door.to; S.x = S.tx = door.x; S.y = S.ty = door.y;
   S.dir = door.dir; S.moving = false;
+  if (S.pet) { S.pet.x = S.pet.tx = door.x; S.pet.y = S.pet.ty = door.y; S.pet.moving = false; }
   G.flash = 0.4;
   beep(330, 0.1, 'triangle');
 }
@@ -43,11 +53,19 @@ function arrive() {
 export function update(dt) {
   const S = G.S;
   if (G.flash > 0) G.flash = Math.max(0, G.flash - dt);
-  if (G.dialog || G.ended || modalOpen()) return;
+  if (modalOpen()) return;
+
+  const done = tickRide(dt);   // zabawki kręcą się też podczas rozmowy
+  if (done) played(done);
+  if (S.ride || G.dialog || G.ended) return;
 
   if (S.moving) {
     S.t += dt * SPEED; S.step += dt * SPEED;
-    if (S.t >= 1) { S.x = S.tx; S.y = S.ty; S.moving = false; S.t = 0; arrive(); }
+    if (S.t >= 1) {
+      S.x = S.tx; S.y = S.ty; S.moving = false; S.t = 0;
+      if (S.pet) { S.pet.x = S.pet.tx; S.pet.y = S.pet.ty; S.pet.moving = false; }
+      arrive();
+    }
   }
   if (S.moving || G.dialog) return;
 
@@ -59,7 +77,12 @@ export function update(dt) {
   const nx = S.x + DIRS[d][0], ny = S.y + DIRS[d][1];
   const n = npcAt(nx, ny);
   if (n) return talk(n);
-  if (tile(nx, ny) === 'C') return chest();
-  if (TOUCH[tile(nx, ny)]) return look(TOUCH[tile(nx, ny)]);
-  if (walkable(nx, ny)) { S.tx = nx; S.ty = ny; S.moving = true; S.t = 0; }
+  const c = tile(nx, ny);
+  if (RIDES[c]) { startRide(c, nx, ny); return beep(523, 0.12, 'triangle'); }
+  if (c === 'C') return chest();
+  if (TOUCH[c]) return look(TOUCH[c]);
+  if (walkable(nx, ny)) {
+    petFollow(d);
+    S.tx = nx; S.ty = ny; S.moving = true; S.t = 0;
+  }
 }

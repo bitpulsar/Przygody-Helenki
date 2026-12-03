@@ -1,6 +1,7 @@
 // Rysowanie kafelków map (kod zamiast plików graficznych).
 import { G, tile } from './state.js';
 import { shade } from './sprites.js';
+import { blockCol, blockRow } from './rides.js';
 
 const hash = (x, y) => (x * 73 + y * 151 + x * y * 7) % 11;
 
@@ -88,7 +89,7 @@ export function drawTile(cx, c, x, y, X, Y) {
       cx.fillStyle = '#d8f1f5'; cx.beginPath(); cx.arc(X + 8, Y + 8, 5, 0, Math.PI * 2); cx.fill();
       R(G.cfg.hair, X + 5, Y + 4, 6, 3); R(G.cfg.hair, X + 5, Y + 6, 1, 4); R(G.cfg.hair, X + 10, Y + 6, 1, 4);
       R(G.cfg.skin, X + 6, Y + 6, 4, 5);
-      R('#2a1a2e', X + 6, Y + 7, 1, 1); R('#2a1a2e', X + 9, Y + 7, 1, 1); R('#c0506a', X + 7, Y + 9, 2, 1);
+      R(G.cfg.eyes, X + 6, Y + 7, 1, 1); R(G.cfg.eyes, X + 9, Y + 7, 1, 1); R('#c0506a', X + 7, Y + 9, 2, 1);
       break;
     }
     case 'D': // drzwi wyjściowe (brązowe, w ścianie)
@@ -237,27 +238,52 @@ export function drawTile(cx, c, x, y, X, Y) {
       R('#e8cf9c', X, Y, 16, 16); R('#c9a86a', X + 5, Y + 7, 6, 2);
       if (x === 0) { R('#c9a86a', X + 5, Y + 5, 2, 6); } else { R('#c9a86a', X + 9, Y + 5, 2, 6); }
       break;
-    case 'Z': // zjeżdżalnia 2×2: lewa kolumna to drabinka, prawa to ślizg
+    case 'Z': { // zjeżdżalnia 2×3: lewa kolumna to drabinka, prawa to ślizg
       grass();
-      if (x % 2 === 0) { R('#e5484d', X + 3, Y, 2, 16); R('#e5484d', X + 11, Y, 2, 16); for (let i = 2; i < 16; i += 4) R('#ffd23f', X + 3, Y + i, 10, 2); }
-      else { R('#3b82f6', X, Y + (y % 2 ? 0 : 2), 10, 14); R('#7fb2ff', X + 2, Y + (y % 2 ? 0 : 2), 2, 14); }
+      const c0 = blockCol('Z', x, y), r0 = blockRow('Z', x, y);
+      if (r0 === 0) { // podest na górze, z czerwoną poręczą
+        R('#8b5a34', X, Y + 9, 16, 7); R('#b5793f', X, Y + 4, 16, 5); R('#d9995a', X, Y + 4, 16, 2);
+        R('#e5484d', c0 ? X + 13 : X + 1, Y - 6, 2, 11);
+        if (c0 === 0) { R('#e5484d', X + 1, Y - 6, 11, 2); }
+        else { R('#3b82f6', X + 1, Y + 2, 13, 3); R('#9fd8ff', X + 4, Y + 2, 3, 3); }
+      } else if (c0 === 0) { // drabinka
+        R('#e5484d', X + 2, Y, 2, 16); R('#e5484d', X + 11, Y, 2, 16);
+        for (let i = 1; i < 16; i += 4) R('#ffd23f', X + 4, Y + i, 7, 2);
+      } else { // ślizg
+        R('#2a5fae', X, Y, 16, 16); R('#3b82f6', X + 2, Y, 13, 16); R('#9fd8ff', X + 4, Y, 3, 16);
+        if (tile(x, y + 1) !== 'Z') { R('#2a5fae', X, Y + 10, 16, 6); R('#3b82f6', X, Y + 11, 16, 4); }
+      }
       break;
-    case 'X': // huśtawki: belka u góry, siedziska u dołu
+    }
+    case 'X': { // huśtawki 3×2: belka i słupki (siedziska rysuje js/rides.js)
       grass();
-      if (tile(x, y - 1) !== 'X') { R('#8b5a34', X, Y + 2, 16, 3); R('#5a3a22', X + 7, Y + 5, 1, 11); }
-      else { R('#5a3a22', X + 7, Y, 1, 8); R('#ff7eb6', X + 4, Y + 8, 7, 2); }
-      if (tile(x - 1, y) !== 'X' || tile(x + 1, y) !== 'X') R('#6b4226', tile(x - 1, y) !== 'X' ? X : X + 14, Y + 2, 2, 14);
+      const c0 = blockCol('X', x, y), r0 = blockRow('X', x, y);
+      if (c0 === 0) R('#6b4226', X, r0 ? Y : Y + 4, 3, r0 ? 14 : 12);
+      if (c0 === 2) R('#6b4226', X + 13, r0 ? Y : Y + 4, 3, r0 ? 14 : 12);
+      if (r0 === 0) { R('#8b5a34', X, Y + 3, 16, 4); R('#a46c40', X, Y + 3, 16, 1); }
       break;
-    case 'K': { // karuzela 2×2
+    }
+    case 'K': { // karuzela 2×2: piaskowe kółko pod spodem (tarcza w js/rides.js)
       grass();
-      const ox = tile(x - 1, y) === 'K' ? -16 : 0, oy = tile(x, y - 1) === 'K' ? -16 : 0;
+      const ox = X - blockCol('K', x, y) * 16, oy = Y - blockRow('K', x, y) * 16;
       cx.save(); cx.beginPath(); cx.rect(X, Y, 16, 16); cx.clip();
-      cx.fillStyle = '#9b5de5'; cx.beginPath(); cx.arc(X + ox + 16, Y + oy + 16, 14, 0, Math.PI * 2); cx.fill();
-      cx.fillStyle = '#ffd23f'; cx.beginPath(); cx.arc(X + ox + 16, Y + oy + 16, 9, 0, Math.PI * 2); cx.fill();
-      cx.fillStyle = '#e5484d'; cx.fillRect(X + ox + 15, Y + oy + 4, 2, 24); cx.fillRect(X + ox + 4, Y + oy + 15, 24, 2);
+      cx.fillStyle = '#c9a86a'; cx.beginPath(); cx.arc(ox + 16, oy + 18, 15, 0, Math.PI * 2); cx.fill();
+      cx.fillStyle = '#e8cf9c'; cx.beginPath(); cx.arc(ox + 16, oy + 18, 13, 0, Math.PI * 2); cx.fill();
       cx.restore();
       break;
     }
+    case 'R': // bujak na sprężynie (konika rysuje js/rides.js)
+      grass(); R('#0002', X + 3, Y + 14, 10, 2);
+      R('#6b6f78', X + 5, Y + 13, 6, 3); R('#9aa1ad', X + 7, Y + 8, 2, 6);
+      for (let i = 8; i < 14; i += 2) R('#c7ccd6', X + 6, Y + i, 4, 1);
+      break;
+    case 'V': // ważka: czop w środku bloku (deskę rysuje js/rides.js)
+      grass();
+      if (blockCol('V', x, y) === 1) {
+        R('#0002', X - 5, Y + 14, 10, 2);
+        R('#6b6f78', X - 4, Y + 11, 8, 4); R('#9aa1ad', X - 1, Y + 6, 2, 6);
+      }
+      break;
     default: R('#000', X, Y, 16, 16);
   }
 }

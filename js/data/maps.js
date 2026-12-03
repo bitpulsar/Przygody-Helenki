@@ -12,7 +12,9 @@
 //         (stare: . podłoga  r dywan  s kanapa  P roślina  L skrzynia z zabawkami)
 //  Dwór:  g trawa   F kwiatki (ozdoba)  T drzewo  H dom  d drzwi do domu
 //         p ścieżka f płot  w woda  S piasek  B ławka  C skrzynia skarbów
-//  Plac:  Z zjeżdżalnia  X huśtawki  K karuzela  E przejście na sąsiednią mapę
+//  Plac:  E przejście na sąsiednią mapę
+//         zabawki, w które można wejść (opis w js/data/rides.js):
+//         Z zjeżdżalnia 2×3  X huśtawki 3×2  K karuzela 2×2  R bujak  V ważka
 // Wszystkie wiersze jednej mapy muszą mieć tę samą długość.
 
 export const MAPS = {
@@ -73,24 +75,26 @@ export const MAPS = {
     'TggggggggggTggggggCggFgT',
     'TTTTTTTTTTTTTTTTTTTTTTTT',
   ],
+  // Plac zabaw: zjeżdżalnia, huśtawki, karuzela, bujak, ważka i piaskownica
   plac: [
-    'TTTTTTTTTTTTTTTT',
-    'TggggFggggggTggT',
-    'TgZZggggXXXgggFT',
-    'TgZZggggXXXggggT',
-    'TggggggggggggggT',
-    'EpppppppppgggggT',
-    'TggggggggpggKKgT',
-    'TgSSSSgggpggKKgT',
-    'TgSSSSgggpggggBT',
-    'TggFgggggpgggggT',
-    'TggggggTggggFggT',
-    'TTTTTTTTTTTTTTTT',
+    'TTTTTTTTTTTTTTTTTTTT',
+    'TgZZggggXXXggggFgggT',
+    'TgZZggggXXXgggVVgggT',
+    'TgZZgggggggggggggggT',
+    'TggggggggggggggggggT',
+    'EppppppppppppggggggT',
+    'TggggRggggggpggKKggT',
+    'TgSSSSggggggpggKKggT',
+    'TgSSSSggggggpgggggBT',
+    'TgSSSSggggggpggggggT',
+    'TggFggggggggpgggFggT',
+    'TggggggTgggggggggggT',
+    'TTTTTTTTTTTTTTTTTTTT',
   ],
 };
 
 // Kafelki, przez które nie da się przejść.
-export const SOLID = 'WktsbLPHTfwBCcZXKMGOouyhzlNYU';
+export const SOLID = 'WktsbLPHTfwBCcZXKMGOouyhzlNYURV';
 
 // Rzeczy w domu, które coś „mówią”, gdy się w nie wejdzie: kafelek → tekst w dialogs.js
 export const TOUCH = {

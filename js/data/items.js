@@ -18,7 +18,7 @@ export const ITEMS = [
   ['out', 14, 13, 'flower'],
   ['out', 4, 10, 'shovel'],
   ['plac', 4, 1, 'star'],
-  ['plac', 14, 4, 'star'],
+  ['plac', 18, 4, 'star'],
   ['plac', 3, 8, 'star'],
 ];
 
@@ -41,6 +41,7 @@ export const NAMES = {
 };
 
 export const FLOWERS_NEEDED = 3;
-// Gwiazdki dawane w nagrodę (Mruczek i Zuzia), nie leżące na mapie.
-export const REWARD_STARS = 2;
+// Gwiazdki dawane w nagrodę, nie leżące na mapie:
+// Gacek, Zuzia, Gargamel i wypróbowanie wszystkich zabawek na placu.
+export const REWARD_STARS = 4;
 export const TOTAL_STARS = ITEMS.filter(i => i[3] === 'star').length + REWARD_STARS;

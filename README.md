@@ -1,6 +1,8 @@
 # Przygody Helenki
 
-Pikselowa gra przygodowa dla Helenki. Bohaterka zbiera gwiazdki w domu, w parku i na placu zabaw, pomaga mamie, kotu Mruczkowi i Zuzi, otwiera skrzynię skarbów i na koniec patrzy przez teleskop w gwiazdy.
+Pikselowa gra przygodowa dla Helenki. Bohaterka zbiera gwiazdki w domu, w parku i na placu zabaw,
+pomaga mamie, kotu Gackowi i Zuzi, zaprzyjaźnia się z pieskiem Gargamelem, bawi się na huśtawce,
+zjeżdżalni i karuzeli, otwiera skrzynię skarbów i na koniec patrzy przez teleskop w gwiazdy.
 
 Gra to czysty HTML, CSS i JavaScript (moduły ES). Nie trzeba niczego budować ani instalować bibliotek.
 
@@ -43,7 +45,8 @@ js/
   config.js           – rozmiar kafelka, widoku, prędkość
   state.js            – stan gry, zapis wyglądu postaci
   game.js             – ruch, zbieranie, drzwi
-  story.js            – fabuła: rozmowy, skrzynia, wygrana
+  story.js            – fabuła: rozmowy, zabawki, skrzynia, wygrana
+  rides.js            – zabawki na placu: ruch i miejsce Helenki na nich
   render.js           – rysowanie klatki
   tiles.js            – grafika kafelków
   sprites.js          – grafika postaci i przedmiotów, opcje kreatora
@@ -53,6 +56,7 @@ js/
   data/
     maps.js           – mapy, przejścia między nimi, start
     items.js          – przedmioty i postacie na mapach
+    rides.js          – zabawki na placu zabaw (kafelek → zabawa)
     dialogs.js        – wszystkie teksty
 ```
 
@@ -66,4 +70,9 @@ js/
   3. Jeśli używasz nowych kafelków, narysuj je w `js/tiles.js`. Te, przez które nie da się przejść, dopisz do `SOLID`.
 - **Rzecz, która coś „mówi” po dotknięciu** (np. sedes, lustro): dopisz jej kafelek w `TOUCH` (`js/data/maps.js`) i tekst w `js/data/dialogs.js`.
 - **Nowa postać:** wpis w `NPCS` (`items.js`), wygląd w `NPC_LOOK` / `ANIM` (`sprites.js`) i reakcja w `talk()` (`story.js`).
+- **Nowa zabawka na placu zabaw:**
+  1. Dopisz jej kafelek w `RIDES` (`js/data/rides.js`) i tekst o tej samej nazwie w `dialogs.js`.
+  2. Postaw ją na mapie `plac` i dopisz znak do `SOLID` – do zabawek wchodzi się „wpadając” na nie.
+  3. Stelaż (to, co stoi w miejscu) narysuj w `js/tiles.js`, a ruchome części i miejsce,
+     w którym siedzi Helenka – w `js/rides.js` (`MOVE` i `POSE`).
 - **Nowy wygląd bohaterki** (np. kolor czy fryzura): `OPT` i `HAIRX` w `js/sprites.js`.
