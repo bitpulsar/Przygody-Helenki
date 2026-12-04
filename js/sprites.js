@@ -45,6 +45,21 @@ export function person(dir, frame, c) {
   return g;
 }
 
+// Bohaterka podnosi znalezioną rzecz oburącz nad głowę (patrzy na nas).
+// Szablon ma z każdej strony 1 kolumnę i na górze 2 wiersze więcej: rysuj go o (-1, -2) od zwykłego miejsca.
+// Ręce: [wiersz, kolumna, kolor] w powiększonym szablonie; 'o' – rękaw, 's' – skóra.
+const CHEER_ARMS = [
+  [10, 2, 'o'], [9, 1, 'o'], [8, 0, 's'], [7, 0, 's'], [6, 0, 's'], [5, 0, 's'], [4, 0, 's'], [3, 1, 's'], [2, 2, 's'],
+  [10, 11, 'o'], [9, 12, 'o'], [8, 13, 's'], [7, 13, 's'], [6, 13, 's'], [5, 13, 's'], [4, 13, 's'], [3, 12, 's'], [2, 11, 's'],
+];
+export function personCheer(c) {
+  const g = person('down', 0, c).map(r => ['.', ...r, '.']);
+  g.unshift(Array(14).fill('.'), Array(14).fill('.'));
+  for (const r of [11, 12]) { g[r][2] = '.'; g[r][11] = '.'; } // ręce nie wiszą już przy tułowiu
+  for (const [r, cc, ch] of CHEER_ARMS) g[r][cc] = ch;
+  return g;
+}
+
 export function personPal(c) {
   return { h: c.hair, s: c.skin, e: c.eyes || '#3a2418', p: '#f39ab0', o: c.out, d: shade(c.out, 0.72), k: '#4a2e3a', g: '#1b1b2b' };
 }

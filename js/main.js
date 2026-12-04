@@ -5,6 +5,7 @@ import { update } from './game.js';
 import { draw } from './render.js';
 import { bindInput } from './input.js';
 import { bindUI, hud, openCreator } from './ui.js';
+import { tickMusic } from './music.js';
 
 const cv = document.getElementById('game');
 cv.width = VW * TS;
@@ -23,6 +24,7 @@ function loop(now) {
   last = now;
   G.clock += dt;
   update(dt);
+  tickMusic(dt);
   draw(cv, cx);
   requestAnimationFrame(loop);
 }

@@ -2,7 +2,8 @@
 import { G, fresh, saveCfg } from './state.js';
 import { NAMES, TOTAL_STARS, FLOWERS_NEEDED, SHELVES, KIDS, LIKE_MAX } from './data/items.js';
 import { TOYS } from './data/rides.js';
-import { T, QUESTS, fill, lines } from './data/dialogs.js';
+import { T, QUESTS, COUNTER, MUSIC_BTN, fill, lines } from './data/dialogs.js';
+import { musicOn, startMusic, toggleMusic } from './music.js';
 import { blit, person, personPal, ITEM, IPAL, OPT } from './sprites.js';
 import { beep, jingle } from './audio.js';
 
@@ -22,7 +23,7 @@ function icon(c, t) {
 
 export function hud() {
   const S = G.S, v = vars();
-  $('starN').textContent = S.stars + ' / ' + TOTAL_STARS;
+  $('starN').textContent = fill(COUNTER.stars, v);
   $('hName').textContent = G.cfg.name.toLocaleUpperCase('pl');
 
   const bag = $('bag');
@@ -189,14 +190,19 @@ export function ending() {
 }
 
 // ---------- przyciski ----------
+const musicLabel = () => { $('bMusic').textContent = musicOn ? MUSIC_BTN.on : MUSIC_BTN.off; };
+
 export function bindUI() {
   icon($('icoStar'), 'star');
+  musicLabel();
+  $('bMusic').addEventListener('click', () => { toggleMusic(); musicLabel(); });
   $('bGo').addEventListener('click', () => {
     G.cfg.name = $('nm').value.trim() || 'Helena';
     saveCfg();
     $('creator').classList.remove('on');
     hud();
     beep(523, 0.1);
+    startMusic();
     if (!G.started) { G.started = true; say(lines('intro', vars())); }
   });
   $('bLook').addEventListener('click', openCreator);

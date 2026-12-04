@@ -45,6 +45,7 @@ export function fresh() {
     shelf: {},         // produkty odłożone na regały w Aldi
     like: Object.fromEntries(Object.keys(KIDS).map(k => [k, 0])), // sympatia dzieci: 0 nieznane, 1–3
     hug: null,         // pani z Aldi trzyma Helenkę na rękach
+    get: null,         // Helenka trzyma nad głową znalezioną gwiazdkę
     items: ITEMS.map(([m, x, y, t]) => ({ m, x, y, t, got: false })),
     open: false,
     ride: null,        // zabawka, na której właśnie jest Helenka

@@ -238,6 +238,15 @@ export const T = {
   ending: '{name} ZEBRAŁA WSZYSTKIE {total} GWIAZDEK, POMOGŁA MAMIE, GACKOWI, ZUZI I PANI Z ALDI, ZROBIŁA ZAKUPY, ZAPRZYJAŹNIŁA SIĘ Z GARGAMELEM, ZUZIĄ I MACIUSIEM I ZNALAZŁA TELESKOP. TERAZ KAŻDA ZEBRANA GWIAZDKA ŚWIECI NA NIEBIE I UKŁADA SIĘ W JEJ WŁASNY GWIAZDOZBIÓR.',
 };
 
+// Licznik gwiazdek: w panelu bocznym i w komunikacie po podniesieniu gwiazdki.
+export const COUNTER = {
+  stars: 'ZEBRANE: {stars} Z {total}',
+  starToast: 'GWIAZDKA! ZEBRANE: {stars} Z {total}',
+};
+
+// Napis na przycisku muzyki: mówi, co się stanie po kliknięciu.
+export const MUSIC_BTN = { on: 'WYŁĄCZ MUZYKĘ', off: 'WŁĄCZ MUZYKĘ' };
+
 // Teksty zadań w panelu bocznym.
 export const QUESTS = {
   stars: 'ZBIERZ WSZYSTKIE GWIAZDKI ({stars}/{total})',

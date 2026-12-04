@@ -41,6 +41,7 @@ W repozytorium jest gotowy workflow `.github/workflows/pages.yml`.
 ```
 index.html            – szkielet strony (ekran gry, pad, panel, okna)
 css/style.css         – wygląd strony
+muzyka/               – muzyka w tle (pliki mp3)
 js/
   main.js             – start i pętla gry
   config.js           – rozmiar kafelka, widoku, prędkość
@@ -54,11 +55,13 @@ js/
   ui.js               – panel, dialogi, kreator, ekran końcowy
   input.js            – klawiatura i pad dotykowy
   audio.js            – dźwięki 8-bit
+  music.js            – muzyka w tle: odtwarzanie, płynne przejścia, przycisk
   data/
     maps.js           – mapy, przejścia między nimi, start
     items.js          – przedmioty i postacie na mapach
     rides.js          – zabawki na placu zabaw (kafelek → zabawa)
     dialogs.js        – wszystkie teksty
+    music.js          – który utwór gra na której mapie, głośność
 ```
 
 ## Jak rozbudować grę
@@ -83,3 +86,7 @@ js/
   wygląd w `NPC_LOOK`, teksty `{id}Oreo`, `{id}Gift`, `{id}Want`, `{id}Friend` w `dialogs.js`
   i rozmowa w `talk()`. Paczka Oreo i warunek wygranej przeliczają się same.
 - **Nowy wygląd bohaterki** (np. kolor czy fryzura): `OPT` i `HAIRX` w `js/sprites.js`.
+- **Muzyka:** wrzuć plik mp3 do folderu `muzyka/`, dopisz go w `TRACKS` (`js/data/music.js`)
+  i przypisz do map w `MAP_MUSIC`. Tam też jest głośność (`MUSIC_VOLUME`). Muzyka rusza po kliknięciu
+  „GOTOWE – GRAMY!” (przeglądarki nie grają dźwięku przed pierwszym kliknięciem), a przycisk
+  „WYŁĄCZ MUZYKĘ” zapamiętuje wybór.
