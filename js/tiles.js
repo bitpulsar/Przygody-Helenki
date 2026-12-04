@@ -14,6 +14,7 @@ const FL = {
   '4': ['#86d6c6', '#6cc3b1', '#2c9e8c', 'dywan'],  // do wychodzenia – morska
   '5': ['#ffc6da', '#f7aac4', '#f28bb0', 'dywan'],  // piwnica – różowa
   '6': ['#bcc0c8', '#a5a9b2', '#878c97', 'beton'],  // piwnica – szara
+  '8': ['#eef1f4', '#d9dee5', '#6fa8dc', 'plytki'], // sklep – jasne płytki, niebieskie ściany
 };
 // Na jakiej podłodze stoją meble i ozdoby.
 const ON = {
@@ -23,10 +24,22 @@ const ON = {
   m: '4', n: '4', '7': '4',
   N: '5', Y: '5',
   U: '6',
+  '0': '8', '9': '8', i: '8', '+': '8',
 };
 const floorOf = c => (FL[c] ? c : ON[c]);
 // Kafelki, które wyglądają jak ściana (nad nimi rysujemy wierzch muru, a nie lico).
-const WALLISH = 'WGMOD#';
+const WALLISH = 'WGMOD#a';
+
+// Napis na szyldzie sklepu (piksele powiększone 2×).
+const LOGO = [
+  ['.##.', '#..#', '####', '#..#', '#..#'],
+  ['#...', '#...', '#...', '#...', '####'],
+  ['###.', '#..#', '#..#', '#..#', '###.'],
+  ['###', '.#.', '.#.', '.#.', '###'],
+];
+const CARS = ['#e5484d', '#3b82f6', '#f2b632', '#1fb6a8', '#8a5cf0', '#f4f4f4'];
+const GOODS = ['#e5484d', '#f2a541', '#ffd23f', '#3fae5a', '#4aa3f0', '#8a5cf0', '#ff7eb6', '#ffffff', '#b5793f'];
+const FRUIT = [['#e5484d', '#ff8a8a'], ['#f2a541', '#ffc27a'], ['#ffd23f', '#fff09a'], ['#3fae5a', '#7fd88a']];
 
 export function drawTile(cx, c, x, y, X, Y) {
   const R = (col, a, b, w, h) => { cx.fillStyle = col; cx.fillRect(a, b, w, h); };
@@ -56,6 +69,14 @@ export function drawTile(cx, c, x, y, X, Y) {
     for (let i = 1; i <= 5 && !k; i++) k = floorOf(tile(x, y + i)) || null;
     const col = k ? FL[k][2] : '#f1dcc0';
     R(col, X, Y, 16, 16); R(shade(col, 0.86), X, Y + 12, 16, 4); R('#5b3a5e', X, Y, 16, 3);
+  };
+  // asfalt parkingu; lines = białe linie miejsca parkingowego po bokach
+  const asphalt = lines => {
+    const h = hash(x, y);
+    R('#6e7480', X, Y, 16, 16);
+    R('#7c828d', X + h + 2, Y + ((h * 3) % 13), 2, 1);
+    R('#62676f', X + ((h * 5) % 14), Y + ((h * 7) % 14), 1, 1);
+    if (lines) { R('#f4f4f4', X, Y + 1, 1, 15); R('#f4f4f4', X + 15, Y + 1, 1, 15); }
   };
   const zz = (col, a, b) => { R(col, a, b, 3, 1); R(col, a + 1, b + 1, 1, 1); R(col, a, b + 2, 3, 1); };
   const below = tile(x, y + 1);
@@ -284,6 +305,99 @@ export function drawTile(cx, c, x, y, X, Y) {
         R('#6b6f78', X - 4, Y + 11, 8, 4); R('#9aa1ad', X - 1, Y + 6, 2, 6);
       }
       break;
+    // ---------- Aldi: parking i budynek ----------
+    case 'A': // płaski szary dach
+      R('#9aa1ad', X, Y, 16, 16); R('#8a909b', X, Y + (y % 2 ? 3 : 11), 16, 1);
+      if (below !== 'A') R('#6b7078', X, Y + 13, 16, 3);
+      break;
+    case '|': // ściana sklepu; na dole witryna i niebieski pas
+      R('#e9edf2', X, Y, 16, 16);
+      if (below === '|' || below === 'Q') R('#d5dae2', X, Y + 14, 16, 2);
+      else {
+        R('#5a606b', X + 1, Y + 1, 14, 11); R('#8fd3ff', X + 2, Y + 2, 12, 9); R('#c9ecff', X + 3, Y + 3, 3, 4);
+        R('#1f4fa8', X, Y + 12, 16, 4); R('#f2a541', X, Y + 12, 16, 1);
+      }
+      break;
+    case 'Q': { // niebieski szyld z napisem ALDI na 3 kafelkach
+      let k = 0;
+      while (tile(x - k - 1, y) === 'Q') k++;
+      const ox = X - k * 16;
+      cx.save(); cx.beginPath(); cx.rect(X, Y, 16, 16); cx.clip();
+      R('#e9edf2', X, Y, 16, 16);
+      R('#ffffff', ox + 1, Y + 1, 46, 14); R('#1f3f9a', ox + 2, Y + 2, 44, 12);
+      let lx = ox + 3;
+      for (const g of LOGO) {
+        for (let r = 0; r < g.length; r++)
+          for (let i = 0; i < g[r].length; i++) if (g[r][i] === '#') R('#ffffff', lx + i * 2, Y + 3 + r * 2, 2, 2);
+        lx += g[0].length * 2 + 4;
+      }
+      cx.restore();
+      break;
+    }
+    case 'a': // szklane drzwi sklepu (te same z obu stron)
+      R('#3a3f4a', X, Y, 16, 16);
+      R('#8fd3ff', X + 2, Y + 2, 5, 14); R('#8fd3ff', X + 9, Y + 2, 5, 14);
+      R('#c9ecff', X + 3, Y + 3, 1, 6); R('#c9ecff', X + 10, Y + 3, 1, 6);
+      R('#5a606b', X + 6, Y + 8, 1, 3); R('#5a606b', X + 9, Y + 8, 1, 3);
+      break;
+    case 'x': asphalt(false); break;
+    case '=': asphalt(true); break;
+    case 'j': { // samochód z góry
+      asphalt(true);
+      const col = CARS[hash(x, y) % CARS.length];
+      R('#0003', X + 3, Y + 2, 11, 14);
+      R('#1a1a1a', X + 2, Y + 3, 1, 3); R('#1a1a1a', X + 13, Y + 3, 1, 3);
+      R('#1a1a1a', X + 2, Y + 11, 1, 3); R('#1a1a1a', X + 13, Y + 11, 1, 3);
+      R(col, X + 3, Y + 1, 10, 14); R(shade(col, 0.85), X + 4, Y + 7, 8, 4);
+      R('#2a3a4a', X + 4, Y + 4, 8, 3); R('#2a3a4a', X + 4, Y + 11, 8, 2);
+      R('#fff6b0', X + 4, Y + 1, 2, 1); R('#fff6b0', X + 10, Y + 1, 2, 1);
+      break;
+    }
+    case 'q': // srebrne wózki sklepowe wsunięte jeden w drugi
+      asphalt(false);
+      for (let i = 0; i < 2; i++) {
+        const a = X + 1 + i * 3;
+        R('#8a909b', a, Y + 4, 11, 7); R('#c7ccd6', a + 1, Y + 5, 9, 5);
+        R('#8a909b', a + 4, Y + 5, 1, 5); R('#8a909b', a + 1, Y + 7, 9, 1);
+      }
+      R('#e5484d', X + 13, Y + 2, 2, 3); R('#8a909b', X + 3, Y + 11, 1, 2); R('#8a909b', X + 12, Y + 11, 1, 2);
+      R('#2a2a2a', X + 2, Y + 13, 3, 2); R('#2a2a2a', X + 11, Y + 13, 3, 2);
+      break;
+
+    // ---------- Aldi: w środku sklepu ----------
+    case '8': room(c); break;
+    case '0': // lodówka z mlekiem i jogurtami
+      on(); R('#f4f6f8', X, Y, 16, 14); R('#c7ccd6', X, Y + 13, 16, 3); R('#c7ccd6', X + 15, Y, 1, 14);
+      R('#bfe6f5', X + 1, Y + 1, 14, 11); R('#ffffff', X + 1, Y + 6, 14, 1);
+      R('#ffffff', X + 2, Y + 2, 3, 4); R('#4aa3f0', X + 2, Y + 2, 3, 1);
+      R('#ffffff', X + 6, Y + 2, 3, 4); R('#4aa3f0', X + 6, Y + 2, 3, 1);
+      R('#ff7eb6', X + 10, Y + 3, 2, 3); R('#ffd23f', X + 12, Y + 3, 2, 3);
+      R('#ffffff', X + 3, Y + 8, 2, 3); R('#8a5cf0', X + 6, Y + 8, 2, 3); R('#ff7eb6', X + 9, Y + 8, 2, 3); R('#ffffff', X + 12, Y + 7, 3, 4);
+      break;
+    case '9': { // skrzynka z owocami
+      on();
+      const [f1, f2] = FRUIT[x % FRUIT.length];
+      R('#8b5a34', X + 1, Y + 6, 14, 9); R('#b5793f', X + 1, Y + 6, 14, 2); R('#8b5a34', X + 1, Y + 10, 14, 1);
+      for (let i = 0; i < 3; i++) { R(f1, X + 2 + i * 4, Y + 2, 4, 4); R(f2, X + 3 + i * 4, Y + 2, 1, 1); }
+      R(f1, X + 4, Y + 0, 4, 3); R(f1, X + 9, Y + 0, 3, 3);
+      break;
+    }
+    case 'i': // regał z kolorowymi paczkami
+      on(); R('#d5dae2', X, Y, 16, 15);
+      for (let j = 0; j < 3; j++) {
+        for (let k = 0; k < 3; k++)
+          R(GOODS[(x * 3 + y * 5 + j * 7 + k) % GOODS.length], X + 1 + k * 5, Y + j * 5, 4, 4);
+        R('#8a909b', X, Y + 4 + j * 5, 16, 1);
+      }
+      if (tile(x, y + 1) !== 'i') R('#6b7078', X, Y + 14, 16, 2);
+      break;
+    case '+': // kasa: taśma z zakupami, a przy pani kasjerce czytnik
+      on(); R('#c7ccd6', X, Y + 10, 16, 5); R('#9aa1ad', X, Y + 14, 16, 1);
+      R('#2a2a2a', X, Y + 3, 16, 8); R('#444', X, Y + 6, 16, 1);
+      if (tile(x + 1, y) === '+') { R('#ffd23f', X + 3, Y + 3, 4, 3); R('#ffffff', X + 9, Y + 2, 3, 4); }
+      else { R('#5a606b', X + 8, Y, 7, 7); R('#8fd3ff', X + 9, Y + 1, 5, 3); R('#e5484d', X + 9, Y + 5, 2, 1); }
+      break;
+
     default: R('#000', X, Y, 16, 16);
   }
 }

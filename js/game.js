@@ -46,7 +46,8 @@ function arrive() {
     checkWin();
   }
   const c = tile(S.x, S.y);
-  const door = DOORS.find(d => d.map === S.map && d.tile === c);
+  const door = DOORS.find(d => d.map === S.map && d.tile === c &&
+    (!d.at || (d.at[0] === S.x && d.at[1] === S.y)));
   if (door) go(door);
 }
 

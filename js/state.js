@@ -35,8 +35,8 @@ export function fresh() {
   G.S = {
     map: START.map, x: START.x, y: START.y, tx: START.x, ty: START.y,
     t: 0, moving: false, dir: START.dir, step: 0, stars: 0,
-    inv: { flower: 0, ball: 0, key: 0, cookie: 0, shovel: 0, telescope: 0 },
-    q: { mama: 0, cat: 0, dog: 0, zuzia: 0, chest: 0 },
+    inv: { flower: 0, ball: 0, key: 0, cookie: 0, shovel: 0, telescope: 0, banana: 0, milk: 0, coin: 0, bag: 0 },
+    q: { mama: 0, cat: 0, dog: 0, zuzia: 0, chest: 0, zakupy: 0 }, // zakupy: 0 brak, 1 lista, 2 zapłacone, 3 oddane
     items: ITEMS.map(([m, x, y, t]) => ({ m, x, y, t, got: false })),
     open: false,
     ride: null,        // zabawka, na której właśnie jest Helenka
@@ -54,6 +54,13 @@ export function tile(x, y) {
 }
 // Gargamela nie ma już w parku, kiedy chodzi za Helenką.
 export const npcHidden = n => n.id === 'dog' && G.S.q.dog === 2;
+// Wykrzyknik nad postacią: czeka na nią jakieś zadanie.
+export function npcWaiting(n) {
+  const q = G.S.q;
+  if (n.id === 'mama' && q.mama === 2) return q.zakupy === 0 || q.zakupy === 2;
+  if (n.id === 'kasjerka') return q.zakupy === 1;
+  return n.id in q && q[n.id] < 2;
+}
 export const npcAt = (x, y) =>
   NPCS.find(n => n.map === G.S.map && n.x === x && n.y === y && !npcHidden(n));
 export function walkable(x, y) {

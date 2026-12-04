@@ -74,6 +74,7 @@ export const NPC_LOOK = {
   cat:  { pal: { o: '#9aa0a8', s: '#2f2f36', e: '#f2e14c', p: '#ff9fb5' } },
   dog:  { pal: { b: '#a8753c', k: '#3a2a1e', e: '#2a1a2e', w: '#fff', n: '#1a1016' } },
   zuzia: { cfg: { style: 'kucyki', gl: false }, pal: { h: '#2e2024', s: '#e8b48e', e: '#2a1a2e', p: '#f39ab0', o: '#f2b632', d: '#c98a1a', k: '#4a2e3a' } },
+  kasjerka: { cfg: { style: 'krotkie', gl: false }, pal: { h: '#b9772f', s: '#f3cfb3', e: '#2a1a2e', p: '#f39ab0', o: '#1f4fa8', d: '#16397a', k: '#2a2a3a' } },
 };
 
 // Przedmioty 8×8
@@ -85,8 +86,12 @@ export const ITEM = {
   cookie:    ['..bbbb..', '.bbcbbb.', 'bbbbbcbb', 'bcbbbbbb', 'bbbbcbbb', '.bbbbbb.', '..bbbb..', '........'],
   shovel:    ['......ll', '.....ll.', '....ll..', '...ll...', '.mm.....', 'mmmm....', 'mmm.....', '.m......'],
   telescope: ['......tt', '.....ttt', '....ttt.', '...ttt..', '..ttt...', '...l....', '..l.l...', '.l...l..'],
+  banana:    ['......c.', '.....yo.', '....yyo.', '...yyyo.', '..yyyo..', 'yyyyo...', '.ooo....', '........'],
+  milk:      ['..mm....', '.mwwm...', '.wwww...', '.mmmm...', '.mwwm...', '.mwwm...', '.mmmm...', '........'],
+  coin:      ['..oooo..', '.oyyyyo.', 'oyyooyyo', 'oyoyyyyo', 'oyoyyyyo', 'oyyooyyo', '.oyyyyo.', '..oooo..'],
+  bag:       ['..g..g..', '.g....g.', 'gggggggg', 'gyy.wmgg', 'gyyywmmg', 'g.yy.wmg', 'gggggggg', '.gggggg.'],
 };
-export const IPAL = { y: '#ffd23f', p: '#ff7eb6', g: '#3fae5a', r: '#e5484d', w: '#ffffff', b: '#d39a5a', c: '#6b3f1f', t: '#6b7cf0', l: '#8a6a4a', m: '#4aa3f0' };
+export const IPAL = { y: '#ffd23f', p: '#ff7eb6', g: '#3fae5a', r: '#e5484d', w: '#ffffff', b: '#d39a5a', c: '#6b3f1f', t: '#6b7cf0', l: '#8a6a4a', m: '#4aa3f0', o: '#c9961a' };
 
 // Opcje w kreatorze postaci
 export const OPT = {

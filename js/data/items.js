@@ -1,5 +1,5 @@
 // PRZEDMIOTY do zebrania: [mapa, x, y, typ]
-// Typy: star, flower, ball, key, cookie, shovel (grafika w js/sprites.js → ITEM)
+// Typy: star, flower, ball, key, cookie, shovel, milk, banana (grafika w js/sprites.js → ITEM)
 export const ITEMS = [
   ['pietro', 3, 6, 'star'],
   ['pietro', 19, 7, 'star'],
@@ -20,6 +20,10 @@ export const ITEMS = [
   ['plac', 4, 1, 'star'],
   ['plac', 18, 4, 'star'],
   ['plac', 3, 8, 'star'],
+  ['aldi', 19, 7, 'star'],
+  ['sklep', 17, 6, 'star'],
+  ['sklep', 3, 3, 'milk'],
+  ['sklep', 15, 3, 'banana'],
 ];
 
 // POSTACIE: id musi pasować do obsługi w js/story.js
@@ -28,6 +32,7 @@ export const NPCS = [
   { map: 'house',  x: 6, y: 3, id: 'cat' },
   { map: 'out',   x: 6, y: 12, id: 'dog' },
   { map: 'plac',  x: 11, y: 8, id: 'zuzia' },
+  { map: 'sklep', x: 14, y: 9, id: 'kasjerka' },
 ];
 
 // Nazwy przedmiotów wyświetlane w plecaku i komunikatach.
@@ -38,10 +43,14 @@ export const NAMES = {
   cookie: 'ciasteczko',
   telescope: 'teleskop',
   shovel: 'łopatka',
+  banana: 'BANANY',
+  milk: 'MLEKO',
+  coin: 'MONETA',
+  bag: 'SIATKA Z ZAKUPAMI',
 };
 
 export const FLOWERS_NEEDED = 3;
 // Gwiazdki dawane w nagrodę, nie leżące na mapie:
-// Gacek, Zuzia, Gargamel i wypróbowanie wszystkich zabawek na placu.
-export const REWARD_STARS = 4;
+// Gacek, Zuzia, Gargamel, wypróbowanie wszystkich zabawek na placu i zakupy dla mamy.
+export const REWARD_STARS = 5;
 export const TOTAL_STARS = ITEMS.filter(i => i[3] === 'star').length + REWARD_STARS;

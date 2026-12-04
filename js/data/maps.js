@@ -15,6 +15,9 @@
 //  Plac:  E przejście na sąsiednią mapę
 //         zabawki, w które można wejść (opis w js/data/rides.js):
 //         Z zjeżdżalnia 2×3  X huśtawki 3×2  K karuzela 2×2  R bujak  V ważka
+//  Aldi (parking): A dach sklepu  | ściana z witryną  Q szyld ALDI (3 kafelki)  a szklane drzwi
+//         x asfalt  = puste miejsce parkingowe  j samochód  q wózki sklepowe
+//  Sklep (w środku): 8 podłoga  0 lodówka  9 skrzynki z owocami  i półka  + kasa z taśmą
 // Wszystkie wiersze jednej mapy muszą mieć tę samą długość.
 
 export const MAPS = {
@@ -65,7 +68,7 @@ export const MAPS = {
     'TgHHHdHHgggFgggggggTgggT',
     'TggggpggggggggggggggggFT',
     'fffffpffffffffffffffffff',
-    'pppppppppppppppppppppppE',
+    'EppppppppppppppppppppppE',
     'ffffffffffppffffffffffff',
     'TgggFgggggpggggggTgggggT',
     'TgSSSggggggpgggggggwwwgT',
@@ -91,19 +94,53 @@ export const MAPS = {
     'TggggggTgggggggggggT',
     'TTTTTTTTTTTTTTTTTTTT',
   ],
+  // Sklep Aldi z parkingiem – na lewo, na końcu ulicy od domu
+  aldi: [
+    'TTTTTTTTTTTTTTTTTTTTTT',
+    'TgAAAAAAAAAAAAAAAAAAgT',
+    'TgAAAAAAAAAAAAAAAAAAgT',
+    'Tg||||||QQQ|||||||||gT',
+    'Tg|||||||a||||||||||gT',
+    'TgxxxxxxxxxxxxxxqqxxgT',
+    'Tg=j=j=xxxxx=j=j=xxxgT',
+    'TgxxxxxxxxxxxxxxxxxxgT',
+    'Tg==j=jxxxxxj===jxxxgT',
+    'ffffffffffxxffffffffff',
+    'TppppppppppppppppppppE',
+    'ffffffffffffffffffffff',
+    'TgggFgggTggggggFgggggT',
+    'TTTTTTTTTTTTTTTTTTTTTT',
+  ],
+  // W sklepie: lodówki, owoce, półki i kasa z panią kasjerką
+  sklep: [
+    'WWWWWWWWWWWWWWWWWWWW',
+    'WWWWWWWWWWWWWWWWWWWW',
+    'W000000008899999999W',
+    'W888888888888888888W',
+    'W8iiii8iiii8iiii888W',
+    'W8iiii8iiii8iiii888W',
+    'W888888888888888888W',
+    'W8iiii8iiii8iiii888W',
+    'W888888888888888888W',
+    'W88888888888++88888W',
+    'W888888888888888888W',
+    'WWWWWWWWWaWWWWWWWWWW',
+  ],
 };
 
 // Kafelki, przez które nie da się przejść.
-export const SOLID = 'WktsbLPHTfwBCcZXKMGOouyhzlNYURV';
+export const SOLID = 'WktsbLPHTfwBCcZXKMGOouyhzlNYURVAQ|jqi09+';
 
 // Rzeczy w domu, które coś „mówią”, gdy się w nie wejdzie: kafelek → tekst w dialogs.js
 export const TOUCH = {
   z: 'tata', b: 'tata', o: 'toilet', u: 'sink', c: 'stove', y: 'flowerPot',
   G: 'backpack', l: 'lamp', O: 'mirror', N: 'mic', Y: 'castle', U: 'teddy',
+  q: 'carts', j: 'car', i: 'shelf', '0': 'fridge', '9': 'fruit', '+': 'till',
 };
 
 // Przejścia między mapami: wejście na kafelek `tile` na mapie `map`
 // przenosi na mapę `to`, na pozycję (x, y), z twarzą w kierunku `dir`.
+// `at: [x, y]` – gdy na mapie jest kilka takich samych kafelków przejścia.
 export const DOORS = [
   { map: 'house',   tile: 'D', to: 'out',     x: 5,  y: 5, dir: 'down' },
   { map: 'out',     tile: 'd', to: 'house',   x: 20, y: 6, dir: 'left' },
@@ -111,8 +148,12 @@ export const DOORS = [
   { map: 'pietro',  tile: 'v', to: 'house',   x: 12, y: 3, dir: 'down' },
   { map: 'house',   tile: 'v', to: 'piwnica', x: 8,  y: 3, dir: 'down' },
   { map: 'piwnica', tile: '^', to: 'house',   x: 8,  y: 7, dir: 'up' },
-  { map: 'out',     tile: 'E', to: 'plac',    x: 1,  y: 5, dir: 'right' },
+  { map: 'out',     tile: 'E', at: [23, 7], to: 'plac', x: 1,  y: 5, dir: 'right' },
   { map: 'plac',    tile: 'E', to: 'out',     x: 22, y: 7, dir: 'left' },
+  { map: 'out',     tile: 'E', at: [0, 7],  to: 'aldi', x: 20, y: 10, dir: 'left' },
+  { map: 'aldi',    tile: 'E', to: 'out',     x: 1,  y: 7, dir: 'right' },
+  { map: 'aldi',    tile: 'a', to: 'sklep',   x: 9,  y: 10, dir: 'up' },
+  { map: 'sklep',   tile: 'a', to: 'aldi',    x: 9,  y: 5, dir: 'down' },
 ];
 
 // Miejsce startu: sypialnia.

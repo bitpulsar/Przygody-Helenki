@@ -46,6 +46,7 @@ export function hud() {
     [v.toys >= TOYS, QUESTS.toys],
     [S.q.chest === 2, S.q.chest === 2 ? QUESTS.chest2 : S.inv.key ? QUESTS.chestKey : QUESTS.chest0],
   ];
+  if (S.q.mama === 2) q.splice(2, 0, [S.q.zakupy === 3, QUESTS['zakupy' + S.q.zakupy]]);
   const ul = $('quests');
   ul.innerHTML = '';
   for (const [done, txt] of q) {

@@ -22,6 +22,29 @@ export const T = {
   ],
   mamaAfter: [['Mama', 'Uważaj na siebie w parku, {name}!']],
 
+  // Zakupy w Aldi (po kwiatkach)
+  mamaShop: [
+    ['MAMA', '{name}, MAM JESZCZE JEDNĄ PROŚBĘ.'],
+    ['MAMA', 'KUP W SKLEPIE ALDI BANANY I MLEKO.'],
+    ['MAMA', 'SKLEP JEST NA LEWO, NA KOŃCU ULICY. TU MASZ MONETĘ!'],
+  ],
+  mamaShopWait: [['MAMA', 'PAMIĘTASZ? BANANY I MLEKO Z ALDI. SKLEP JEST NA LEWO.']],
+  mamaShopDone: [
+    ['MAMA', 'BANANY I MLEKO! JESTEŚ WIELKĄ POMOCNICĄ.'],
+    ['MAMA', 'ZA ZAKUPY DOSTAJESZ GWIAZDKĘ!'],
+  ],
+  kasaHello: [['PANI KASJERKA', 'DZIEŃ DOBRY! ZAPRASZAMY NA ZAKUPY.']],
+  kasaNeed: [
+    ['PANI KASJERKA', 'DZIEŃ DOBRY! CZEGO SZUKASZ?'],
+    ['PANI KASJERKA', 'BANANY SĄ PRZY OWOCACH, A MLEKO PRZY LODÓWCE.'],
+  ],
+  kasaPay: [
+    ['PANI KASJERKA', 'BANANY I MLEKO. TO BĘDZIE JEDNA MONETA.'],
+    ['', 'PŁACISZ MONETĄ. PIK! PANI KASJERKA PAKUJE ZAKUPY DO SIATKI.'],
+    ['PANI KASJERKA', 'DZIĘKUJĘ! DO WIDZENIA!'],
+  ],
+  kasaAfter: [['PANI KASJERKA', 'DO WIDZENIA, {name}! POZDRÓW MAMĘ.']],
+
   catStart: [
     ['Gacek', 'Miau… miau…'],
     ['', 'Gacek to szary dachowiec w czarne cętki. Zgubił swoją czerwoną piłeczkę.'],
@@ -111,6 +134,14 @@ export const T = {
     ['', 'Przytulasz go mocno. Miś się cieszy!'],
   ],
 
+  // Aldi i sklep (kafelki z TOUCH w maps.js)
+  carts: [['', 'WÓZKI NA ZAKUPY. STOJĄ GRZECZNIE W RZĘDZIE.']],
+  car: [['', 'SAMOCHÓD NA PARKINGU. KTOŚ ROBI ZAKUPY.']],
+  shelf: [['', 'PÓŁKA PEŁNA MAKARONU, PŁATKÓW I SŁOIKÓW.']],
+  fridge: [['', 'LODÓWKA. BRRR, ALE ZIMNO! TU SĄ MLEKO I JOGURTY.']],
+  fruit: [['', 'SKRZYNKI Z OWOCAMI: JABŁKA, POMARAŃCZE I BANANY!']],
+  till: [['', 'KASA. TU SIĘ PŁACI ZA ZAKUPY.']],
+
   chestLocked: [['', 'Stara skrzynia jest zamknięta na kłódkę. Potrzebny jest klucz.']],
   chestEmpty: [['', 'Skrzynia jest pusta. Teleskop masz w plecaku.']],
   chestOpen: [
@@ -123,7 +154,7 @@ export const T = {
     ['', 'Masz wszystkie gwiazdki i teleskop. Robi się ciemno…'],
     ['', 'Czas spojrzeć w niebo!'],
   ],
-  ending: '{name} zebrała wszystkie {total} gwiazdek, pomogła mamie, Gackowi i Zuzi, zaprzyjaźniła się z Gargamelem i znalazła teleskop. Teraz każda zebrana gwiazdka świeci na niebie i układa się w jej własny gwiazdozbiór.',
+  ending: '{name} zebrała wszystkie {total} gwiazdek, pomogła mamie, Gackowi i Zuzi, zrobiła zakupy w Aldi, zaprzyjaźniła się z Gargamelem i znalazła teleskop. Teraz każda zebrana gwiazdka świeci na niebie i układa się w jej własny gwiazdozbiór.',
 };
 
 // Teksty zadań w panelu bocznym.
@@ -142,6 +173,10 @@ export const QUESTS = {
   zuzia1: 'Znajdź łopatkę Zuzi',
   chestKey: 'Masz klucz! Otwórz skrzynię w parku',
   chest2: 'Teleskop ze skrzyni',
+  zakupy0: 'MAMA MA JESZCZE JEDNĄ PROŚBĘ',
+  zakupy1: 'KUP W ALDI BANANY I MLEKO',
+  zakupy2: 'ZANIEŚ ZAKUPY MAMIE',
+  zakupy3: 'ZAKUPY DLA MAMY',
 };
 
 export function fill(text, vars) {

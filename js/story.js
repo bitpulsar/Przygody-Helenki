@@ -18,7 +18,26 @@ export function talk(npc) {
         jingle(); say(L('mamaDone'), hud);
       }
       else if (S.q.mama === 1) say(L('mamaProgress'));
+      // Po kwiatkach: zakupy w Aldi
+      else if (S.q.zakupy === 0) { S.q.zakupy = 1; S.inv.coin = 1; say(L('mamaShop'), hud); }
+      else if (S.q.zakupy === 1) say(L('mamaShopWait'));
+      else if (S.q.zakupy === 2) {
+        S.inv.bag = 0; S.q.zakupy = 3; S.stars++;
+        jingle(); say(L('mamaShopDone'), () => { hud(); checkWin(); });
+      }
       else say(L('mamaAfter'));
+      break;
+
+    // Pani kasjerka w Aldi: za monetę pakuje banany i mleko do siatki.
+    case 'kasjerka':
+      if (S.q.zakupy === 1 && S.inv.banana && S.inv.milk && S.inv.coin) {
+        S.inv.banana = 0; S.inv.milk = 0; S.inv.coin = 0; S.inv.bag = 1; S.q.zakupy = 2;
+        beep(988, 0.08); setTimeout(() => beep(1318, 0.12), 90); // dzyń – kasa
+        say(L('kasaPay'), hud);
+      }
+      else if (S.q.zakupy === 1) say(L('kasaNeed'));
+      else if (S.q.zakupy >= 2) say(L('kasaAfter'));
+      else say(L('kasaHello'));
       break;
 
     case 'cat':
