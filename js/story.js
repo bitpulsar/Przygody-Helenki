@@ -81,7 +81,7 @@ export function look(key) {
 // Za wypróbowanie wszystkich zabawek jest gwiazdka.
 export function played(ride) {
   const S = G.S;
-  if (S.toys[ride.id]) { toast(ride.name + '! Super!'); return beep(760, 0.08, 'triangle'); }
+  if (S.toys[ride.id]) { toast(ride.name + '! SUPER!'); return beep(760, 0.08, 'triangle'); }
   S.toys[ride.id] = true;
   if (Object.keys(S.toys).length < TOYS) { beep(880, 0.1); return say(L(ride.key), hud); }
   S.stars++;

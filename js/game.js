@@ -35,11 +35,11 @@ function arrive() {
     it.got = true;
     if (it.t === 'star') {
       S.stars++;
-      toast('Gwiazdka! ' + S.stars + '/' + TOTAL_STARS);
+      toast('GWIAZDKA! ' + S.stars + '/' + TOTAL_STARS);
       beep(1046, 0.12); setTimeout(() => beep(1318, 0.15), 90);
     } else {
       S.inv[it.t]++;
-      toast('Znalazłaś: ' + NAMES[it.t] + '!');
+      toast('ZNALAZŁAŚ: ' + NAMES[it.t] + '!');
       beep(660, 0.1); setTimeout(() => beep(990, 0.12), 80);
     }
     hud();

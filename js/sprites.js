@@ -96,9 +96,9 @@ export const IPAL = { y: '#ffd23f', p: '#ff7eb6', g: '#3fae5a', r: '#e5484d', w:
 // Opcje w kreatorze postaci
 export const OPT = {
   hair:  ['#f2c45a', '#b9772f', '#6b3f22', '#2e2024', '#d4602a'],
-  style: [['kucyki', 'Kucyki'], ['dlugie', 'Długie'], ['krotkie', 'Krótkie']],
+  style: [['kucyki', 'KUCYKI'], ['dlugie', 'DŁUGIE'], ['krotkie', 'KRÓTKIE']],
   skin:  ['#f8dcc6', '#eab792', '#c98d62', '#8d5a3c'],
   eyes:  ['#3a2418', '#2f6fd8', '#2f8f4f', '#8a6a2a', '#5f7b8c'],
   out:   ['#ff6fae', '#8a5cf0', '#1fb6a8', '#e5484d', '#f2b632', '#3b82f6'],
-  gl:    [[false, 'Bez'], [true, 'Z okularami']],
+  gl:    [[false, 'BEZ'], [true, 'Z OKULARAMI']],
 };

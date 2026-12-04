@@ -8,7 +8,7 @@ import { beep, jingle } from './audio.js';
 
 export const $ = id => document.getElementById(id);
 export const vars = () => ({
-  name: G.cfg.name, stars: G.S.stars, total: TOTAL_STARS,
+  name: G.cfg.name.toLocaleUpperCase('pl'), stars: G.S.stars, total: TOTAL_STARS,
   flowers: Math.min(FLOWERS_NEEDED, G.S.inv.flower), need: FLOWERS_NEEDED,
   toys: Object.keys(G.S.toys).length, alltoys: TOYS,
 });
@@ -21,7 +21,7 @@ function icon(c, t) {
 export function hud() {
   const S = G.S, v = vars();
   $('starN').textContent = S.stars + ' / ' + TOTAL_STARS;
-  $('hName').textContent = G.cfg.name;
+  $('hName').textContent = G.cfg.name.toLocaleUpperCase('pl');
 
   const bag = $('bag');
   bag.innerHTML = '';
@@ -35,7 +35,7 @@ export function hud() {
     d.append(c, document.createTextNode(S.inv[k] > 1 ? '× ' + S.inv[k] : NAMES[k]));
     bag.append(d);
   }
-  if (!bag.children.length) bag.innerHTML = '<span class="empty">Pusto. Szukaj błyszczących rzeczy!</span>';
+  if (!bag.children.length) bag.innerHTML = '<span class="empty">PUSTO. SZUKAJ BŁYSZCZĄCYCH RZECZY!</span>';
 
   const q = [
     [S.stars >= TOTAL_STARS, QUESTS.stars],

@@ -37,12 +37,12 @@ export const NPCS = [
 
 // Nazwy przedmiotów wyświetlane w plecaku i komunikatach.
 export const NAMES = {
-  flower: 'kwiatek',
-  ball: 'piłeczka',
-  key: 'złoty klucz',
-  cookie: 'ciasteczko',
-  telescope: 'teleskop',
-  shovel: 'łopatka',
+  flower: 'KWIATEK',
+  ball: 'PIŁECZKA',
+  key: 'ZŁOTY KLUCZ',
+  cookie: 'CIASTECZKO',
+  telescope: 'TELESKOP',
+  shovel: 'ŁOPATKA',
   banana: 'BANANY',
   milk: 'MLEKO',
   coin: 'MONETA',
