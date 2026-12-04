@@ -46,6 +46,8 @@ export function fresh() {
     like: Object.fromEntries(Object.keys(KIDS).map(k => [k, 0])), // sympatia dzieci: 0 nieznane, 1–3
     hug: null,         // pani z Aldika trzyma Helenkę na rękach
     get: null,         // Helenka trzyma nad głową znalezioną gwiazdkę
+    pack: false,       // plecak na plecach; bez niego Helenka nie wyjdzie z domu
+    wear: null,        // Helenka właśnie zakłada plecak (animacja)
     items: ITEMS.map(([m, x, y, t]) => ({ m, x, y, t, got: false })),
     open: false,
     ride: null,        // zabawka, na której właśnie jest Helenka

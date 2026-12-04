@@ -1,10 +1,10 @@
 // Rysowanie klatki: mapa, zabawki, przedmioty, postacie, bohaterka.
-import { TS, VW, VH } from './config.js';
+import { TS, VW, VH, WEAR } from './config.js';
 import { G, map, tile, npcHidden, npcWaiting } from './state.js';
 import { NPCS, KIDS, LIKE_MAX } from './data/items.js';
 import { drawTile } from './tiles.js';
 import { drawToys, ridePose } from './rides.js';
-import { blit, person, personCheer, personPal, ANIM, ITEM, IPAL, NPC_LOOK, HEART } from './sprites.js';
+import { blit, person, personCheer, personReach, personPal, ANIM, ITEM, IPAL, NPC_LOOK, HEART, PACK, PACK_PAL } from './sprites.js';
 
 const LOVE = { h: '#ff4f86' }, NOLOVE = { h: '#ffffff88' };
 
@@ -51,18 +51,14 @@ function drawGetBack(cx, hx, hy) {
   }
   cx.globalAlpha = 1;
 }
-// Przed Helenką: gwiazdka (na początku błyska na biało) i migające iskierki.
-function drawGetFront(cx, hx, hy) {
-  const s = getStar(hx, hy), mx = s.x + 4, my = s.y + 3;
-  const blink = s.t > 0.24 && s.t < 0.6 && Math.floor(s.t * 14) % 2;
-  cx.globalAlpha = 1 - s.away;
-  blit(cx, ITEM.star, s.x, s.y, blink ? WHITE_STAR : IPAL);
+// Migające iskierki krążące wokół punktu (mx, my); k – jasność, r0 – odległość od środka.
+function sparkles(cx, mx, my, t, k, r0 = 14) {
   for (let i = 0; i < 5; i++) {
-    const a = i * Math.PI * 0.4 - s.t * 2;
-    const r = 14 + 2 * Math.sin(s.t * 4 + i);
+    const a = i * Math.PI * 0.4 - t * 2;
+    const r = r0 + 2 * Math.sin(t * 4 + i);
     const px = Math.round(mx + Math.cos(a) * r), py = Math.round(my + Math.sin(a) * r);
-    const ph = (s.t * 2.5 + i * 0.37) % 1;
-    cx.globalAlpha = s.k;
+    const ph = (t * 2.5 + i * 0.37) % 1;
+    cx.globalAlpha = k;
     cx.fillStyle = '#fff';
     cx.fillRect(px, py, 1, 1);
     if (ph < 0.5) { // iskierka w kształcie plusa
@@ -72,6 +68,44 @@ function drawGetFront(cx, hx, hy) {
     }
   }
   cx.globalAlpha = 1;
+}
+// Przed Helenką: gwiazdka (na początku błyska na biało) i migające iskierki.
+function drawGetFront(cx, hx, hy) {
+  const s = getStar(hx, hy), mx = s.x + 4, my = s.y + 3;
+  const blink = s.t > 0.24 && s.t < 0.6 && Math.floor(s.t * 14) % 2;
+  cx.globalAlpha = 1 - s.away;
+  blit(cx, ITEM.star, s.x, s.y, blink ? WHITE_STAR : IPAL);
+  sparkles(cx, mx, my, s.t, s.k);
+}
+
+// Helenka zakłada plecak (części animacji: WEAR w config.js). Stoi tyłem pod wieszakiem:
+// sięga na palcach, plecak zjeżdża jej na plecy, Helenka poprawia szelki, odwraca się
+// do nas i dwa razy podskakuje z radości. hx, hy – zwykłe miejsce bohaterki na ekranie.
+const ease = k => k * k * (3 - 2 * k);
+function drawWear(cx, hx, hy, camX, camY) {
+  const A = G.S.wear, u = A.t / A.dur, c = G.cfg, pal = personPal(c);
+  const x0 = A.x * TS - camX + 3, y0 = A.y * TS - camY + 5; // plecak na wieszaku (jak w tiles.js)
+  const x1 = hx + 1, y1 = hy + 7;                           // plecak na plecach (jak PACK_ON.up)
+  if (u < WEAR.down) {
+    blit(cx, personReach(c), hx - 1, hy - 3, pal);
+    blit(cx, PACK, x0, y0 - (u > WEAR.down * 0.6 ? 1 : 0), PACK_PAL); // zdejmuje z haczyka
+  } else if (u < WEAR.back) {
+    const k = ease((u - WEAR.down) / (WEAR.back - WEAR.down));
+    if (k < 0.5) blit(cx, personReach(c), hx - 1, hy - 3 + Math.round(k * 2), pal);
+    else blit(cx, person('up', 0, c), hx, hy, pal);
+    blit(cx, PACK, Math.round(x0 + (x1 - x0) * k), Math.round(y0 - 1 + (y1 - y0 + 1) * k), PACK_PAL);
+  } else if (u < WEAR.turn) {
+    const w = Math.floor((u - WEAR.back) * A.dur * 10) % 4; // kołysze się, żeby szelki dobrze leżały
+    blit(cx, person('up', 0, c, true), hx + [0, -1, 0, 1][w], hy - (w % 2), pal);
+  } else if (u < WEAR.hop) {
+    blit(cx, person('right', 0, c, true), hx, hy, pal);
+  } else {
+    const h = (u - WEAR.hop) / (1 - WEAR.hop);
+    const jump = Math.abs(Math.sin(h * Math.PI * 2)), up = Math.round(jump * 4);
+    if (jump > 0.25) blit(cx, personCheer(c, true), hx - 1, hy - 2 - up, pal);
+    else blit(cx, person('down', 0, c, true), hx, hy - up, pal);
+    sparkles(cx, hx + 6, hy + 6 - up, A.t, Math.min(1, (1 - h) / 0.3), 12);
+  }
 }
 
 export function draw(cv, cx) {
@@ -146,13 +180,14 @@ export function draw(cv, cx) {
     cx.fillStyle = '#0003';
     cx.fillRect(Math.round(fx - camX) + 3, Math.round(fy - camY) + 14, 10, 2);
   }
-  if (S.get) { // ręce w górze, dopóki gwiazdka nie odleci
+  if (S.wear) drawWear(cx, hx, hy, camX, camY);
+  else if (S.get) { // ręce w górze, dopóki gwiazdka nie odleci
     drawGetBack(cx, hx, hy);
-    if (S.get.t / S.get.dur < 0.9) blit(cx, personCheer(G.cfg), hx - 1, hy - 2, personPal(G.cfg));
-    else blit(cx, person('down', 0, G.cfg), hx, hy, personPal(G.cfg));
+    if (S.get.t / S.get.dur < 0.9) blit(cx, personCheer(G.cfg, S.pack), hx - 1, hy - 2, personPal(G.cfg));
+    else blit(cx, person('down', 0, G.cfg, S.pack), hx, hy, personPal(G.cfg));
     drawGetFront(cx, hx, hy);
   }
-  else blit(cx, person(dir, fr, G.cfg), hx, hy, personPal(G.cfg), dir === 'left');
+  else blit(cx, person(dir, fr, G.cfg, S.pack), hx, hy, personPal(G.cfg), dir === 'left');
 
   if (hug && hug.k > 0.6) {
     const H = S.hug, pal = NPC_LOOK[H.n.id].pal;

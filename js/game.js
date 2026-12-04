@@ -6,7 +6,7 @@ import { NAMES, SHELVES, STOCK } from './data/items.js';
 import { COUNTER, fill } from './data/dialogs.js';
 import { RIDES } from './data/rides.js';
 import { startRide, tickRide } from './rides.js';
-import { talk, chest, look, played, checkWin, shelf, stock, tickHug } from './story.js';
+import { talk, chest, look, played, checkWin, shelf, stock, tickHug, hanger, forgotPack, tickWear } from './story.js';
 import { hud, toast, modalOpen, vars } from './ui.js';
 import { beep, fanfare } from './audio.js';
 import { duckMusic } from './music.js';
@@ -19,6 +19,12 @@ function petFollow(dir) {
   const S = G.S;
   if (!S.pet) return;
   S.pet.tx = S.x; S.pet.ty = S.y; S.pet.dir = dir; S.pet.moving = true;
+}
+
+// Przejście na inną mapę na kafelku (x, y) bieżącej mapy (albo undefined).
+function doorAt(x, y) {
+  const c = tile(x, y);
+  return DOORS.find(d => d.map === G.S.map && d.tile === c && (!d.at || (d.at[0] === x && d.at[1] === y)));
 }
 
 function go(door) {
@@ -50,9 +56,7 @@ function arrive() {
     hud();
     if (!S.get) checkWin();
   }
-  const c = tile(S.x, S.y);
-  const door = DOORS.find(d => d.map === S.map && d.tile === c &&
-    (!d.at || (d.at[0] === S.x && d.at[1] === S.y)));
+  const door = doorAt(S.x, S.y);
   if (door) go(door);
 }
 
@@ -74,8 +78,9 @@ export function update(dt) {
   const done = tickRide(dt);   // zabawki kręcą się też podczas rozmowy
   if (done) played(done);
   tickHug(dt);                 // przytulanie z panią z Aldika też trwa podczas rozmowy
+  tickWear(dt);                // zakładanie plecaka
   if (tickGet(dt)) checkWin(); // po gwiazdce: może to już była ostatnia?
-  if (S.ride || S.hug || S.get || G.dialog || G.ended) return;
+  if (S.ride || S.hug || S.get || S.wear || G.dialog || G.ended) return;
 
   if (S.moving) {
     S.t += dt * SPEED; S.step += dt * SPEED;
@@ -98,9 +103,11 @@ export function update(dt) {
   const c = tile(nx, ny);
   if (RIDES[c]) { startRide(c, nx, ny); return beep(523, 0.12, 'triangle'); }
   if (c === 'C') return chest();
+  if (c === 'G') return hanger(nx, ny);
   if (SHELVES[c]) return shelf(c);
   if (STOCK[c]) return stock(c);
   if (TOUCH[c]) return look(TOUCH[c]);
+  if (doorAt(nx, ny)?.pack && !S.pack) return forgotPack();
   if (walkable(nx, ny)) {
     petFollow(d);
     S.tx = nx; S.ty = ny; S.moving = true; S.t = 0;

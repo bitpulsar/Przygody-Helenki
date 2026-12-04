@@ -39,6 +39,7 @@ export function hud() {
     bag.append(d);
   }
   if (!bag.children.length) bag.innerHTML = '<span class="empty">PUSTO. SZUKAJ BŁYSZCZĄCYCH RZECZY!</span>';
+  $('bagCard').hidden = !S.pack; // plecak w panelu dopiero wtedy, gdy Helenka go założy
 
   const q = [
     [S.stars >= TOTAL_STARS, QUESTS.stars],
@@ -181,7 +182,7 @@ export function ending() {
     c.fillStyle = '#1b3a24'; c.fillRect(0, 200, 320, 40);
     c.fillStyle = '#24502f'; c.fillRect(0, 200, 320, 4);
     c.save(); c.scale(2, 2);
-    blit(c, person('up', 0, G.cfg), 70, 84, personPal(G.cfg));
+    blit(c, person('up', 0, G.cfg, G.S.pack), 70, 84, personPal(G.cfg));
     blit(c, ITEM.telescope, 80, 86, IPAL);
     c.restore();
     skyRaf = requestAnimationFrame(frame);

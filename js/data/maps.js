@@ -1,7 +1,7 @@
 // MAPY – każdy znak to jeden kafelek 16×16.
 // Legenda:
 //  Dom (według rysunku Helenki):
-//         W ściana   M okno   G wieszak z plecakiem   O okrągłe lustro
+//         W ściana   M okno   G wieszak z plecakiem (trzeba go założyć przed wyjściem)   O okrągłe lustro
 //         podłogi: 1 łazienka  2 kuchnia  3 sypialnia  4 korytarz „do wychodzenia”
 //                  5 piwnica różowa  6 piwnica szara  7 różowy chodnik
 //         I fioletowe drzwi  J brązowo-pomarańczowe drzwi  D drzwi na podwórko
@@ -138,15 +138,16 @@ export const SOLID = 'WktsbLPHTfwBCcZXKMGOouyhzlNYURVAQ|jqi0+%$&@*()[]~';
 // Rzeczy w domu, które coś „mówią”, gdy się w nie wejdzie: kafelek → tekst w dialogs.js
 export const TOUCH = {
   z: 'tata', b: 'tata', o: 'toilet', u: 'sink', c: 'stove', y: 'flowerPot',
-  G: 'backpack', l: 'lamp', O: 'mirror', N: 'mic', Y: 'castle', U: 'teddy',
+  l: 'lamp', O: 'mirror', N: 'mic', Y: 'castle', U: 'teddy',
   q: 'carts', j: 'car', i: 'shelf', '0': 'fridge', '+': 'till',
 };
 
 // Przejścia między mapami: wejście na kafelek `tile` na mapie `map`
 // przenosi na mapę `to`, na pozycję (x, y), z twarzą w kierunku `dir`.
 // `at: [x, y]` – gdy na mapie jest kilka takich samych kafelków przejścia.
+// `pack: true` – tędy wychodzi się tylko z plecakiem na plecach (bez niego mama przypomina z góry).
 export const DOORS = [
-  { map: 'house',   tile: 'D', to: 'out',     x: 5,  y: 5, dir: 'down' },
+  { map: 'house',   tile: 'D', to: 'out',     x: 5,  y: 5, dir: 'down', pack: true },
   { map: 'out',     tile: 'd', to: 'house',   x: 20, y: 6, dir: 'left' },
   { map: 'house',   tile: '^', to: 'pietro',  x: 10, y: 7, dir: 'up' },
   { map: 'pietro',  tile: 'v', to: 'house',   x: 12, y: 3, dir: 'down' },

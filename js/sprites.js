@@ -32,7 +32,40 @@ export function shade(hex, f) {
   return 'rgb(' + [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.round(v * f)).join(',') + ')';
 }
 
-export function person(dir, frame, c) {
+// PLECAK Helenki – niebieski, z kieszonką i fioletową naszywką. Szablon pokazuje go od strony
+// kieszonki: tak wisi na wieszaku w korytarzu i tak widać go na plecach Helenki, gdy idzie w górę.
+// 'l' – jasna klapa, 'b' – plecak, 'r' – szelki i kieszonka, 'v' – naszywka.
+export const PACK = [
+  '.llllllll.',
+  '.llllllll.',
+  '.llllllll.',
+  'rbbbbbbbbr',
+  'rbbrrrrbbr',
+  'rbbrvvrbbr',
+  'rbbrrrrbbr',
+  '.bbbbbbbb.',
+];
+export const PACK_PAL = { l: '#4aa3f0', b: '#2f6fd8', r: '#1f4fa8', v: '#6b4fc8' };
+// Plecak założony: [wiersz, kolumna, kolor] w szablonie bohaterki. Włosy zostają na wierzchu.
+const PACK_ON = {
+  // od tyłu: cały plecak od karku w dół, szelki obejmują ręce
+  up: PACK.flatMap((row, r) => [...row].map((ch, i) => [r + 7, i + 1, ch])).filter(p => p[2] !== '.'),
+  // z boku: plecak odstaje z tyłu, przez ramię idzie szelka
+  side: [
+    [7, 1, 'l'], [8, 0, 'l'], [8, 1, 'l'], [8, 2, 'l'], [9, 0, 'l'], [9, 1, 'l'], [9, 2, 'l'],
+    [10, 0, 'b'], [10, 1, 'b'], [10, 2, 'b'], [11, 0, 'b'], [11, 1, 'r'], [11, 2, 'b'],
+    [12, 0, 'b'], [12, 1, 'r'], [12, 2, 'b'], [13, 1, 'b'], [13, 2, 'b'],
+    [8, 4, 'r'], [9, 4, 'r'], [10, 4, 'r'],
+  ],
+  // z przodu: szelki na ramionach, a plecak wystaje zza ramion i spod rąk
+  down: [
+    [7, 1, 'l'], [7, 2, 'l'], [7, 9, 'l'], [7, 10, 'l'], [8, 1, 'l'], [8, 10, 'l'], [11, 1, 'b'], [11, 10, 'b'],
+    [8, 3, 'r'], [9, 3, 'r'], [10, 3, 'r'], [8, 8, 'r'], [9, 8, 'r'], [10, 8, 'r'],
+  ],
+};
+
+// pack = true: Helenka ma na plecach plecak.
+export function person(dir, frame, c, pack) {
   const key = dir === 'left' || dir === 'right' ? 'side' : dir;
   const g = [...HEAD[key], ...BODY, ...LEGS[frame]].map(r => r.split(''));
   for (const [r, cc] of HAIRX[c.style][key]) {
@@ -42,26 +75,31 @@ export function person(dir, frame, c) {
     const cells = key === 'down' ? [[4,2],[4,4],[4,7],[4,9],[3,3],[3,8]] : [[4,6],[4,8],[3,7],[4,9]];
     for (const [r, cc] of cells) g[r][cc] = 'g';
   }
+  if (pack) for (const [r, cc, ch] of PACK_ON[key]) if (g[r][cc] !== 'h') g[r][cc] = ch;
   return g;
 }
 
-// Bohaterka podnosi znalezioną rzecz oburącz nad głowę (patrzy na nas).
-// Szablon ma z każdej strony 1 kolumnę i na górze 2 wiersze więcej: rysuj go o (-1, -2) od zwykłego miejsca.
+// Ręce w górze. Szablon ma z każdej strony 1 kolumnę i na górze 2 wiersze więcej:
+// rysuj go o (-1, -2) od zwykłego miejsca.
 // Ręce: [wiersz, kolumna, kolor] w powiększonym szablonie; 'o' – rękaw, 's' – skóra.
 const CHEER_ARMS = [
   [10, 2, 'o'], [9, 1, 'o'], [8, 0, 's'], [7, 0, 's'], [6, 0, 's'], [5, 0, 's'], [4, 0, 's'], [3, 1, 's'], [2, 2, 's'],
   [10, 11, 'o'], [9, 12, 'o'], [8, 13, 's'], [7, 13, 's'], [6, 13, 's'], [5, 13, 's'], [4, 13, 's'], [3, 12, 's'], [2, 11, 's'],
 ];
-export function personCheer(c) {
-  const g = person('down', 0, c).map(r => ['.', ...r, '.']);
+function armsUp(base) {
+  const g = base.map(r => ['.', ...r, '.']);
   g.unshift(Array(14).fill('.'), Array(14).fill('.'));
   for (const r of [11, 12]) { g[r][2] = '.'; g[r][11] = '.'; } // ręce nie wiszą już przy tułowiu
   for (const [r, cc, ch] of CHEER_ARMS) g[r][cc] = ch;
   return g;
 }
+// Bohaterka podnosi znalezioną rzecz oburącz nad głowę (patrzy na nas).
+export const personCheer = (c, pack) => armsUp(person('down', 0, c, pack));
+// Bohaterka sięga po coś wysoko (stoi tyłem, np. pod wieszakiem z plecakiem).
+export const personReach = c => armsUp(person('up', 0, c));
 
 export function personPal(c) {
-  return { h: c.hair, s: c.skin, e: c.eyes || '#3a2418', p: '#f39ab0', o: c.out, d: shade(c.out, 0.72), k: '#4a2e3a', g: '#1b1b2b' };
+  return { ...PACK_PAL, h: c.hair, s: c.skin, e: c.eyes || '#3a2418', p: '#f39ab0', o: c.out, d: shade(c.out, 0.72), k: '#4a2e3a', g: '#1b1b2b' };
 }
 
 // Rysuje szablon na kontekście canvas; flip = odbicie w poziomie.

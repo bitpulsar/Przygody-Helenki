@@ -5,6 +5,7 @@
 // {gifts} – prezenty od dzieci, {kids} – ile jest dzieci,
 // {dept} i {item} – dział i produkt regału, przy którym stoi Helenka,
 // {stock} – towar w koszu albo lodówce, przy której stoi Helenka.
+// Zmienne działają też w imieniu mówiącego, np. ['{name}', '…'] – mówi sama bohaterka.
 export const T = {
   intro: [
     ['', 'CZEŚĆ, {name}! DZIŚ JEST DZIEŃ WIELKICH PRZYGÓD.'],
@@ -25,6 +26,14 @@ export const T = {
     ['MAMA', 'TYLKO CICHUTKO. TATA JESZCZE ŚPI!'],
   ],
   mamaAfter: [['MAMA', 'UWAŻAJ NA SIEBIE W PARKU, {name}!']],
+
+  // Plecak na wieszaku w korytarzu: bez niego Helenka nie wyjdzie na dwór.
+  packForgot: [
+    ['MAMA WOŁA Z GÓRY', 'NIE ZAPOMNIJ PLECAKA, CÓRECZKO!'],
+    ['', 'PLECAK WISI NA WIESZAKU W KORYTARZU.'],
+  ],
+  packReady: [['{name}', 'JESTEM JUŻ GOTOWA NA NOWĄ PRZYGODĘ!']],
+  packEmpty: [['', 'PUSTY WIESZAK. PLECAK MASZ JUŻ NA PLECACH!']],
 
   // Zakupy w Aldiku (po kwiatkach)
   mamaShop: [
@@ -185,10 +194,6 @@ export const T = {
   sink: [['', 'MYJESZ RĄCZKI NIEBIESKIM MYDEŁKIEM. CZYŚCIUTKO!']],
   stove: [['', 'NA KUCHENCE GOTUJE SIĘ OBIAD. UWAGA, GORĄCE!']],
   flowerPot: [['', 'RÓŻOWY KWIATEK W DONICZCE. MAMA BARDZO LUBI KWIATKI.']],
-  backpack: [
-    ['', 'NA WIESZAKU WISI TWÓJ NIEBIESKI PLECAK.'],
-    ['', 'TO W NIM CHOWASZ WSZYSTKO, CO ZNAJDZIESZ!'],
-  ],
   lamp: [['', 'LAMPKA NOCNA. KLIK! KLIK!']],
   mirror: [
     ['', 'OKRĄGŁE LUSTRO. WIDZISZ W NIM SIEBIE!'],
@@ -280,5 +285,5 @@ export function fill(text, vars) {
   return text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
 }
 export function lines(key, vars) {
-  return T[key].map(([who, txt]) => [who, fill(txt, vars)]);
+  return T[key].map(([who, txt]) => [fill(who, vars), fill(txt, vars)]);
 }

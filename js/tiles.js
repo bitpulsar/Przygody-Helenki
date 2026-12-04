@@ -1,6 +1,6 @@
 // Rysowanie kafelków map (kod zamiast plików graficznych).
 import { G, tile } from './state.js';
-import { shade, blit, ITEM, IPAL } from './sprites.js';
+import { shade, blit, ITEM, IPAL, PACK, PACK_PAL } from './sprites.js';
 import { blockCol, blockRow } from './rides.js';
 import { SHELVES, STOCK } from './data/items.js';
 
@@ -101,11 +101,9 @@ export function drawTile(cx, c, x, y, X, Y) {
       wallFace(); R('#fff', X + 1, Y + 3, 14, 10); R('#8fd3ff', X + 2, Y + 4, 12, 8); R('#c9ecff', X + 3, Y + 5, 3, 2);
       R('#fff', X + 7, Y + 4, 2, 8); R('#e9d7bf', X, Y + 12, 16, 2);
       break;
-    case 'G': // wieszak z niebieskim plecakiem
+    case 'G': // wieszak; niebieski plecak wisi na nim, dopóki Helenka go nie zdejmie
       wallFace(); R('#5a3a22', X + 5, Y + 4, 6, 1); R('#5a3a22', X + 7, Y + 3, 2, 3);
-      R('#1f4fa8', X + 3, Y + 8, 2, 5); R('#1f4fa8', X + 11, Y + 8, 2, 5);
-      R('#2f6fd8', X + 4, Y + 5, 8, 10); R('#4aa3f0', X + 4, Y + 5, 8, 3);
-      R('#1f4fa8', X + 6, Y + 10, 4, 3); R('#6b4fc8', X + 7, Y + 11, 2, 1);
+      if (!G.S.pack && !G.S.wear) blit(cx, PACK, X + 3, Y + 5, PACK_PAL);
       break;
     case 'O': { // okrągłe lustro – widać w nim bohaterkę
       wallFace();

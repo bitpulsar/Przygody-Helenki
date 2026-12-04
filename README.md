@@ -70,7 +70,8 @@ js/
 - **Nowy przedmiot na mapie:** dopisz `['out', x, y, 'star']` w `js/data/items.js`. Licznik gwiazdek przelicza się sam.
 - **Nowa mapa** (np. plac zabaw):
   1. Dopisz tablicę wierszy w `MAPS` (`js/data/maps.js`).
-  2. Dodaj znak drzwi i dopisz dwa wpisy w `DOORS`: tam i z powrotem.
+  2. Dodaj znak drzwi i dopisz dwa wpisy w `DOORS`: tam i z powrotem. Z `pack: true` przejście
+     działa dopiero wtedy, gdy Helenka ma na plecach plecak z wieszaka w korytarzu.
   3. Jeśli używasz nowych kafelków, narysuj je w `js/tiles.js`. Te, przez które nie da się przejść, dopisz do `SOLID`.
 - **Rzecz, która coś „mówi” po dotknięciu** (np. sedes, lustro): dopisz jej kafelek w `TOUCH` (`js/data/maps.js`) i tekst w `js/data/dialogs.js`.
 - **Nowa postać:** wpis w `NPCS` (`items.js`), wygląd w `NPC_LOOK` / `ANIM` (`sprites.js`) i reakcja w `talk()` (`story.js`).

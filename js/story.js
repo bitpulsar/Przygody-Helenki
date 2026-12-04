@@ -1,5 +1,6 @@
 // FABUŁA: co się dzieje przy rozmowie z postaciami, zabawie i otwieraniu skrzyni.
 import { G } from './state.js';
+import { WEAR_TIME, WEAR } from './config.js';
 import { TOTAL_STARS, FLOWERS_NEEDED, NAMES, SHELVES, STOCK, KIDS, LIKE_MAX, OREO_PACK } from './data/items.js';
 import { TOYS } from './data/rides.js';
 import { lines } from './data/dialogs.js';
@@ -149,6 +150,37 @@ export function stock(c) {
   const ls = T('stockTake');
   if (Object.values(STOCK).every(s => !s.item || S.inv[s.item])) ls.push(...L('stockAll'));
   say(ls, hud);
+}
+
+// PLECAK: wisi na wieszaku w korytarzu. Helenka zdejmuje go i zakłada (animacja w js/render.js).
+// (x, y) – kafelek wieszaka.
+export function hanger(x, y) {
+  const S = G.S;
+  if (S.pack) { beep(440, 0.08, 'triangle'); return say(L('packEmpty')); }
+  S.wear = { t: 0, dur: WEAR_TIME, x, y };
+  beep(523, 0.08, 'triangle');
+}
+
+// Bez plecaka Helenka nie wyjdzie na dwór: mama woła z kuchni na górze.
+export function forgotPack() {
+  beep(660, 0.1, 'triangle'); setTimeout(() => beep(880, 0.14, 'triangle'), 120);
+  say(L('packForgot'));
+}
+
+// Zegar zakładania plecaka: dźwięki na początku kolejnych części, a na końcu Helenka jest gotowa.
+export function tickWear(dt) {
+  const S = G.S, A = S.wear;
+  if (!A) return;
+  const u0 = A.t / A.dur;
+  A.t += dt;
+  const u = A.t / A.dur, now = p => u0 < p && u >= p;
+  if (now(WEAR.down)) beep(392, 0.08, 'triangle');                                  // hop, z wieszaka
+  if (now(WEAR.back)) { beep(262, 0.06); setTimeout(() => beep(330, 0.06), 110); } // szelki: klik, klik
+  if (now(WEAR.hop)) jingle();
+  if (u < 1) return;
+  S.wear = null; S.pack = true; S.dir = 'down';
+  hud(); // w panelu pojawia się plecak
+  say(L('packReady'));
 }
 
 // Pani z Aldika trzyma Helenkę na rękach (zegar idzie także podczas rozmowy).
