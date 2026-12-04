@@ -1,5 +1,6 @@
 // PRZEDMIOTY do zebrania: [mapa, x, y, typ]
-// Typy: star, flower, ball, key, cookie, shovel, milk, banana (grafika w js/sprites.js → ITEM)
+// Typy: star, flower, ball, key, cookie, shovel, milk, banana,
+//       bread, cheese, carrot, juice, lollipop (grafika w js/sprites.js → ITEM)
 export const ITEMS = [
   ['pietro', 3, 6, 'star'],
   ['pietro', 19, 7, 'star'],
@@ -24,6 +25,12 @@ export const ITEMS = [
   ['sklep', 17, 6, 'star'],
   ['sklep', 3, 3, 'milk'],
   ['sklep', 15, 3, 'banana'],
+  // towar porozrzucany po sklepie (zadanie pani z Aldi)
+  ['sklep', 1, 10, 'bread'],
+  ['sklep', 6, 5, 'cheese'],
+  ['sklep', 18, 3, 'carrot'],
+  ['sklep', 10, 8, 'juice'],
+  ['sklep', 16, 10, 'lollipop'],
 ];
 
 // POSTACIE: id musi pasować do obsługi w js/story.js
@@ -33,6 +40,8 @@ export const NPCS = [
   { map: 'out',   x: 6, y: 12, id: 'dog' },
   { map: 'plac',  x: 11, y: 8, id: 'zuzia' },
   { map: 'sklep', x: 14, y: 9, id: 'kasjerka' },
+  { map: 'sklep', x: 17, y: 7, id: 'sprzedawczyni' },
+  { map: 'out',   x: 13, y: 12, id: 'stas' },
 ];
 
 // Nazwy przedmiotów wyświetlane w plecaku i komunikatach.
@@ -47,7 +56,38 @@ export const NAMES = {
   milk: 'MLEKO',
   coin: 'MONETA',
   bag: 'SIATKA Z ZAKUPAMI',
+  bread: 'CHLEB',
+  cheese: 'SER',
+  carrot: 'MARCHEWKA',
+  juice: 'SOK',
+  lollipop: 'LIZAK',
+  coupon: 'KUPON NA OREO',
+  oreo: 'CIASTKA OREO',
+  lens: 'SZKIEŁKO DO TELESKOPU',
+  skymap: 'MAPA NIEBA',
 };
+
+// REGAŁY w sklepie Aldi (zadanie pani z Aldi): kafelek mapy → dział, produkt, który tam pasuje,
+// i kolor tabliczki. Każdy regał to 2 kafelki obok siebie na mapie `sklep`.
+export const SHELVES = {
+  '%': { name: 'PIECZYWO', item: 'bread',    col: '#c9853f' },
+  '$': { name: 'NABIAŁ',   item: 'cheese',   col: '#4aa3f0' },
+  '&': { name: 'WARZYWA',  item: 'carrot',   col: '#3fae5a' },
+  '@': { name: 'NAPOJE',   item: 'juice',    col: '#f2a541' },
+  '*': { name: 'SŁODYCZE', item: 'lollipop', col: '#ff7eb6' },
+};
+
+// DZIECI: Helenka częstuje je ciastkami Oreo. Sympatia ma 3 poziomy (♥, ♥♥, ♥♥♥):
+// pierwszy po poznaniu, każde ciastko daje następny. Na najwyższym dziecko daje prezent
+// potrzebny do teleskopu (bez wszystkich prezentów nie da się skończyć gry).
+// Teksty: {id}Oreo (poczęstunek), {id}Gift (prezent), {id}Want (prośba), {id}Friend (po prezencie).
+export const KIDS = {
+  zuzia: { name: 'ZUZIA', gift: 'lens' },
+  stas:  { name: 'STAŚ',  gift: 'skymap' },
+};
+export const LIKE_MAX = 3;
+// W paczce jest tyle ciastek, ile trzeba, żeby zaprzyjaźnić się ze wszystkimi dziećmi.
+export const OREO_PACK = Object.keys(KIDS).length * (LIKE_MAX - 1);
 
 export const FLOWERS_NEEDED = 3;
 // Gwiazdki dawane w nagrodę, nie leżące na mapie:

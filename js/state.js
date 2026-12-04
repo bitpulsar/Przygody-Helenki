@@ -1,6 +1,6 @@
 // Stan gry współdzielony przez wszystkie moduły.
 import { MAPS, SOLID, START } from './data/maps.js';
-import { ITEMS, NPCS } from './data/items.js';
+import { ITEMS, NPCS, KIDS, LIKE_MAX } from './data/items.js';
 import { OPT } from './sprites.js';
 import { SAVE_KEY, DEFAULT_NAME } from './config.js';
 
@@ -35,8 +35,16 @@ export function fresh() {
   G.S = {
     map: START.map, x: START.x, y: START.y, tx: START.x, ty: START.y,
     t: 0, moving: false, dir: START.dir, step: 0, stars: 0,
-    inv: { flower: 0, ball: 0, key: 0, cookie: 0, shovel: 0, telescope: 0, banana: 0, milk: 0, coin: 0, bag: 0 },
-    q: { mama: 0, cat: 0, dog: 0, zuzia: 0, chest: 0, zakupy: 0 }, // zakupy: 0 brak, 1 lista, 2 zapłacone, 3 oddane
+    inv: {
+      flower: 0, ball: 0, key: 0, cookie: 0, shovel: 0, telescope: 0, banana: 0, milk: 0, coin: 0, bag: 0,
+      bread: 0, cheese: 0, carrot: 0, juice: 0, lollipop: 0, coupon: 0, oreo: 0, lens: 0, skymap: 0,
+    },
+    // zakupy: 0 brak, 1 lista, 2 zapłacone, 3 oddane
+    // sprzedawczyni: 0 brak, 1 odkładanie towaru, 2 kupon w plecaku, 3 kupon wymieniony na Oreo
+    q: { mama: 0, cat: 0, dog: 0, zuzia: 0, chest: 0, zakupy: 0, sprzedawczyni: 0 },
+    shelf: {},         // produkty odłożone na regały w Aldi
+    like: Object.fromEntries(Object.keys(KIDS).map(k => [k, 0])), // sympatia dzieci: 0 nieznane, 1–3
+    hug: null,         // pani z Aldi trzyma Helenkę na rękach
     items: ITEMS.map(([m, x, y, t]) => ({ m, x, y, t, got: false })),
     open: false,
     ride: null,        // zabawka, na której właśnie jest Helenka
@@ -56,9 +64,13 @@ export function tile(x, y) {
 export const npcHidden = n => n.id === 'dog' && G.S.q.dog === 2;
 // Wykrzyknik nad postacią: czeka na nią jakieś zadanie.
 export function npcWaiting(n) {
-  const q = G.S.q;
+  const S = G.S, q = S.q;
+  if (n.id in KIDS) { // dziecko: jeszcze go nie znamy albo czeka na ciastko Oreo
+    const l = S.like[n.id];
+    if (!l || (S.inv.oreo && l < LIKE_MAX)) return true;
+  }
   if (n.id === 'mama' && q.mama === 2) return q.zakupy === 0 || q.zakupy === 2;
-  if (n.id === 'kasjerka') return q.zakupy === 1;
+  if (n.id === 'kasjerka') return q.zakupy === 1 || S.inv.coupon > 0;
   return n.id in q && q[n.id] < 2;
 }
 export const npcAt = (x, y) =>

@@ -18,6 +18,8 @@
 //  Aldi (parking): A dach sklepu  | ściana z witryną  Q szyld ALDI (3 kafelki)  a szklane drzwi
 //         x asfalt  = puste miejsce parkingowe  j samochód  q wózki sklepowe
 //  Sklep (w środku): 8 podłoga  0 lodówka  9 skrzynki z owocami  i półka  + kasa z taśmą
+//         regały z tabliczkami (po 2 kafelki, opis w SHELVES w js/data/items.js):
+//         % pieczywo  $ nabiał  & warzywa  @ napoje  * słodycze
 // Wszystkie wiersze jednej mapy muszą mieć tę samą długość.
 
 export const MAPS = {
@@ -111,7 +113,7 @@ export const MAPS = {
     'TgggFgggTggggggFgggggT',
     'TTTTTTTTTTTTTTTTTTTTTT',
   ],
-  // W sklepie: lodówki, owoce, półki i kasa z panią kasjerką
+  // W sklepie: lodówki, owoce, półki, regały z tabliczkami i kasa z panią kasjerką
   sklep: [
     'WWWWWWWWWWWWWWWWWWWW',
     'WWWWWWWWWWWWWWWWWWWW',
@@ -120,7 +122,7 @@ export const MAPS = {
     'W8iiii8iiii8iiii888W',
     'W8iiii8iiii8iiii888W',
     'W888888888888888888W',
-    'W8iiii8iiii8iiii888W',
+    'W8%%8$$8&&8@@8**888W',
     'W888888888888888888W',
     'W88888888888++88888W',
     'W888888888888888888W',
@@ -129,7 +131,7 @@ export const MAPS = {
 };
 
 // Kafelki, przez które nie da się przejść.
-export const SOLID = 'WktsbLPHTfwBCcZXKMGOouyhzlNYURVAQ|jqi09+';
+export const SOLID = 'WktsbLPHTfwBCcZXKMGOouyhzlNYURVAQ|jqi09+%$&@*';
 
 // Rzeczy w domu, które coś „mówią”, gdy się w nie wejdzie: kafelek → tekst w dialogs.js
 export const TOUCH = {

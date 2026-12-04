@@ -2,10 +2,10 @@
 import { SPEED } from './config.js';
 import { G, tile, npcAt, walkable } from './state.js';
 import { DOORS, TOUCH } from './data/maps.js';
-import { NAMES, TOTAL_STARS } from './data/items.js';
+import { NAMES, TOTAL_STARS, SHELVES } from './data/items.js';
 import { RIDES } from './data/rides.js';
 import { startRide, tickRide } from './rides.js';
-import { talk, chest, look, played, checkWin } from './story.js';
+import { talk, chest, look, played, checkWin, shelf, tickHug } from './story.js';
 import { hud, toast, modalOpen } from './ui.js';
 import { beep } from './audio.js';
 import { curDir } from './input.js';
@@ -58,7 +58,8 @@ export function update(dt) {
 
   const done = tickRide(dt);   // zabawki kręcą się też podczas rozmowy
   if (done) played(done);
-  if (S.ride || G.dialog || G.ended) return;
+  tickHug(dt);                 // przytulanie z panią z Aldi też trwa podczas rozmowy
+  if (S.ride || S.hug || G.dialog || G.ended) return;
 
   if (S.moving) {
     S.t += dt * SPEED; S.step += dt * SPEED;
@@ -81,6 +82,7 @@ export function update(dt) {
   const c = tile(nx, ny);
   if (RIDES[c]) { startRide(c, nx, ny); return beep(523, 0.12, 'triangle'); }
   if (c === 'C') return chest();
+  if (SHELVES[c]) return shelf(c);
   if (TOUCH[c]) return look(TOUCH[c]);
   if (walkable(nx, ny)) {
     petFollow(d);

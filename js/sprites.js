@@ -75,7 +75,14 @@ export const NPC_LOOK = {
   dog:  { pal: { b: '#a8753c', k: '#3a2a1e', e: '#2a1a2e', w: '#fff', n: '#1a1016' } },
   zuzia: { cfg: { style: 'kucyki', gl: false }, pal: { h: '#2e2024', s: '#e8b48e', e: '#2a1a2e', p: '#f39ab0', o: '#f2b632', d: '#c98a1a', k: '#4a2e3a' } },
   kasjerka: { cfg: { style: 'krotkie', gl: false }, pal: { h: '#b9772f', s: '#f3cfb3', e: '#2a1a2e', p: '#f39ab0', o: '#1f4fa8', d: '#16397a', k: '#2a2a3a' } },
+  // ulubiona pani z Aldi: długie rude włosy, zielone oczy, piegi, granatowy strój z pomarańczowym paskiem
+  sprzedawczyni: { cfg: { style: 'dlugie', gl: false }, pal: { h: '#d4471f', s: '#f8dcc6', e: '#2f8f4f', p: '#e08a5a', o: '#1f3f9a', d: '#f2a541', k: '#2a2a3a' } },
+  // Staś z parku: krótkie jasne włosy, zielona bluza
+  stas: { cfg: { style: 'krotkie', gl: false }, pal: { h: '#e8c060', s: '#f3cfb3', e: '#2f6fd8', p: '#f39ab0', o: '#3fae5a', d: '#2b8a45', k: '#3a3a5a' } },
 };
+
+// Serduszko sympatii (nad dziećmi i przy przytulaniu)
+export const HEART = ['.h.h.', 'hhhhh', '.hhh.', '..h..'];
 
 // Przedmioty 8×8
 export const ITEM = {
@@ -90,8 +97,22 @@ export const ITEM = {
   milk:      ['..mm....', '.mwwm...', '.wwww...', '.mmmm...', '.mwwm...', '.mwwm...', '.mmmm...', '........'],
   coin:      ['..oooo..', '.oyyyyo.', 'oyyooyyo', 'oyoyyyyo', 'oyoyyyyo', 'oyyooyyo', '.oyyyyo.', '..oooo..'],
   bag:       ['..g..g..', '.g....g.', 'gggggggg', 'gyy.wmgg', 'gyyywmmg', 'g.yy.wmg', 'gggggggg', '.gggggg.'],
+  // towar w Aldi
+  bread:     ['........', '..bbbb..', '.bcbcbb.', 'bbbbbbbb', 'bbbbbbbb', 'bbbbbbbb', '.cccccc.', '........'],
+  cheese:    ['........', '......yy', '....yyyy', '..yyoyyy', 'yyyyyyoy', 'yoyyyyyy', 'yyyyoyyy', '........'],
+  carrot:    ['....g.g.', '.....gg.', '....nnn.', '...nnnn.', '..nnnn..', '.nnn....', 'nn......', '........'],
+  juice:     ['......g.', '.....g..', '.e..g.e.', '.ewwwwe.', '.ennnne.', '.ennnne.', '.ennnne.', '..eeee..'],
+  lollipop:  ['..ppp...', '.pwppp..', '.ppwwp..', '.pwppp..', '..ppp...', '...l....', '...l....', '...l....'],
+  // nagrody
+  coupon:    ['........', 'yyyyyyyy', 'ykkkyrry', 'ykwkyyyy', 'ykkkyrry', 'yyyyyyyy', 'y.y.y.y.', '........'],
+  oreo:      ['..kkkk..', '.kxkkxk.', '.kkkkkk.', '.wwwwww.', '.kkkkkk.', '.kxkkxk.', '..kkkk..', '........'],
+  lens:      ['..tttt..', '.teeeet.', 'tewweeet', 'teweeeet', 'teeeeeet', 'teeeeeet', '.teeeet.', '..tttt..'],
+  skymap:    ['wddddddw', 'wdyddddw', 'wddddydw', 'wdddyddw', 'wdyddddw', 'wddddydw', 'wdyddddw', 'wddddddw'],
 };
-export const IPAL = { y: '#ffd23f', p: '#ff7eb6', g: '#3fae5a', r: '#e5484d', w: '#ffffff', b: '#d39a5a', c: '#6b3f1f', t: '#6b7cf0', l: '#8a6a4a', m: '#4aa3f0', o: '#c9961a' };
+export const IPAL = {
+  y: '#ffd23f', p: '#ff7eb6', g: '#3fae5a', r: '#e5484d', w: '#ffffff', b: '#d39a5a', c: '#6b3f1f', t: '#6b7cf0', l: '#8a6a4a', m: '#4aa3f0', o: '#c9961a',
+  n: '#f28c28', k: '#2b2226', x: '#5a4a50', e: '#9fd8ff', d: '#1f3f9a',
+};
 
 // Opcje w kreatorze postaci
 export const OPT = {

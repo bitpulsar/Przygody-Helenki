@@ -1,7 +1,8 @@
 // Rysowanie kafelków map (kod zamiast plików graficznych).
 import { G, tile } from './state.js';
-import { shade } from './sprites.js';
+import { shade, blit, ITEM, IPAL } from './sprites.js';
 import { blockCol, blockRow } from './rides.js';
+import { SHELVES } from './data/items.js';
 
 const hash = (x, y) => (x * 73 + y * 151 + x * y * 7) % 11;
 
@@ -26,6 +27,7 @@ const ON = {
   U: '6',
   '0': '8', '9': '8', i: '8', '+': '8',
 };
+for (const k in SHELVES) ON[k] = '8'; // regały z tabliczkami stoją w sklepie
 const floorOf = c => (FL[c] ? c : ON[c]);
 // Kafelki, które wyglądają jak ściana (nad nimi rysujemy wierzch muru, a nie lico).
 const WALLISH = 'WGMOD#a';
@@ -398,6 +400,29 @@ export function drawTile(cx, c, x, y, X, Y) {
       else { R('#5a606b', X + 8, Y, 7, 7); R('#8fd3ff', X + 9, Y + 1, 5, 3); R('#e5484d', X + 9, Y + 5, 2, 1); }
       break;
 
-    default: R('#000', X, Y, 16, 16);
+    default:
+      if (SHELVES[c]) { on(); shelf(cx, R, c, x, y, X, Y); break; }
+      R('#000', X, Y, 16, 16);
   }
+}
+
+// Regał z tabliczką (2 kafelki). Na tabliczce obrazek produktu, który tu pasuje.
+// Pusty, dopóki Helenka nie odłoży towaru; potem pełny tego produktu, a na tabliczce ptaszek.
+function shelf(cx, R, c, x, y, X, Y) {
+  const sh = SHELVES[c], full = G.S.shelf[sh.item];
+  const right = tile(x - 1, y) === c, ox = X - (right ? 16 : 0);
+  R('#d5dae2', X, Y, 16, 15); R('#b9c0ca', X, Y + 1, 16, 1);
+  R(right ? '#8a909b' : '#d5dae2', X + 15, Y, 1, 15); R(right ? '#d5dae2' : '#8a909b', X, Y, 1, 15);
+  R('#6b7078', X, Y + 14, 16, 2);
+  if (full) { blit(cx, ITEM[sh.item], X, Y + 6, IPAL); blit(cx, ITEM[sh.item], X + 8, Y + 6, IPAL); }
+  // tabliczka nad regałem, wspólna dla obu kafelków (każdy rysuje swoją połowę)
+  cx.save(); cx.beginPath(); cx.rect(X, Y - 8, 16, 24); cx.clip();
+  R('#5a606b', ox + 15, Y - 1, 2, 3);
+  R('#ffffff', ox + 5, Y - 8, 22, 12); R(sh.col, ox + 6, Y - 7, 20, 10);
+  R('#ffffff', ox + 11, Y - 6, 10, 8);
+  blit(cx, ITEM[sh.item], ox + 12, Y - 6, IPAL);
+  if (full) { // zielony ptaszek: gotowe!
+    R('#3fae5a', ox + 22, Y - 2, 1, 2); R('#3fae5a', ox + 23, Y - 1, 1, 2); R('#3fae5a', ox + 24, Y - 3, 1, 2); R('#3fae5a', ox + 25, Y - 5, 1, 2);
+  }
+  cx.restore();
 }
