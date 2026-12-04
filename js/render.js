@@ -8,7 +8,7 @@ import { blit, person, personCheer, personPal, ANIM, ITEM, IPAL, NPC_LOOK, HEART
 
 const LOVE = { h: '#ff4f86' }, NOLOVE = { h: '#ffffff88' };
 
-// Pani z Aldi trzyma Helenkę na rękach: Helenka łagodnie przechodzi do niej, podskakuje i wraca.
+// Pani z Aldika trzyma Helenkę na rękach: Helenka łagodnie przechodzi do niej, podskakuje i wraca.
 function hugPose() {
   const S = G.S, H = S.hug;
   if (!H) return null;

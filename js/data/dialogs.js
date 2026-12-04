@@ -1,7 +1,7 @@
 // DIALOGI – każda linia to [kto mówi, tekst]. Pusty "kto" = narrator.
 // W tekstach można używać: {name} – imię bohaterki, {stars}, {total}, {flowers}, {need},
 // {toys} – wypróbowane zabawki na placu, {alltoys} – ile ich jest,
-// {shelved} – produkty odłożone na regały w Aldi, {shelves} – ile jest regałów,
+// {shelved} – produkty odłożone na regały w Aldiku, {shelves} – ile jest regałów,
 // {gifts} – prezenty od dzieci, {kids} – ile jest dzieci,
 // {dept} i {item} – dział i produkt regału, przy którym stoi Helenka,
 // {stock} – towar w koszu albo lodówce, przy której stoi Helenka.
@@ -26,13 +26,13 @@ export const T = {
   ],
   mamaAfter: [['MAMA', 'UWAŻAJ NA SIEBIE W PARKU, {name}!']],
 
-  // Zakupy w Aldi (po kwiatkach)
+  // Zakupy w Aldiku (po kwiatkach)
   mamaShop: [
     ['MAMA', '{name}, MAM JESZCZE JEDNĄ PROŚBĘ.'],
-    ['MAMA', 'KUP W SKLEPIE ALDI BANANY I MLEKO.'],
+    ['MAMA', 'KUP W SKLEPIE ALDIK BANANY I MLEKO.'],
     ['MAMA', 'SKLEP JEST NA LEWO, NA KOŃCU ULICY. TU MASZ MONETĘ!'],
   ],
-  mamaShopWait: [['MAMA', 'PAMIĘTASZ? BANANY I MLEKO Z ALDI. SKLEP JEST NA LEWO.']],
+  mamaShopWait: [['MAMA', 'PAMIĘTASZ? BANANY I MLEKO Z ALDIKA. SKLEP JEST NA LEWO.']],
   mamaShopDone: [
     ['MAMA', 'BANANY I MLEKO! JESTEŚ WIELKĄ POMOCNICĄ.'],
     ['MAMA', 'ZA ZAKUPY DOSTAJESZ GWIAZDKĘ!'],
@@ -49,40 +49,40 @@ export const T = {
   ],
   kasaAfter: [['PANI KASJERKA', 'DO WIDZENIA, {name}! POZDRÓW MAMĘ.']],
   kasaOreo: [
-    ['PANI KASJERKA', 'KUPON NA CIASTKA OREO? PROSZĘ BARDZO!'],
-    ['', 'DOSTAJESZ CAŁĄ PACZKĘ CIASTEK OREO!'],
+    ['PANI KASJERKA', 'KUPON NA CIASTKA REOREO? PROSZĘ BARDZO!'],
+    ['', 'DOSTAJESZ CAŁĄ PACZKĘ CIASTEK REOREO!'],
     ['PANI KASJERKA', 'PODZIEL SIĘ NIMI Z DZIEĆMI. ZOBACZYSZ, JAK SIĘ UCIESZĄ!'],
   ],
 
-  // Pani z Aldi – ruda sprzedawczyni. Prosi o odłożenie towaru na regały.
+  // Pani z Aldika – ruda sprzedawczyni. Prosi o odłożenie towaru na regały.
   aldiStart: [
-    ['PANI Z ALDI', 'CZEŚĆ, {name}! JAK DOBRZE CIĘ WIDZIEĆ!'],
-    ['PANI Z ALDI', 'OJEJ, MAM KŁOPOT. KTOŚ POROZRZUCAŁ TOWAR PO CAŁYM SKLEPIE.'],
-    ['PANI Z ALDI', 'ZNAJDŹ {shelves} PRODUKTÓW I ZANIEŚ JE NA WŁAŚCIWE REGAŁY.'],
-    ['PANI Z ALDI', 'NA KAŻDYM REGALE JEST TABLICZKA. OBRAZEK POKAZUJE, CO TAM PASUJE.'],
+    ['PANI Z ALDIKA', 'CZEŚĆ, {name}! JAK DOBRZE CIĘ WIDZIEĆ!'],
+    ['PANI Z ALDIKA', 'OJEJ, MAM KŁOPOT. KTOŚ POROZRZUCAŁ TOWAR PO CAŁYM SKLEPIE.'],
+    ['PANI Z ALDIKA', 'ZNAJDŹ {shelves} PRODUKTÓW I ZANIEŚ JE NA WŁAŚCIWE REGAŁY.'],
+    ['PANI Z ALDIKA', 'NA KAŻDYM REGALE JEST TABLICZKA. OBRAZEK POKAZUJE, CO TAM PASUJE.'],
   ],
-  aldiProgress: [['PANI Z ALDI', 'ODŁOŻYŁAŚ JUŻ {shelved} Z {shelves}. SZUKAJ DALEJ!']],
+  aldiProgress: [['PANI Z ALDIKA', 'ODŁOŻYŁAŚ JUŻ {shelved} Z {shelves}. SZUKAJ DALEJ!']],
   aldiDone: [
-    ['PANI Z ALDI', 'WSZYSTKO JEST NA SWOIM MIEJSCU!'],
-    ['PANI Z ALDI', 'BRAWO, {name}! JESTEŚ NAJLEPSZĄ POMOCNICĄ W CAŁYM SKLEPIE!'],
-    ['PANI Z ALDI', 'CHODŹ TU DO MNIE!'],
+    ['PANI Z ALDIKA', 'WSZYSTKO JEST NA SWOIM MIEJSCU!'],
+    ['PANI Z ALDIKA', 'BRAWO, {name}! JESTEŚ NAJLEPSZĄ POMOCNICĄ W CAŁYM SKLEPIE!'],
+    ['PANI Z ALDIKA', 'CHODŹ TU DO MNIE!'],
   ],
   aldiHug: [
-    ['', 'PANI Z ALDI BIERZE CIĘ NA RĘCE. HOP! ALE WYSOKO!'],
+    ['', 'PANI Z ALDIKA BIERZE CIĘ NA RĘCE. HOP! ALE WYSOKO!'],
     ['', 'PANI MOCNO CIĘ PRZYTULA.'],
-    ['PANI Z ALDI', 'MAM DLA CIEBIE PREZENT. TO KUPON NA CIASTKA OREO!'],
-    ['PANI Z ALDI', 'WYMIEŃ GO PRZY KASIE U PANI KASJERKI.'],
-    ['PANI Z ALDI', 'CIASTKA NAJLEPIEJ SMAKUJĄ, GDY SIĘ NIMI DZIELISZ. POCZĘSTUJ DZIECI!'],
+    ['PANI Z ALDIKA', 'MAM DLA CIEBIE PREZENT. TO KUPON NA CIASTKA REOREO!'],
+    ['PANI Z ALDIKA', 'WYMIEŃ GO PRZY KASIE U PANI KASJERKI.'],
+    ['PANI Z ALDIKA', 'CIASTKA NAJLEPIEJ SMAKUJĄ, GDY SIĘ NIMI DZIELISZ. POCZĘSTUJ DZIECI!'],
   ],
-  aldiCoupon: [['PANI Z ALDI', 'KUPON WYMIENISZ PRZY KASIE. PANI KASJERKA JUŻ CZEKA!']],
-  aldiAfter: [['PANI Z ALDI', 'DZIĘKUJĘ ZA POMOC, {name}! WPADAJ DO NAS CZĘSTO.']],
+  aldiCoupon: [['PANI Z ALDIKA', 'KUPON WYMIENISZ PRZY KASIE. PANI KASJERKA JUŻ CZEKA!']],
+  aldiAfter: [['PANI Z ALDIKA', 'DZIĘKUJĘ ZA POMOC, {name}! WPADAJ DO NAS CZĘSTO.']],
 
   // Regały z tabliczkami (SHELVES w js/data/items.js)
   shelfEmpty: [['', 'REGAŁ „{dept}”. PÓŁKI SĄ PUSTE.']],
   shelfWrong: [['', 'TO REGAŁ „{dept}”. PASUJE TU {item}.']],
   shelfPut: [['', 'PIK! {item} LEŻY JUŻ NA REGALE „{dept}”. ({shelved}/{shelves})']],
   shelfFull: [['', 'REGAŁ „{dept}”. {item} JUŻ TU LEŻY. ŁADNIE!']],
-  shelfAll: [['', 'WSZYSTKO NA SWOIM MIEJSCU! WRÓĆ DO PANI Z ALDI.']],
+  shelfAll: [['', 'WSZYSTKO NA SWOIM MIEJSCU! WRÓĆ DO PANI Z ALDIKA.']],
 
   catStart: [
     ['GACEK', 'MIAU… MIAU…'],
@@ -126,14 +126,14 @@ export const T = {
     ['ZUZIA', 'ZJEŻDŻALNIA JEST SUPER! WEJDŹ NA NIĄ, A POTEM NA HUŚTAWKĘ!'],
     ['ZUZIA', 'JEST TU JESZCZE KARUZELA, BUJAK I WAŻKA. SPRÓBUJ WSZYSTKIEGO!'],
   ],
-  // Dzieci i ciastka Oreo (KIDS w js/data/items.js)
-  zuziaWant: [['ZUZIA', 'MNIAM… CHCIAŁABYM CIASTKO OREO. PODOBNO MOŻNA JE DOSTAĆ W ALDI.']],
+  // Dzieci i ciastka Reoreo (KIDS w js/data/items.js)
+  zuziaWant: [['ZUZIA', 'MNIAM… CHCIAŁABYM CIASTKO REOREO. PODOBNO MOŻNA JE DOSTAĆ W ALDIKU.']],
   zuziaOreo: [
-    ['', 'DZIELISZ SIĘ Z ZUZIĄ CIASTKIEM OREO. CHRUP!'],
+    ['', 'DZIELISZ SIĘ Z ZUZIĄ CIASTKIEM REOREO. CHRUP!'],
     ['ZUZIA', 'PYSZNE! DZIĘKUJĘ, {name}! LUBIĘ CIĘ CORAZ BARDZIEJ.'],
   ],
   zuziaGift: [
-    ['', 'DZIELISZ SIĘ Z ZUZIĄ CIASTKIEM OREO. CHRUP, CHRUP!'],
+    ['', 'DZIELISZ SIĘ Z ZUZIĄ CIASTKIEM REOREO. CHRUP, CHRUP!'],
     ['ZUZIA', 'JESTEŚ MOJĄ NAJLEPSZĄ PRZYJACIÓŁKĄ!'],
     ['ZUZIA', 'MAM DLA CIEBIE PREZENT. TO SZKIEŁKO DO TELESKOPU. ZNALAZŁAM JE W PIASKU.'],
     ['', 'DOSTAJESZ SZKIEŁKO! BEZ NIEGO TELESKOP NIC NIE POKAŻE.'],
@@ -143,15 +143,15 @@ export const T = {
   maciusStart: [
     ['MACIUŚ', 'CZEŚĆ! JESTEM MACIUŚ. RZUCAM KAMYCZKI DO STAWU. PLUM!'],
     ['MACIUŚ', 'WIECZOREM OGLĄDAM GWIAZDY. MAM NAWET MAPĘ NIEBA!'],
-    ['MACIUŚ', 'MNIAM… ALE BYM ZJADŁ CIASTKO OREO.'],
+    ['MACIUŚ', 'MNIAM… ALE BYM ZJADŁ CIASTKO REOREO.'],
   ],
-  maciusWant: [['MACIUŚ', 'UWIELBIAM CIASTKA OREO! PODOBNO MOŻNA JE DOSTAĆ W ALDI.']],
+  maciusWant: [['MACIUŚ', 'UWIELBIAM CIASTKA REOREO! PODOBNO MOŻNA JE DOSTAĆ W ALDIKU.']],
   maciusOreo: [
-    ['', 'DZIELISZ SIĘ Z MACIUSIEM CIASTKIEM OREO. CHRUP!'],
+    ['', 'DZIELISZ SIĘ Z MACIUSIEM CIASTKIEM REOREO. CHRUP!'],
     ['MACIUŚ', 'DZIĘKI, {name}! JESTEŚ SUPER KOLEŻANKĄ.'],
   ],
   maciusGift: [
-    ['', 'DZIELISZ SIĘ Z MACIUSIEM CIASTKIEM OREO. CHRUP, CHRUP!'],
+    ['', 'DZIELISZ SIĘ Z MACIUSIEM CIASTKIEM REOREO. CHRUP, CHRUP!'],
     ['MACIUŚ', 'JESTEŚ MOJĄ NAJLEPSZĄ PRZYJACIÓŁKĄ!'],
     ['MACIUŚ', 'MASZ, TO MOJA MAPA NIEBA. POKAŻE CI, GDZIE SZUKAĆ GWIAZD.'],
     ['', 'DOSTAJESZ MAPĘ NIEBA! PRZYDA SIĘ DO TELESKOPU.'],
@@ -204,7 +204,7 @@ export const T = {
     ['', 'PRZYTULASZ GO MOCNO. MIŚ SIĘ CIESZY!'],
   ],
 
-  // Aldi i sklep (kafelki z TOUCH w maps.js)
+  // Aldik i sklep (kafelki z TOUCH w maps.js)
   carts: [['', 'WÓZKI NA ZAKUPY. STOJĄ GRZECZNIE W RZĘDZIE.']],
   car: [['', 'SAMOCHÓD NA PARKINGU. KTOŚ ROBI ZAKUPY.']],
   shelf: [['', 'PÓŁKA PEŁNA MAKARONU, PŁATKÓW I SŁOIKÓW.']],
@@ -235,7 +235,7 @@ export const T = {
     ['', 'MASZ WSZYSTKIE GWIAZDKI, TELESKOP ZE SZKIEŁKIEM I MAPĘ NIEBA. ROBI SIĘ CIEMNO…'],
     ['', 'CZAS SPOJRZEĆ W NIEBO!'],
   ],
-  ending: '{name} ZEBRAŁA WSZYSTKIE {total} GWIAZDEK, POMOGŁA MAMIE, GACKOWI, ZUZI I PANI Z ALDI, ZROBIŁA ZAKUPY, ZAPRZYJAŹNIŁA SIĘ Z GARGAMELEM, ZUZIĄ I MACIUSIEM I ZNALAZŁA TELESKOP. TERAZ KAŻDA ZEBRANA GWIAZDKA ŚWIECI NA NIEBIE I UKŁADA SIĘ W JEJ WŁASNY GWIAZDOZBIÓR.',
+  ending: '{name} ZEBRAŁA WSZYSTKIE {total} GWIAZDEK, POMOGŁA MAMIE, GACKOWI, ZUZI I PANI Z ALDIKA, ZROBIŁA ZAKUPY, ZAPRZYJAŹNIŁA SIĘ Z GARGAMELEM, ZUZIĄ I MACIUSIEM I ZNALAZŁA TELESKOP. TERAZ KAŻDA ZEBRANA GWIAZDKA ŚWIECI NA NIEBIE I UKŁADA SIĘ W JEJ WŁASNY GWIAZDOZBIÓR.',
 };
 
 // Licznik gwiazdek: w panelu bocznym i w komunikacie po podniesieniu gwiazdki.
@@ -264,16 +264,16 @@ export const QUESTS = {
   chestKey: 'MASZ KLUCZ! OTWÓRZ SKRZYNIĘ W PARKU',
   chest2: 'TELESKOP ZE SKRZYNI',
   zakupy0: 'MAMA MA JESZCZE JEDNĄ PROŚBĘ',
-  zakupy1: 'KUP W ALDI BANANY I MLEKO',
+  zakupy1: 'KUP W ALDIKU BANANY I MLEKO',
   zakupy2: 'ZANIEŚ ZAKUPY MAMIE',
   zakupy3: 'ZAKUPY DLA MAMY',
-  aldi0: 'POMÓŻ ULUBIONEJ SPRZEDAWCZYNI Z ALDI',
-  aldi1: 'ODŁÓŻ TOWAR NA REGAŁY W ALDI ({shelved}/{shelves})',
-  aldiBack: 'WRÓĆ DO PANI Z ALDI',
-  aldi2: 'WYMIEŃ KUPON NA OREO PRZY KASIE',
-  aldi3: 'POMÓŻ ULUBIONEJ SPRZEDAWCZYNI Z ALDI',
+  aldi0: 'POMÓŻ ULUBIONEJ SPRZEDAWCZYNI Z ALDIKA',
+  aldi1: 'ODŁÓŻ TOWAR NA REGAŁY W ALDIKU ({shelved}/{shelves})',
+  aldiBack: 'WRÓĆ DO PANI Z ALDIKA',
+  aldi2: 'WYMIEŃ KUPON NA REOREO PRZY KASIE',
+  aldi3: 'POMÓŻ ULUBIONEJ SPRZEDAWCZYNI Z ALDIKA',
   kids: 'ZAPRZYJAŹNIJ SIĘ Z DZIEĆMI ({gifts}/{kids})',
-  kidsOreo: 'PODZIEL SIĘ OREO Z DZIEĆMI ({gifts}/{kids})',
+  kidsOreo: 'PODZIEL SIĘ REOREO Z DZIEĆMI ({gifts}/{kids})',
 };
 
 export function fill(text, vars) {

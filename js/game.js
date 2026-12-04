@@ -73,7 +73,7 @@ export function update(dt) {
 
   const done = tickRide(dt);   // zabawki kręcą się też podczas rozmowy
   if (done) played(done);
-  tickHug(dt);                 // przytulanie z panią z Aldi też trwa podczas rozmowy
+  tickHug(dt);                 // przytulanie z panią z Aldika też trwa podczas rozmowy
   if (tickGet(dt)) checkWin(); // po gwiazdce: może to już była ostatnia?
   if (S.ride || S.hug || S.get || G.dialog || G.ended) return;
 

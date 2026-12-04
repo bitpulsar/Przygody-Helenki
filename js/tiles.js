@@ -32,13 +32,15 @@ const floorOf = c => (FL[c] ? c : ON[c]);
 // Kafelki, które wyglądają jak ściana (nad nimi rysujemy wierzch muru, a nie lico).
 const WALLISH = 'WGMOD#a';
 
-// Napis na szyldzie sklepu (piksele powiększone 2×).
+// Napis ALDIK na szyldzie sklepu (piksele powiększone 2×, litery co 4 px).
 const LOGO = [
   ['.##.', '#..#', '####', '#..#', '#..#'],
   ['#...', '#...', '#...', '#...', '####'],
   ['###.', '#..#', '#..#', '#..#', '###.'],
   ['###', '.#.', '.#.', '.#.', '###'],
+  ['#..#', '#.#.', '##..', '#.#.', '#..#'],
 ];
+const LOGO_W = LOGO.reduce((w, g) => w + g[0].length * 2 + 4, -4); // szerokość napisu w pikselach
 const CARS = ['#e5484d', '#3b82f6', '#f2b632', '#1fb6a8', '#8a5cf0', '#f4f4f4'];
 const GOODS = ['#e5484d', '#f2a541', '#ffd23f', '#3fae5a', '#4aa3f0', '#8a5cf0', '#ff7eb6', '#ffffff', '#b5793f'];
 
@@ -306,7 +308,7 @@ export function drawTile(cx, c, x, y, X, Y) {
         R('#6b6f78', X - 4, Y + 11, 8, 4); R('#9aa1ad', X - 1, Y + 6, 2, 6);
       }
       break;
-    // ---------- Aldi: parking i budynek ----------
+    // ---------- Aldik: parking i budynek ----------
     case 'A': // płaski szary dach
       R('#9aa1ad', X, Y, 16, 16); R('#8a909b', X, Y + (y % 2 ? 3 : 11), 16, 1);
       if (below !== 'A') R('#6b7078', X, Y + 13, 16, 3);
@@ -319,14 +321,15 @@ export function drawTile(cx, c, x, y, X, Y) {
         R('#1f4fa8', X, Y + 12, 16, 4); R('#f2a541', X, Y + 12, 16, 1);
       }
       break;
-    case 'Q': { // niebieski szyld z napisem ALDI na 3 kafelkach
-      let k = 0;
+    case 'Q': { // niebieski szyld z napisem ALDIK: tyle kafelków, ile liter Q stoi obok siebie na mapie
+      let k = 0, n = 1;                              // k – ile Q na lewo od tego kafelka, n – ile Q razem
       while (tile(x - k - 1, y) === 'Q') k++;
-      const ox = X - k * 16;
+      while (tile(x - k + n, y) === 'Q') n++;
+      const ox = X - k * 16, w = n * 16;
       cx.save(); cx.beginPath(); cx.rect(X, Y, 16, 16); cx.clip();
       R('#e9edf2', X, Y, 16, 16);
-      R('#ffffff', ox + 1, Y + 1, 46, 14); R('#1f3f9a', ox + 2, Y + 2, 44, 12);
-      let lx = ox + 3;
+      R('#ffffff', ox + 1, Y + 1, w - 2, 14); R('#1f3f9a', ox + 2, Y + 2, w - 4, 12);
+      let lx = ox + Math.floor((w - LOGO_W) / 2); // napis na środku szyldu
       for (const g of LOGO) {
         for (let r = 0; r < g.length; r++)
           for (let i = 0; i < g[r].length; i++) if (g[r][i] === '#') R('#ffffff', lx + i * 2, Y + 3 + r * 2, 2, 2);
@@ -365,7 +368,7 @@ export function drawTile(cx, c, x, y, X, Y) {
       R('#2a2a2a', X + 2, Y + 13, 3, 2); R('#2a2a2a', X + 11, Y + 13, 3, 2);
       break;
 
-    // ---------- Aldi: w środku sklepu ----------
+    // ---------- Aldik: w środku sklepu ----------
     case '8': room(c); break;
     case '0': // lodówka z jogurtami i serkami
       on(); fridge(R, X, Y);

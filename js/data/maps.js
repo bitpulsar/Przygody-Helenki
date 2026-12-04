@@ -15,7 +15,7 @@
 //  Plac:  E przejście na sąsiednią mapę
 //         zabawki, w które można wejść (opis w js/data/rides.js):
 //         Z zjeżdżalnia 2×3  X huśtawki 3×2  K karuzela 2×2  R bujak  V ważka
-//  Aldi (parking): A dach sklepu  | ściana z witryną  Q szyld ALDI (3 kafelki)  a szklane drzwi
+//  Aldik (parking): A dach sklepu  | ściana z witryną  Q szyld ALDIK (5 kafelków)  a szklane drzwi
 //         x asfalt  = puste miejsce parkingowe  j samochód  q wózki sklepowe
 //  Sklep (w środku): 8 podłoga  0 lodówka  i półka  + kasa z taśmą
 //         kosze i lodówka z tabliczkami (po 2 kafelki, opis w STOCK w js/data/items.js):
@@ -98,12 +98,12 @@ export const MAPS = {
     'TggggggTgggggggggggT',
     'TTTTTTTTTTTTTTTTTTTT',
   ],
-  // Sklep Aldi z parkingiem – na lewo, na końcu ulicy od domu
+  // Sklep Aldik z parkingiem – na lewo, na końcu ulicy od domu
   aldi: [
     'TTTTTTTTTTTTTTTTTTTTTT',
     'TgAAAAAAAAAAAAAAAAAAgT',
     'TgAAAAAAAAAAAAAAAAAAgT',
-    'Tg||||||QQQ|||||||||gT',
+    'Tg|||||QQQQQ||||||||gT',
     'Tg|||||||a||||||||||gT',
     'TgxxxxxxxxxxxxxxqqxxgT',
     'Tg=j=j=xxxxx=j=j=xxxgT',

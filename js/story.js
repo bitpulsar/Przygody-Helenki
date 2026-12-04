@@ -10,7 +10,7 @@ const L = key => lines(key, vars());
 const allGifts = () => Object.values(KIDS).every(k => G.S.inv[k.gift]);
 const allShelved = () => Object.keys(G.S.shelf).length >= Object.keys(SHELVES).length;
 
-// Dziecko dostaje ciastko Oreo: sympatia rośnie o jeden poziom.
+// Dziecko dostaje ciastko Reoreo: sympatia rośnie o jeden poziom.
 // Na najwyższym poziomie dziecko daje prezent. Zwraca false, gdy nie ma czym częstować.
 function shareOreo(id) {
   const S = G.S;
@@ -37,7 +37,7 @@ export function talk(npc) {
         jingle(); say(L('mamaDone'), hud);
       }
       else if (S.q.mama === 1) say(L('mamaProgress'));
-      // Po kwiatkach: zakupy w Aldi
+      // Po kwiatkach: zakupy w Aldiku
       else if (S.q.zakupy === 0) { S.q.zakupy = 1; S.inv.coin = 1; say(L('mamaShop'), hud); }
       else if (S.q.zakupy === 1) say(L('mamaShopWait'));
       else if (S.q.zakupy === 2) {
@@ -47,14 +47,14 @@ export function talk(npc) {
       else say(L('mamaAfter'));
       break;
 
-    // Pani kasjerka w Aldi: za monetę pakuje banany i mleko do siatki.
+    // Pani kasjerka w Aldiku: za monetę pakuje banany i mleko do siatki.
     case 'kasjerka':
       if (S.q.zakupy === 1 && S.inv.banana && S.inv.milk && S.inv.coin) {
         S.inv.banana = 0; S.inv.milk = 0; S.inv.coin = 0; S.inv.bag = 1; S.q.zakupy = 2;
         beep(988, 0.08); setTimeout(() => beep(1318, 0.12), 90); // dzyń – kasa
         say(L('kasaPay'), hud);
       }
-      // kupon od pani z Aldi → paczka ciastek Oreo
+      // kupon od pani z Aldika → paczka ciastek Reoreo
       else if (S.inv.coupon) {
         S.inv.coupon = 0; S.inv.oreo = OREO_PACK; S.q.sprzedawczyni = 3;
         beep(988, 0.08); setTimeout(() => beep(1318, 0.12), 90);
@@ -96,14 +96,14 @@ export function talk(npc) {
       else { S.q.zuzia = 1; S.like.zuzia = Math.max(1, S.like.zuzia); say(L('zuziaStart'), hud); }
       break;
 
-    // Maciuś z parku: lubi gwiazdy i ciastka Oreo.
+    // Maciuś z parku: lubi gwiazdy i ciastka Reoreo.
     case 'macius':
       if (!S.like.macius) { S.like.macius = 1; say(L('maciusStart'), hud); }
       else if (shareOreo('macius')) break;
       else say(L(S.like.macius >= LIKE_MAX ? 'maciusFriend' : 'maciusWant'));
       break;
 
-    // Ulubiona pani z Aldi: towar na regały. W nagrodę bierze Helenkę na ręce i daje kupon na Oreo.
+    // Ulubiona pani z Aldika: towar na regały. W nagrodę bierze Helenkę na ręce i daje kupon na Reoreo.
     case 'sprzedawczyni':
       if (S.q.sprzedawczyni === 0) { S.q.sprzedawczyni = 1; say(L('aldiStart'), hud); }
       else if (S.q.sprzedawczyni === 1 && !allShelved()) say(L('aldiProgress'));
@@ -122,7 +122,7 @@ export function talk(npc) {
   }
 }
 
-// Regał w Aldi: Helenka odkłada pasujący produkt (gdy zadanie pani z Aldi już trwa).
+// Regał w Aldiku: Helenka odkłada pasujący produkt (gdy zadanie pani z Aldika już trwa).
 export function shelf(c) {
   const S = G.S, sh = SHELVES[c];
   const T = key => lines(key, { ...vars(), dept: sh.name, item: NAMES[sh.item] });
@@ -136,7 +136,7 @@ export function shelf(c) {
   say(ls, hud);
 }
 
-// Kosz z owocami albo lodówka w Aldi: banany i mleko można wziąć dopiero z listą zakupów od mamy.
+// Kosz z owocami albo lodówka w Aldiku: banany i mleko można wziąć dopiero z listą zakupów od mamy.
 export function stock(c) {
   const S = G.S, st = STOCK[c];
   const T = key => lines(key, { ...vars(), stock: st.name });
@@ -151,7 +151,7 @@ export function stock(c) {
   say(ls, hud);
 }
 
-// Pani z Aldi trzyma Helenkę na rękach (zegar idzie także podczas rozmowy).
+// Pani z Aldika trzyma Helenkę na rękach (zegar idzie także podczas rozmowy).
 export function tickHug(dt) {
   const H = G.S.hug;
   if (!H) return;

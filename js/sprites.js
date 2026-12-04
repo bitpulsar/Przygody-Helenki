@@ -90,7 +90,7 @@ export const NPC_LOOK = {
   dog:  { pal: { b: '#a8753c', k: '#3a2a1e', e: '#2a1a2e', w: '#fff', n: '#1a1016' } },
   zuzia: { cfg: { style: 'kucyki', gl: false }, pal: { h: '#2e2024', s: '#e8b48e', e: '#2a1a2e', p: '#f39ab0', o: '#f2b632', d: '#c98a1a', k: '#4a2e3a' } },
   kasjerka: { cfg: { style: 'krotkie', gl: false }, pal: { h: '#b9772f', s: '#f3cfb3', e: '#2a1a2e', p: '#f39ab0', o: '#1f4fa8', d: '#16397a', k: '#2a2a3a' } },
-  // ulubiona pani z Aldi: długie rude włosy, zielone oczy, piegi, granatowy strój z pomarańczowym paskiem
+  // ulubiona pani z Aldika: długie rude włosy, zielone oczy, piegi, granatowy strój z pomarańczowym paskiem
   sprzedawczyni: { cfg: { style: 'dlugie', gl: false }, pal: { h: '#d4471f', s: '#f8dcc6', e: '#2f8f4f', p: '#e08a5a', o: '#1f3f9a', d: '#f2a541', k: '#2a2a3a' } },
   // Maciuś z parku: krótkie jasne włosy, zielona bluza
   macius: { cfg: { style: 'krotkie', gl: false }, pal: { h: '#e8c060', s: '#f3cfb3', e: '#2f6fd8', p: '#f39ab0', o: '#3fae5a', d: '#2b8a45', k: '#3a3a5a' } },
@@ -112,7 +112,7 @@ export const ITEM = {
   milk:      ['..mm....', '.mwwm...', '.wwww...', '.mmmm...', '.mwwm...', '.mwwm...', '.mmmm...', '........'],
   coin:      ['..oooo..', '.oyyyyo.', 'oyyooyyo', 'oyoyyyyo', 'oyoyyyyo', 'oyyooyyo', '.oyyyyo.', '..oooo..'],
   bag:       ['..g..g..', '.g....g.', 'gggggggg', 'gyy.wmgg', 'gyyywmmg', 'g.yy.wmg', 'gggggggg', '.gggggg.'],
-  // towar w Aldi
+  // towar w Aldiku
   apple:     ['....c...', '...cg...', '.rrrrrr.', 'rrwrrrrr', 'rwrrrrrr', 'rrrrrrrr', '.rrrrrr.', '..rrrr..'],
   orange:    ['...cg...', '..nnnn..', '.nnnnnn.', 'nnwnnnnn', 'nnnnnnnn', 'nnnnnnnn', '.nnnnnn.', '..nnnn..'],
   pear:      ['....c...', '...cg...', '...aa...', '..aaaa..', '.aawaaa.', 'aaaaaaaa', 'aaaaaaaa', '.aaaaaa.'],

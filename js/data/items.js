@@ -24,7 +24,7 @@ export const ITEMS = [
   ['aldi', 19, 7, 'star'],
   ['sklep', 17, 6, 'star'],
   // banany i mleko nie leżą na podłodze: bierze się je z kosza i lodówki (STOCK niżej)
-  // towar porozrzucany po sklepie (zadanie pani z Aldi)
+  // towar porozrzucany po sklepie (zadanie pani z Aldika)
   ['sklep', 1, 10, 'bread'],
   ['sklep', 6, 5, 'cheese'],
   ['sklep', 18, 3, 'carrot'],
@@ -60,13 +60,13 @@ export const NAMES = {
   carrot: 'MARCHEWKA',
   juice: 'SOK',
   lollipop: 'LIZAK',
-  coupon: 'KUPON NA OREO',
-  oreo: 'CIASTKA OREO',
+  coupon: 'KUPON NA REOREO',
+  oreo: 'CIASTKA REOREO',
   lens: 'SZKIEŁKO DO TELESKOPU',
   skymap: 'MAPA NIEBA',
 };
 
-// KOSZE Z OWOCAMI I LODÓWKA Z MLEKIEM w sklepie Aldi: kafelek mapy → towar.
+// KOSZE Z OWOCAMI I LODÓWKA Z MLEKIEM w sklepie Aldik: kafelek mapy → towar.
 // Każdy to 2 kafelki obok siebie, a nad nimi wisi tabliczka z obrazkiem `icon`.
 // item – co Helenka wkłada do plecaka, gdy wejdzie w kosz; można to wziąć tylko wtedy,
 //        gdy mama dała listę zakupów. Bez `item` towar można tylko obejrzeć.
@@ -79,7 +79,7 @@ export const STOCK = {
   '~': { name: 'MLEKO',      icon: 'milk',   look: 'fridge', col: '#4aa3f0', item: 'milk' },
 };
 
-// REGAŁY w sklepie Aldi (zadanie pani z Aldi): kafelek mapy → dział, produkt, który tam pasuje,
+// REGAŁY w sklepie Aldik (zadanie pani z Aldika): kafelek mapy → dział, produkt, który tam pasuje,
 // i kolor tabliczki. Każdy regał to 2 kafelki obok siebie na mapie `sklep`.
 export const SHELVES = {
   '%': { name: 'PIECZYWO', item: 'bread',    col: '#c9853f' },
@@ -89,7 +89,7 @@ export const SHELVES = {
   '*': { name: 'SŁODYCZE', item: 'lollipop', col: '#ff7eb6' },
 };
 
-// DZIECI: Helenka częstuje je ciastkami Oreo. Sympatia ma 3 poziomy (♥, ♥♥, ♥♥♥):
+// DZIECI: Helenka częstuje je ciastkami Reoreo. Sympatia ma 3 poziomy (♥, ♥♥, ♥♥♥):
 // pierwszy po poznaniu, każde ciastko daje następny. Na najwyższym dziecko daje prezent
 // potrzebny do teleskopu (bez wszystkich prezentów nie da się skończyć gry).
 // Teksty: {id}Oreo (poczęstunek), {id}Gift (prezent), {id}Want (prośba), {id}Friend (po prezencie).

@@ -40,11 +40,11 @@ export function fresh() {
       bread: 0, cheese: 0, carrot: 0, juice: 0, lollipop: 0, coupon: 0, oreo: 0, lens: 0, skymap: 0,
     },
     // zakupy: 0 brak, 1 lista, 2 zapłacone, 3 oddane
-    // sprzedawczyni: 0 brak, 1 odkładanie towaru, 2 kupon w plecaku, 3 kupon wymieniony na Oreo
+    // sprzedawczyni: 0 brak, 1 odkładanie towaru, 2 kupon w plecaku, 3 kupon wymieniony na Reoreo
     q: { mama: 0, cat: 0, dog: 0, zuzia: 0, chest: 0, zakupy: 0, sprzedawczyni: 0 },
-    shelf: {},         // produkty odłożone na regały w Aldi
+    shelf: {},         // produkty odłożone na regały w Aldiku
     like: Object.fromEntries(Object.keys(KIDS).map(k => [k, 0])), // sympatia dzieci: 0 nieznane, 1–3
-    hug: null,         // pani z Aldi trzyma Helenkę na rękach
+    hug: null,         // pani z Aldika trzyma Helenkę na rękach
     get: null,         // Helenka trzyma nad głową znalezioną gwiazdkę
     items: ITEMS.map(([m, x, y, t]) => ({ m, x, y, t, got: false })),
     open: false,
@@ -66,7 +66,7 @@ export const npcHidden = n => n.id === 'dog' && G.S.q.dog === 2;
 // Wykrzyknik nad postacią: czeka na nią jakieś zadanie.
 export function npcWaiting(n) {
   const S = G.S, q = S.q;
-  if (n.id in KIDS) { // dziecko: jeszcze go nie znamy albo czeka na ciastko Oreo
+  if (n.id in KIDS) { // dziecko: jeszcze go nie znamy albo czeka na ciastko Reoreo
     const l = S.like[n.id];
     if (!l || (S.inv.oreo && l < LIKE_MAX)) return true;
   }
