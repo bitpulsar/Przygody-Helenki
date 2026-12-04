@@ -1,12 +1,31 @@
 // FABUŁA: co się dzieje przy rozmowie z postaciami, zabawie i otwieraniu skrzyni.
 import { G } from './state.js';
-import { TOTAL_STARS, FLOWERS_NEEDED } from './data/items.js';
+import { TOTAL_STARS, FLOWERS_NEEDED, NAMES, SHELVES, STOCK, KIDS, LIKE_MAX, OREO_PACK } from './data/items.js';
 import { TOYS } from './data/rides.js';
 import { lines } from './data/dialogs.js';
 import { say, hud, toast, ending, vars } from './ui.js';
 import { beep, jingle } from './audio.js';
 
 const L = key => lines(key, vars());
+const allGifts = () => Object.values(KIDS).every(k => G.S.inv[k.gift]);
+const allShelved = () => Object.keys(G.S.shelf).length >= Object.keys(SHELVES).length;
+
+// Dziecko dostaje ciastko Oreo: sympatia rośnie o jeden poziom.
+// Na najwyższym poziomie dziecko daje prezent. Zwraca false, gdy nie ma czym częstować.
+function shareOreo(id) {
+  const S = G.S;
+  if (!S.like[id] || S.like[id] >= LIKE_MAX || !S.inv.oreo) return false;
+  S.inv.oreo--; S.like[id]++;
+  if (S.like[id] < LIKE_MAX) {
+    beep(784, 0.08); setTimeout(() => beep(1046, 0.12), 90);
+    say(L(id + 'Oreo'), hud);
+  } else {
+    S.inv[KIDS[id].gift] = 1;
+    jingle();
+    say(L(id + 'Gift'), () => { hud(); checkWin(); });
+  }
+  return true;
+}
 
 export function talk(npc) {
   const S = G.S;
@@ -18,7 +37,32 @@ export function talk(npc) {
         jingle(); say(L('mamaDone'), hud);
       }
       else if (S.q.mama === 1) say(L('mamaProgress'));
+      // Po kwiatkach: zakupy w Aldi
+      else if (S.q.zakupy === 0) { S.q.zakupy = 1; S.inv.coin = 1; say(L('mamaShop'), hud); }
+      else if (S.q.zakupy === 1) say(L('mamaShopWait'));
+      else if (S.q.zakupy === 2) {
+        S.inv.bag = 0; S.q.zakupy = 3; S.stars++;
+        jingle(); say(L('mamaShopDone'), () => { hud(); checkWin(); });
+      }
       else say(L('mamaAfter'));
+      break;
+
+    // Pani kasjerka w Aldi: za monetę pakuje banany i mleko do siatki.
+    case 'kasjerka':
+      if (S.q.zakupy === 1 && S.inv.banana && S.inv.milk && S.inv.coin) {
+        S.inv.banana = 0; S.inv.milk = 0; S.inv.coin = 0; S.inv.bag = 1; S.q.zakupy = 2;
+        beep(988, 0.08); setTimeout(() => beep(1318, 0.12), 90); // dzyń – kasa
+        say(L('kasaPay'), hud);
+      }
+      // kupon od pani z Aldi → paczka ciastek Oreo
+      else if (S.inv.coupon) {
+        S.inv.coupon = 0; S.inv.oreo = OREO_PACK; S.q.sprzedawczyni = 3;
+        beep(988, 0.08); setTimeout(() => beep(1318, 0.12), 90);
+        say(L('kasaOreo'), hud);
+      }
+      else if (S.q.zakupy === 1) say(L('kasaNeed'));
+      else if (S.q.zakupy >= 2) say(L('kasaAfter'));
+      else say(L('kasaHello'));
       break;
 
     case 'cat':
@@ -46,10 +90,73 @@ export function talk(npc) {
         S.inv.shovel = 0; S.q.zuzia = 2; S.stars++;
         jingle(); say(L('zuziaGive'), () => { hud(); checkWin(); });
       }
-      else if (S.q.zuzia === 2) say(L('zuziaAfter'));
-      else { S.q.zuzia = 1; say(L('zuziaStart'), hud); }
+      else if (shareOreo('zuzia')) break;
+      else if (S.q.zuzia === 2 && S.like.zuzia >= LIKE_MAX) say(L('zuziaFriend'));
+      else if (S.q.zuzia === 2) say([...L('zuziaAfter'), ...L('zuziaWant')]);
+      else { S.q.zuzia = 1; S.like.zuzia = Math.max(1, S.like.zuzia); say(L('zuziaStart'), hud); }
+      break;
+
+    // Maciuś z parku: lubi gwiazdy i ciastka Oreo.
+    case 'macius':
+      if (!S.like.macius) { S.like.macius = 1; say(L('maciusStart'), hud); }
+      else if (shareOreo('macius')) break;
+      else say(L(S.like.macius >= LIKE_MAX ? 'maciusFriend' : 'maciusWant'));
+      break;
+
+    // Ulubiona pani z Aldi: towar na regały. W nagrodę bierze Helenkę na ręce i daje kupon na Oreo.
+    case 'sprzedawczyni':
+      if (S.q.sprzedawczyni === 0) { S.q.sprzedawczyni = 1; say(L('aldiStart'), hud); }
+      else if (S.q.sprzedawczyni === 1 && !allShelved()) say(L('aldiProgress'));
+      else if (S.q.sprzedawczyni === 1) {
+        S.q.sprzedawczyni = 2; S.inv.coupon = 1;
+        jingle();
+        say(L('aldiDone'), () => {
+          S.hug = { n: npc, t: 0, dur: 3.4 };
+          beep(523, 0.1, 'triangle'); setTimeout(() => beep(784, 0.14, 'triangle'), 120);
+          say(L('aldiHug'), hud);
+        });
+      }
+      else if (S.q.sprzedawczyni === 2) say(L('aldiCoupon'));
+      else say(L('aldiAfter'));
       break;
   }
+}
+
+// Regał w Aldi: Helenka odkłada pasujący produkt (gdy zadanie pani z Aldi już trwa).
+export function shelf(c) {
+  const S = G.S, sh = SHELVES[c];
+  const T = key => lines(key, { ...vars(), dept: sh.name, item: NAMES[sh.item] });
+  if (S.shelf[sh.item]) return say(T('shelfFull'));
+  if (!S.q.sprzedawczyni) { beep(440, 0.08, 'triangle'); return say(T('shelfEmpty')); }
+  if (!S.inv[sh.item]) { beep(330, 0.1, 'triangle'); return say(T('shelfWrong')); }
+  S.inv[sh.item] = 0; S.shelf[sh.item] = true;
+  beep(988, 0.08); setTimeout(() => beep(1318, 0.12), 90);
+  const ls = T('shelfPut');
+  if (allShelved()) ls.push(...L('shelfAll'));
+  say(ls, hud);
+}
+
+// Kosz z owocami albo lodówka w Aldi: banany i mleko można wziąć dopiero z listą zakupów od mamy.
+export function stock(c) {
+  const S = G.S, st = STOCK[c];
+  const T = key => lines(key, { ...vars(), stock: st.name });
+  if (!st.item) { beep(440, 0.08, 'triangle'); return say(T('stockLook')); }
+  if (S.q.zakupy === 0) { beep(440, 0.08, 'triangle'); return say(T('stockBefore')); }
+  if (S.q.zakupy >= 2) return say(T('stockDone'));
+  if (S.inv[st.item]) return say(T('stockHave'));
+  S.inv[st.item] = 1;
+  beep(660, 0.1); setTimeout(() => beep(990, 0.12), 80);
+  const ls = T('stockTake');
+  if (Object.values(STOCK).every(s => !s.item || S.inv[s.item])) ls.push(...L('stockAll'));
+  say(ls, hud);
+}
+
+// Pani z Aldi trzyma Helenkę na rękach (zegar idzie także podczas rozmowy).
+export function tickHug(dt) {
+  const H = G.S.hug;
+  if (!H) return;
+  H.t += dt;
+  if (H.t >= H.dur) { G.S.hug = null; G.needRelease = true; }
 }
 
 // Rzeczy w domu: krótki tekst po wejściu w nie (mikrofon jeszcze gra melodyjkę).
@@ -62,7 +169,7 @@ export function look(key) {
 // Za wypróbowanie wszystkich zabawek jest gwiazdka.
 export function played(ride) {
   const S = G.S;
-  if (S.toys[ride.id]) { toast(ride.name + '! Super!'); return beep(760, 0.08, 'triangle'); }
+  if (S.toys[ride.id]) { toast(ride.name + '! SUPER!'); return beep(760, 0.08, 'triangle'); }
   S.toys[ride.id] = true;
   if (Object.keys(S.toys).length < TOYS) { beep(880, 0.1); return say(L(ride.key), hud); }
   S.stars++;
@@ -78,9 +185,11 @@ export function chest() {
   jingle();
   const ls = L('chestOpen');
   if (S.stars < TOTAL_STARS) ls.push(...L('chestNeedStars'));
+  if (!allGifts()) ls.push(...L('chestNeedGifts'));
   say(ls, () => { hud(); checkWin(); });
 }
 
 export function checkWin() {
-  if (G.S.inv.telescope && G.S.stars >= TOTAL_STARS && !G.ended) say(L('win'), ending);
+  // Do teleskopu potrzebne są też prezenty od dzieci (szkiełko i mapa nieba).
+  if (G.S.inv.telescope && allGifts() && G.S.stars >= TOTAL_STARS && !G.ended) say(L('win'), ending);
 }

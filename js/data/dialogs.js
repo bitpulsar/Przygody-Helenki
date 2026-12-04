@@ -1,147 +1,279 @@
 // DIALOGI – każda linia to [kto mówi, tekst]. Pusty "kto" = narrator.
 // W tekstach można używać: {name} – imię bohaterki, {stars}, {total}, {flowers}, {need},
-// {toys} – wypróbowane zabawki na placu, {alltoys} – ile ich jest.
+// {toys} – wypróbowane zabawki na placu, {alltoys} – ile ich jest,
+// {shelved} – produkty odłożone na regały w Aldi, {shelves} – ile jest regałów,
+// {gifts} – prezenty od dzieci, {kids} – ile jest dzieci,
+// {dept} i {item} – dział i produkt regału, przy którym stoi Helenka,
+// {stock} – towar w koszu albo lodówce, przy której stoi Helenka.
 export const T = {
   intro: [
-    ['', 'Cześć, {name}! Dziś jest dzień wielkich przygód.'],
-    ['', 'Budzisz się w sypialni. Schody prowadzą na górę do kuchni i na dół do piwnicy.'],
-    ['', 'Rozejrzyj się po domu. Może ktoś potrzebuje pomocy? Wykrzyknik pokazuje, z kim warto porozmawiać.'],
-    ['', 'Podejdź też do różnych rzeczy w domu i do zabawek na placu. Zobaczysz, co się stanie!'],
+    ['', 'CZEŚĆ, {name}! DZIŚ JEST DZIEŃ WIELKICH PRZYGÓD.'],
+    ['', 'BUDZISZ SIĘ W SYPIALNI. SCHODY PROWADZĄ NA GÓRĘ DO KUCHNI I NA DÓŁ DO PIWNICY.'],
+    ['', 'ROZEJRZYJ SIĘ PO DOMU. MOŻE KTOŚ POTRZEBUJE POMOCY? WYKRZYKNIK POKAZUJE, Z KIM WARTO POROZMAWIAĆ.'],
+    ['', 'PODEJDŹ TEŻ DO RÓŻNYCH RZECZY W DOMU I DO ZABAWEK NA PLACU. ZOBACZYSZ, CO SIĘ STANIE!'],
   ],
-  reset: [['', 'Nowa przygoda! Wszystkie gwiazdki wróciły na swoje miejsca.']],
+  reset: [['', 'NOWA PRZYGODA! WSZYSTKIE GWIAZDKI WRÓCIŁY NA SWOJE MIEJSCA.']],
 
   mamaStart: [
-    ['Mama', 'Dzień dobry, córeczko! W ogrodzie i w parku zakwitły kwiatki.'],
-    ['Mama', 'Przyniesiesz mi {need} do wazonu? Wyjście jest na dole, w korytarzu.'],
+    ['MAMA', 'DZIEŃ DOBRY, CÓRECZKO! W OGRODZIE I W PARKU ZAKWITŁY KWIATKI.'],
+    ['MAMA', 'PRZYNIESIESZ MI {need} DO WAZONU? WYJŚCIE JEST NA DOLE, W KORYTARZU.'],
   ],
-  mamaProgress: [['Mama', 'Masz już {flowers} z {need} kwiatków. Szukaj dalej!']],
+  mamaProgress: [['MAMA', 'MASZ JUŻ {flowers} Z {need} KWIATKÓW. SZUKAJ DALEJ!']],
   mamaDone: [
-    ['Mama', 'Jakie piękne! Dziękuję, kochanie. Masz ciasteczko!'],
-    ['Mama', 'Aha… tata zgubił w sypialni mały złoty klucz. Może go znajdziesz?'],
-    ['Mama', 'Tylko cichutko. Tata jeszcze śpi!'],
+    ['MAMA', 'JAKIE PIĘKNE! DZIĘKUJĘ, KOCHANIE. MASZ CIASTECZKO!'],
+    ['MAMA', 'AHA… TATA ZGUBIŁ W SYPIALNI MAŁY ZŁOTY KLUCZ. MOŻE GO ZNAJDZIESZ?'],
+    ['MAMA', 'TYLKO CICHUTKO. TATA JESZCZE ŚPI!'],
   ],
-  mamaAfter: [['Mama', 'Uważaj na siebie w parku, {name}!']],
+  mamaAfter: [['MAMA', 'UWAŻAJ NA SIEBIE W PARKU, {name}!']],
+
+  // Zakupy w Aldi (po kwiatkach)
+  mamaShop: [
+    ['MAMA', '{name}, MAM JESZCZE JEDNĄ PROŚBĘ.'],
+    ['MAMA', 'KUP W SKLEPIE ALDI BANANY I MLEKO.'],
+    ['MAMA', 'SKLEP JEST NA LEWO, NA KOŃCU ULICY. TU MASZ MONETĘ!'],
+  ],
+  mamaShopWait: [['MAMA', 'PAMIĘTASZ? BANANY I MLEKO Z ALDI. SKLEP JEST NA LEWO.']],
+  mamaShopDone: [
+    ['MAMA', 'BANANY I MLEKO! JESTEŚ WIELKĄ POMOCNICĄ.'],
+    ['MAMA', 'ZA ZAKUPY DOSTAJESZ GWIAZDKĘ!'],
+  ],
+  kasaHello: [['PANI KASJERKA', 'DZIEŃ DOBRY! ZAPRASZAMY NA ZAKUPY.']],
+  kasaNeed: [
+    ['PANI KASJERKA', 'DZIEŃ DOBRY! CZEGO SZUKASZ?'],
+    ['PANI KASJERKA', 'BANANY SĄ W KOSZU Z OBRAZKIEM BANANA, A MLEKO W LODÓWCE Z OBRAZKIEM MLEKA.'],
+  ],
+  kasaPay: [
+    ['PANI KASJERKA', 'BANANY I MLEKO. TO BĘDZIE JEDNA MONETA.'],
+    ['', 'PŁACISZ MONETĄ. PIK! PANI KASJERKA PAKUJE ZAKUPY DO SIATKI.'],
+    ['PANI KASJERKA', 'DZIĘKUJĘ! DO WIDZENIA!'],
+  ],
+  kasaAfter: [['PANI KASJERKA', 'DO WIDZENIA, {name}! POZDRÓW MAMĘ.']],
+  kasaOreo: [
+    ['PANI KASJERKA', 'KUPON NA CIASTKA OREO? PROSZĘ BARDZO!'],
+    ['', 'DOSTAJESZ CAŁĄ PACZKĘ CIASTEK OREO!'],
+    ['PANI KASJERKA', 'PODZIEL SIĘ NIMI Z DZIEĆMI. ZOBACZYSZ, JAK SIĘ UCIESZĄ!'],
+  ],
+
+  // Pani z Aldi – ruda sprzedawczyni. Prosi o odłożenie towaru na regały.
+  aldiStart: [
+    ['PANI Z ALDI', 'CZEŚĆ, {name}! JAK DOBRZE CIĘ WIDZIEĆ!'],
+    ['PANI Z ALDI', 'OJEJ, MAM KŁOPOT. KTOŚ POROZRZUCAŁ TOWAR PO CAŁYM SKLEPIE.'],
+    ['PANI Z ALDI', 'ZNAJDŹ {shelves} PRODUKTÓW I ZANIEŚ JE NA WŁAŚCIWE REGAŁY.'],
+    ['PANI Z ALDI', 'NA KAŻDYM REGALE JEST TABLICZKA. OBRAZEK POKAZUJE, CO TAM PASUJE.'],
+  ],
+  aldiProgress: [['PANI Z ALDI', 'ODŁOŻYŁAŚ JUŻ {shelved} Z {shelves}. SZUKAJ DALEJ!']],
+  aldiDone: [
+    ['PANI Z ALDI', 'WSZYSTKO JEST NA SWOIM MIEJSCU!'],
+    ['PANI Z ALDI', 'BRAWO, {name}! JESTEŚ NAJLEPSZĄ POMOCNICĄ W CAŁYM SKLEPIE!'],
+    ['PANI Z ALDI', 'CHODŹ TU DO MNIE!'],
+  ],
+  aldiHug: [
+    ['', 'PANI Z ALDI BIERZE CIĘ NA RĘCE. HOP! ALE WYSOKO!'],
+    ['', 'PANI MOCNO CIĘ PRZYTULA.'],
+    ['PANI Z ALDI', 'MAM DLA CIEBIE PREZENT. TO KUPON NA CIASTKA OREO!'],
+    ['PANI Z ALDI', 'WYMIEŃ GO PRZY KASIE U PANI KASJERKI.'],
+    ['PANI Z ALDI', 'CIASTKA NAJLEPIEJ SMAKUJĄ, GDY SIĘ NIMI DZIELISZ. POCZĘSTUJ DZIECI!'],
+  ],
+  aldiCoupon: [['PANI Z ALDI', 'KUPON WYMIENISZ PRZY KASIE. PANI KASJERKA JUŻ CZEKA!']],
+  aldiAfter: [['PANI Z ALDI', 'DZIĘKUJĘ ZA POMOC, {name}! WPADAJ DO NAS CZĘSTO.']],
+
+  // Regały z tabliczkami (SHELVES w js/data/items.js)
+  shelfEmpty: [['', 'REGAŁ „{dept}”. PÓŁKI SĄ PUSTE.']],
+  shelfWrong: [['', 'TO REGAŁ „{dept}”. PASUJE TU {item}.']],
+  shelfPut: [['', 'PIK! {item} LEŻY JUŻ NA REGALE „{dept}”. ({shelved}/{shelves})']],
+  shelfFull: [['', 'REGAŁ „{dept}”. {item} JUŻ TU LEŻY. ŁADNIE!']],
+  shelfAll: [['', 'WSZYSTKO NA SWOIM MIEJSCU! WRÓĆ DO PANI Z ALDI.']],
 
   catStart: [
-    ['Gacek', 'Miau… miau…'],
-    ['', 'Gacek to szary dachowiec w czarne cętki. Zgubił swoją czerwoną piłeczkę.'],
-    ['', 'Chyba potoczyła się do piwnicy.'],
+    ['GACEK', 'MIAU… MIAU…'],
+    ['', 'GACEK TO SZARY DACHOWIEC W CZARNE CĘTKI. ZGUBIŁ SWOJĄ CZERWONĄ PIŁECZKĘ.'],
+    ['', 'CHYBA POTOCZYŁA SIĘ DO PIWNICY.'],
   ],
   catGive: [
-    ['Gacek', 'Mrrrau!'],
-    ['', 'Gacek bawi się piłeczką i przynosi ci coś błyszczącego… Gwiazdkę!'],
+    ['GACEK', 'MRRRAU!'],
+    ['', 'GACEK BAWI SIĘ PIŁECZKĄ I PRZYNOSI CI COŚ BŁYSZCZĄCEGO… GWIAZDKĘ!'],
   ],
-  catAfter: [['Gacek', 'Mrrr… (Gacek mruczy z radości.)']],
+  catAfter: [['GACEK', 'MRRR… (GACEK MRUCZY Z RADOŚCI.)']],
 
   // Gargamel – brązowy wilczur z parku. Za ciasteczko zostaje przyjacielem.
   dogStart: [
-    ['Gargamel', 'Hau hau! Cześć, {name}! Jestem Gargamel.'],
-    ['Gargamel', 'Widziałem, że w piaskownicy coś błyszczy!'],
-    ['Gargamel', 'A ta stara skrzynia pod drzewem otwiera się małym złotym kluczem. Hau!'],
-    ['Gargamel', 'Idź ulicą w prawo, to dojdziesz na plac zabaw!'],
-    ['Gargamel', 'Jestem trochę głodny… Masz może ciasteczko? Hau!'],
+    ['GARGAMEL', 'HAU HAU! CZEŚĆ, {name}! JESTEM GARGAMEL.'],
+    ['GARGAMEL', 'WIDZIAŁEM, ŻE W PIASKOWNICY COŚ BŁYSZCZY!'],
+    ['GARGAMEL', 'A TA STARA SKRZYNIA POD DRZEWEM OTWIERA SIĘ MAŁYM ZŁOTYM KLUCZEM. HAU!'],
+    ['GARGAMEL', 'IDŹ ULICĄ W PRAWO, TO DOJDZIESZ NA PLAC ZABAW!'],
+    ['GARGAMEL', 'JESTEM TROCHĘ GŁODNY… MASZ MOŻE CIASTECZKO? HAU!'],
   ],
   dogWait: [
-    ['Gargamel', 'Hau! Marzę o ciasteczku.'],
-    ['', 'Mama w kuchni na górze ma pyszne ciasteczka.'],
+    ['GARGAMEL', 'HAU! MARZĘ O CIASTECZKU.'],
+    ['', 'MAMA W KUCHNI NA GÓRZE MA PYSZNE CIASTECZKA.'],
   ],
   dogGive: [
-    ['', 'Dajesz Gargamelowi ciasteczko. Chrup, chrup!'],
-    ['Gargamel', 'Hau hau! Teraz jesteśmy przyjaciółmi!'],
-    ['', 'Gargamel merda ogonem i od teraz chodzi za tobą. Dostajesz gwiazdkę!'],
+    ['', 'DAJESZ GARGAMELOWI CIASTECZKO. CHRUP, CHRUP!'],
+    ['GARGAMEL', 'HAU HAU! TERAZ JESTEŚMY PRZYJACIÓŁMI!'],
+    ['', 'GARGAMEL MERDA OGONEM I OD TERAZ CHODZI ZA TOBĄ. DOSTAJESZ GWIAZDKĘ!'],
   ],
-  dogAfter: [['Gargamel', 'Hau! (Gargamel idzie za tobą i macha ogonem.)']],
+  dogAfter: [['GARGAMEL', 'HAU! (GARGAMEL IDZIE ZA TOBĄ I MACHA OGONEM.)']],
 
   zuziaStart: [
-    ['Zuzia', 'Cześć, {name}! Pobawisz się ze mną?'],
-    ['Zuzia', 'Tylko… zgubiłam moją niebieską łopatkę. Chyba w piaskownicy w parku.'],
+    ['ZUZIA', 'CZEŚĆ, {name}! POBAWISZ SIĘ ZE MNĄ?'],
+    ['ZUZIA', 'TYLKO… ZGUBIŁAM MOJĄ NIEBIESKĄ ŁOPATKĘ. CHYBA W PIASKOWNICY W PARKU.'],
   ],
   zuziaGive: [
-    ['Zuzia', 'Moja łopatka! Dziękuję!'],
-    ['Zuzia', 'Znalazłam w piasku coś błyszczącego. Proszę, to dla ciebie… Gwiazdka!'],
+    ['ZUZIA', 'MOJA ŁOPATKA! DZIĘKUJĘ!'],
+    ['ZUZIA', 'ZNALAZŁAM W PIASKU COŚ BŁYSZCZĄCEGO. PROSZĘ, TO DLA CIEBIE… GWIAZDKA!'],
   ],
   zuziaAfter: [
-    ['Zuzia', 'Zjeżdżalnia jest super! Wejdź na nią, a potem na huśtawkę!'],
-    ['Zuzia', 'Jest tu jeszcze karuzela, bujak i ważka. Spróbuj wszystkiego!'],
+    ['ZUZIA', 'ZJEŻDŻALNIA JEST SUPER! WEJDŹ NA NIĄ, A POTEM NA HUŚTAWKĘ!'],
+    ['ZUZIA', 'JEST TU JESZCZE KARUZELA, BUJAK I WAŻKA. SPRÓBUJ WSZYSTKIEGO!'],
   ],
+  // Dzieci i ciastka Oreo (KIDS w js/data/items.js)
+  zuziaWant: [['ZUZIA', 'MNIAM… CHCIAŁABYM CIASTKO OREO. PODOBNO MOŻNA JE DOSTAĆ W ALDI.']],
+  zuziaOreo: [
+    ['', 'DZIELISZ SIĘ Z ZUZIĄ CIASTKIEM OREO. CHRUP!'],
+    ['ZUZIA', 'PYSZNE! DZIĘKUJĘ, {name}! LUBIĘ CIĘ CORAZ BARDZIEJ.'],
+  ],
+  zuziaGift: [
+    ['', 'DZIELISZ SIĘ Z ZUZIĄ CIASTKIEM OREO. CHRUP, CHRUP!'],
+    ['ZUZIA', 'JESTEŚ MOJĄ NAJLEPSZĄ PRZYJACIÓŁKĄ!'],
+    ['ZUZIA', 'MAM DLA CIEBIE PREZENT. TO SZKIEŁKO DO TELESKOPU. ZNALAZŁAM JE W PIASKU.'],
+    ['', 'DOSTAJESZ SZKIEŁKO! BEZ NIEGO TELESKOP NIC NIE POKAŻE.'],
+  ],
+  zuziaFriend: [['ZUZIA', 'HURA, {name}! JESTEŚMY NAJLEPSZYMI PRZYJACIÓŁKAMI!']],
+
+  maciusStart: [
+    ['MACIUŚ', 'CZEŚĆ! JESTEM MACIUŚ. RZUCAM KAMYCZKI DO STAWU. PLUM!'],
+    ['MACIUŚ', 'WIECZOREM OGLĄDAM GWIAZDY. MAM NAWET MAPĘ NIEBA!'],
+    ['MACIUŚ', 'MNIAM… ALE BYM ZJADŁ CIASTKO OREO.'],
+  ],
+  maciusWant: [['MACIUŚ', 'UWIELBIAM CIASTKA OREO! PODOBNO MOŻNA JE DOSTAĆ W ALDI.']],
+  maciusOreo: [
+    ['', 'DZIELISZ SIĘ Z MACIUSIEM CIASTKIEM OREO. CHRUP!'],
+    ['MACIUŚ', 'DZIĘKI, {name}! JESTEŚ SUPER KOLEŻANKĄ.'],
+  ],
+  maciusGift: [
+    ['', 'DZIELISZ SIĘ Z MACIUSIEM CIASTKIEM OREO. CHRUP, CHRUP!'],
+    ['MACIUŚ', 'JESTEŚ MOJĄ NAJLEPSZĄ PRZYJACIÓŁKĄ!'],
+    ['MACIUŚ', 'MASZ, TO MOJA MAPA NIEBA. POKAŻE CI, GDZIE SZUKAĆ GWIAZD.'],
+    ['', 'DOSTAJESZ MAPĘ NIEBA! PRZYDA SIĘ DO TELESKOPU.'],
+  ],
+  maciusFriend: [['MACIUŚ', 'CZEŚĆ, {name}! POPATRZYMY KIEDYŚ RAZEM NA GWIAZDY?']],
 
   // Zabawy na placu (kafelki z RIDES w js/data/rides.js)
   slide: [
-    ['', 'Wchodzisz po drabince na samą górę…'],
-    ['', 'Zjuuuuu! Zjechałaś na dół. Ale szybko!'],
+    ['', 'WCHODZISZ PO DRABINCE NA SAMĄ GÓRĘ…'],
+    ['', 'ZJUUUUU! ZJECHAŁAŚ NA DÓŁ. ALE SZYBKO!'],
   ],
   swing: [
-    ['', 'Siadasz na huśtawce. Hop! W górę i w dół!'],
-    ['', 'Trzymaj się mocno, {name}!'],
+    ['', 'SIADASZ NA HUŚTAWCE. HOP! W GÓRĘ I W DÓŁ!'],
+    ['', 'TRZYMAJ SIĘ MOCNO, {name}!'],
   ],
-  merry: [['', 'Karuzela kręci się w kółko. Wszystko wiruje!']],
-  rocker: [['', 'Bujak na sprężynie: hop, hop, hop! Jak na koniku.']],
-  seesaw: [['', 'Ważka raz w górę, raz w dół. Miś huśta się razem z tobą!']],
+  merry: [['', 'KARUZELA KRĘCI SIĘ W KÓŁKO. WSZYSTKO WIRUJE!']],
+  rocker: [['', 'BUJAK NA SPRĘŻYNIE: HOP, HOP, HOP! JAK NA KONIKU.']],
+  seesaw: [['', 'WAŻKA RAZ W GÓRĘ, RAZ W DÓŁ. MIŚ HUŚTA SIĘ RAZEM Z TOBĄ!']],
   toysAll: [
-    ['', 'Wypróbowałaś wszystkie zabawki na placu zabaw!'],
-    ['', 'Za odwagę dostajesz gwiazdkę!'],
+    ['', 'WYPRÓBOWAŁAŚ WSZYSTKIE ZABAWKI NA PLACU ZABAW!'],
+    ['', 'ZA ODWAGĘ DOSTAJESZ GWIAZDKĘ!'],
   ],
 
   // Rzeczy w domu (kafelki z TOUCH w maps.js)
   tata: [
-    ['Tata', 'Chrrr… chrrr…'],
-    ['Tata', 'Mmm… złoty klucz… koło kapci… chrrr…'],
-    ['', 'Tata jeszcze śpi. Ciii!'],
+    ['TATA', 'CHRRR… CHRRR…'],
+    ['TATA', 'MMM… ZŁOTY KLUCZ… KOŁO KAPCI… CHRRR…'],
+    ['', 'TATA JESZCZE ŚPI. CIII!'],
   ],
-  toilet: [['', 'Szuuu! Woda spłukana. Teraz umyj rączki!']],
-  sink: [['', 'Myjesz rączki niebieskim mydełkiem. Czyściutko!']],
-  stove: [['', 'Na kuchence gotuje się obiad. Uwaga, gorące!']],
-  flowerPot: [['', 'Różowy kwiatek w doniczce. Mama bardzo lubi kwiatki.']],
+  toilet: [['', 'SZUUU! WODA SPŁUKANA. TERAZ UMYJ RĄCZKI!']],
+  sink: [['', 'MYJESZ RĄCZKI NIEBIESKIM MYDEŁKIEM. CZYŚCIUTKO!']],
+  stove: [['', 'NA KUCHENCE GOTUJE SIĘ OBIAD. UWAGA, GORĄCE!']],
+  flowerPot: [['', 'RÓŻOWY KWIATEK W DONICZCE. MAMA BARDZO LUBI KWIATKI.']],
   backpack: [
-    ['', 'Na wieszaku wisi twój niebieski plecak.'],
-    ['', 'To w nim chowasz wszystko, co znajdziesz!'],
+    ['', 'NA WIESZAKU WISI TWÓJ NIEBIESKI PLECAK.'],
+    ['', 'TO W NIM CHOWASZ WSZYSTKO, CO ZNAJDZIESZ!'],
   ],
-  lamp: [['', 'Lampka nocna. Klik! Klik!']],
+  lamp: [['', 'LAMPKA NOCNA. KLIK! KLIK!']],
   mirror: [
-    ['', 'Okrągłe lustro. Widzisz w nim siebie!'],
-    ['', 'Ładnie dziś wyglądasz, {name}!'],
+    ['', 'OKRĄGŁE LUSTRO. WIDZISZ W NIM SIEBIE!'],
+    ['', 'ŁADNIE DZIŚ WYGLĄDASZ, {name}!'],
   ],
   mic: [
-    ['', 'Śpiewasz do mikrofonu. La la la!'],
-    ['', 'Pięknie! Brawo, {name}!'],
+    ['', 'ŚPIEWASZ DO MIKROFONU. LA LA LA!'],
+    ['', 'PIĘKNIE! BRAWO, {name}!'],
   ],
-  castle: [['', 'Zielony zamek z klocków. Ktoś go pięknie zbudował!']],
+  castle: [['', 'ZIELONY ZAMEK Z KLOCKÓW. KTOŚ GO PIĘKNIE ZBUDOWAŁ!']],
   teddy: [
-    ['', 'W pudle siedzi różowy miś.'],
-    ['', 'Przytulasz go mocno. Miś się cieszy!'],
+    ['', 'W PUDLE SIEDZI RÓŻOWY MIŚ.'],
+    ['', 'PRZYTULASZ GO MOCNO. MIŚ SIĘ CIESZY!'],
   ],
 
-  chestLocked: [['', 'Stara skrzynia jest zamknięta na kłódkę. Potrzebny jest klucz.']],
-  chestEmpty: [['', 'Skrzynia jest pusta. Teleskop masz w plecaku.']],
+  // Aldi i sklep (kafelki z TOUCH w maps.js)
+  carts: [['', 'WÓZKI NA ZAKUPY. STOJĄ GRZECZNIE W RZĘDZIE.']],
+  car: [['', 'SAMOCHÓD NA PARKINGU. KTOŚ ROBI ZAKUPY.']],
+  shelf: [['', 'PÓŁKA PEŁNA MAKARONU, PŁATKÓW I SŁOIKÓW.']],
+  fridge: [['', 'LODÓWKA. BRRR, ALE ZIMNO! TU SĄ JOGURTY I SERKI.']],
+
+  // Kosze z owocami i lodówka z mlekiem (STOCK w js/data/items.js); {stock} – nazwa towaru
+  stockLook: [['', 'KOSZ: {stock}. ALE PYSZNIE WYGLĄDAJĄ!']],
+  stockBefore: [['', '{stock}. MAMA NIE PROSIŁA JESZCZE O ZAKUPY.']],
+  stockDone: [['', '{stock}. ZAKUPY DLA MAMY SĄ JUŻ ZROBIONE.']],
+  stockHave: [['', '{stock} MASZ JUŻ W PLECAKU.']],
+  stockTake: [['', 'WKŁADASZ DO PLECAKA: {stock}.']],
+  stockAll: [['', 'MASZ JUŻ BANANY I MLEKO. ZAPŁAĆ PRZY KASIE!']],
+  till: [['', 'KASA. TU SIĘ PŁACI ZA ZAKUPY.']],
+
+  chestLocked: [['', 'STARA SKRZYNIA JEST ZAMKNIĘTA NA KŁÓDKĘ. POTRZEBNY JEST KLUCZ.']],
+  chestEmpty: [['', 'SKRZYNIA JEST PUSTA. TELESKOP MASZ W PLECAKU.']],
   chestOpen: [
-    ['', 'Klik! Skrzynia się otwiera…'],
-    ['', 'W środku jest prawdziwy TELESKOP!'],
+    ['', 'KLIK! SKRZYNIA SIĘ OTWIERA…'],
+    ['', 'W ŚRODKU JEST PRAWDZIWY TELESKOP!'],
   ],
-  chestNeedStars: [['', 'Kiedy zbierzesz wszystkie gwiazdki ({stars}/{total}), spójrz przez teleskop w niebo!']],
+  chestNeedStars: [['', 'KIEDY ZBIERZESZ WSZYSTKIE GWIAZDKI ({stars}/{total}), SPÓJRZ PRZEZ TELESKOP W NIEBO!']],
+  chestNeedGifts: [
+    ['', 'ALE W TELESKOPIE BRAKUJE SZKIEŁKA. I JAK ZNALEŹĆ GWIAZDY BEZ MAPY NIEBA?'],
+    ['', 'MOŻE POMOGĄ CI DZIECI? ZAPRZYJAŹNIJ SIĘ Z ZUZIĄ I MACIUSIEM.'],
+  ],
 
   win: [
-    ['', 'Masz wszystkie gwiazdki i teleskop. Robi się ciemno…'],
-    ['', 'Czas spojrzeć w niebo!'],
+    ['', 'MASZ WSZYSTKIE GWIAZDKI, TELESKOP ZE SZKIEŁKIEM I MAPĘ NIEBA. ROBI SIĘ CIEMNO…'],
+    ['', 'CZAS SPOJRZEĆ W NIEBO!'],
   ],
-  ending: '{name} zebrała wszystkie {total} gwiazdek, pomogła mamie, Gackowi i Zuzi, zaprzyjaźniła się z Gargamelem i znalazła teleskop. Teraz każda zebrana gwiazdka świeci na niebie i układa się w jej własny gwiazdozbiór.',
+  ending: '{name} ZEBRAŁA WSZYSTKIE {total} GWIAZDEK, POMOGŁA MAMIE, GACKOWI, ZUZI I PANI Z ALDI, ZROBIŁA ZAKUPY, ZAPRZYJAŹNIŁA SIĘ Z GARGAMELEM, ZUZIĄ I MACIUSIEM I ZNALAZŁA TELESKOP. TERAZ KAŻDA ZEBRANA GWIAZDKA ŚWIECI NA NIEBIE I UKŁADA SIĘ W JEJ WŁASNY GWIAZDOZBIÓR.',
 };
+
+// Licznik gwiazdek: w panelu bocznym i w komunikacie po podniesieniu gwiazdki.
+export const COUNTER = {
+  stars: 'ZEBRANE: {stars} Z {total}',
+  starToast: 'GWIAZDKA! ZEBRANE: {stars} Z {total}',
+};
+
+// Napis na przycisku muzyki: mówi, co się stanie po kliknięciu.
+export const MUSIC_BTN = { on: 'WYŁĄCZ MUZYKĘ', off: 'WŁĄCZ MUZYKĘ' };
 
 // Teksty zadań w panelu bocznym.
 export const QUESTS = {
-  stars: 'Zbierz wszystkie gwiazdki ({stars}/{total})',
-  mama0: 'Porozmawiaj z mamą w kuchni na górze',
-  mama1: 'Kwiatki dla mamy ({flowers}/{need})',
-  mama2: 'Kwiatki dla mamy',
-  cat0: 'Gacek w sypialni jest smutny',
-  cat1: 'Znajdź piłeczkę Gacka',
-  dog0: 'Poznaj pieska w parku',
-  dog1: 'Daj Gargamelowi ciasteczko',
-  toys: 'Wypróbuj zabawki na placu ({toys}/{alltoys})',
-  chest0: 'Tajemnicza skrzynia w parku',
-  zuzia0: 'Zuzia na placu zabaw',
-  zuzia1: 'Znajdź łopatkę Zuzi',
-  chestKey: 'Masz klucz! Otwórz skrzynię w parku',
-  chest2: 'Teleskop ze skrzyni',
+  stars: 'ZBIERZ WSZYSTKIE GWIAZDKI ({stars}/{total})',
+  mama0: 'POROZMAWIAJ Z MAMĄ W KUCHNI NA GÓRZE',
+  mama1: 'KWIATKI DLA MAMY ({flowers}/{need})',
+  mama2: 'KWIATKI DLA MAMY',
+  cat0: 'GACEK W SYPIALNI JEST SMUTNY',
+  cat1: 'ZNAJDŹ PIŁECZKĘ GACKA',
+  dog0: 'POZNAJ PIESKA W PARKU',
+  dog1: 'DAJ GARGAMELOWI CIASTECZKO',
+  toys: 'WYPRÓBUJ ZABAWKI NA PLACU ({toys}/{alltoys})',
+  chest0: 'TAJEMNICZA SKRZYNIA W PARKU',
+  zuzia0: 'ZUZIA NA PLACU ZABAW',
+  zuzia1: 'ZNAJDŹ ŁOPATKĘ ZUZI',
+  chestKey: 'MASZ KLUCZ! OTWÓRZ SKRZYNIĘ W PARKU',
+  chest2: 'TELESKOP ZE SKRZYNI',
+  zakupy0: 'MAMA MA JESZCZE JEDNĄ PROŚBĘ',
+  zakupy1: 'KUP W ALDI BANANY I MLEKO',
+  zakupy2: 'ZANIEŚ ZAKUPY MAMIE',
+  zakupy3: 'ZAKUPY DLA MAMY',
+  aldi0: 'POMÓŻ ULUBIONEJ SPRZEDAWCZYNI Z ALDI',
+  aldi1: 'ODŁÓŻ TOWAR NA REGAŁY W ALDI ({shelved}/{shelves})',
+  aldiBack: 'WRÓĆ DO PANI Z ALDI',
+  aldi2: 'WYMIEŃ KUPON NA OREO PRZY KASIE',
+  aldi3: 'POMÓŻ ULUBIONEJ SPRZEDAWCZYNI Z ALDI',
+  kids: 'ZAPRZYJAŹNIJ SIĘ Z DZIEĆMI ({gifts}/{kids})',
+  kidsOreo: 'PODZIEL SIĘ OREO Z DZIEĆMI ({gifts}/{kids})',
 };
 
 export function fill(text, vars) {

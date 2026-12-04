@@ -1,5 +1,6 @@
 // PRZEDMIOTY do zebrania: [mapa, x, y, typ]
-// Typy: star, flower, ball, key, cookie, shovel (grafika w js/sprites.js → ITEM)
+// Typy: star, flower, ball, key, cookie, shovel, milk, banana,
+//       bread, cheese, carrot, juice, lollipop (grafika w js/sprites.js → ITEM)
 export const ITEMS = [
   ['pietro', 3, 6, 'star'],
   ['pietro', 19, 7, 'star'],
@@ -20,6 +21,15 @@ export const ITEMS = [
   ['plac', 4, 1, 'star'],
   ['plac', 18, 4, 'star'],
   ['plac', 3, 8, 'star'],
+  ['aldi', 19, 7, 'star'],
+  ['sklep', 17, 6, 'star'],
+  // banany i mleko nie leżą na podłodze: bierze się je z kosza i lodówki (STOCK niżej)
+  // towar porozrzucany po sklepie (zadanie pani z Aldi)
+  ['sklep', 1, 10, 'bread'],
+  ['sklep', 6, 5, 'cheese'],
+  ['sklep', 18, 3, 'carrot'],
+  ['sklep', 10, 8, 'juice'],
+  ['sklep', 16, 10, 'lollipop'],
 ];
 
 // POSTACIE: id musi pasować do obsługi w js/story.js
@@ -28,20 +38,71 @@ export const NPCS = [
   { map: 'house',  x: 6, y: 3, id: 'cat' },
   { map: 'out',   x: 6, y: 12, id: 'dog' },
   { map: 'plac',  x: 11, y: 8, id: 'zuzia' },
+  { map: 'sklep', x: 14, y: 9, id: 'kasjerka' },
+  { map: 'sklep', x: 17, y: 7, id: 'sprzedawczyni' },
+  { map: 'out',   x: 13, y: 12, id: 'macius' },
 ];
 
 // Nazwy przedmiotów wyświetlane w plecaku i komunikatach.
 export const NAMES = {
-  flower: 'kwiatek',
-  ball: 'piłeczka',
-  key: 'złoty klucz',
-  cookie: 'ciasteczko',
-  telescope: 'teleskop',
-  shovel: 'łopatka',
+  flower: 'KWIATEK',
+  ball: 'PIŁECZKA',
+  key: 'ZŁOTY KLUCZ',
+  cookie: 'CIASTECZKO',
+  telescope: 'TELESKOP',
+  shovel: 'ŁOPATKA',
+  banana: 'BANANY',
+  milk: 'MLEKO',
+  coin: 'MONETA',
+  bag: 'SIATKA Z ZAKUPAMI',
+  bread: 'CHLEB',
+  cheese: 'SER',
+  carrot: 'MARCHEWKA',
+  juice: 'SOK',
+  lollipop: 'LIZAK',
+  coupon: 'KUPON NA OREO',
+  oreo: 'CIASTKA OREO',
+  lens: 'SZKIEŁKO DO TELESKOPU',
+  skymap: 'MAPA NIEBA',
 };
+
+// KOSZE Z OWOCAMI I LODÓWKA Z MLEKIEM w sklepie Aldi: kafelek mapy → towar.
+// Każdy to 2 kafelki obok siebie, a nad nimi wisi tabliczka z obrazkiem `icon`.
+// item – co Helenka wkłada do plecaka, gdy wejdzie w kosz; można to wziąć tylko wtedy,
+//        gdy mama dała listę zakupów. Bez `item` towar można tylko obejrzeć.
+// look – wygląd: crate (kosz z owocami) albo fridge (lodówka).
+export const STOCK = {
+  '(': { name: 'JABŁKA',     icon: 'apple',  look: 'crate',  col: '#e5484d' },
+  ')': { name: 'POMARAŃCZE', icon: 'orange', look: 'crate',  col: '#f28c28' },
+  '[': { name: 'BANANY',     icon: 'banana', look: 'crate',  col: '#f2b632', item: 'banana' },
+  ']': { name: 'GRUSZKI',    icon: 'pear',   look: 'crate',  col: '#3fae5a' },
+  '~': { name: 'MLEKO',      icon: 'milk',   look: 'fridge', col: '#4aa3f0', item: 'milk' },
+};
+
+// REGAŁY w sklepie Aldi (zadanie pani z Aldi): kafelek mapy → dział, produkt, który tam pasuje,
+// i kolor tabliczki. Każdy regał to 2 kafelki obok siebie na mapie `sklep`.
+export const SHELVES = {
+  '%': { name: 'PIECZYWO', item: 'bread',    col: '#c9853f' },
+  '$': { name: 'NABIAŁ',   item: 'cheese',   col: '#4aa3f0' },
+  '&': { name: 'WARZYWA',  item: 'carrot',   col: '#3fae5a' },
+  '@': { name: 'NAPOJE',   item: 'juice',    col: '#f2a541' },
+  '*': { name: 'SŁODYCZE', item: 'lollipop', col: '#ff7eb6' },
+};
+
+// DZIECI: Helenka częstuje je ciastkami Oreo. Sympatia ma 3 poziomy (♥, ♥♥, ♥♥♥):
+// pierwszy po poznaniu, każde ciastko daje następny. Na najwyższym dziecko daje prezent
+// potrzebny do teleskopu (bez wszystkich prezentów nie da się skończyć gry).
+// Teksty: {id}Oreo (poczęstunek), {id}Gift (prezent), {id}Want (prośba), {id}Friend (po prezencie).
+export const KIDS = {
+  zuzia: { name: 'ZUZIA', gift: 'lens' },
+  macius: { name: 'MACIUŚ', gift: 'skymap' },
+};
+export const LIKE_MAX = 3;
+// W paczce jest tyle ciastek, ile trzeba, żeby zaprzyjaźnić się ze wszystkimi dziećmi.
+export const OREO_PACK = Object.keys(KIDS).length * (LIKE_MAX - 1);
 
 export const FLOWERS_NEEDED = 3;
 // Gwiazdki dawane w nagrodę, nie leżące na mapie:
-// Gacek, Zuzia, Gargamel i wypróbowanie wszystkich zabawek na placu.
-export const REWARD_STARS = 4;
+// Gacek, Zuzia, Gargamel, wypróbowanie wszystkich zabawek na placu i zakupy dla mamy.
+export const REWARD_STARS = 5;
 export const TOTAL_STARS = ITEMS.filter(i => i[3] === 'star').length + REWARD_STARS;

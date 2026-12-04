@@ -1,13 +1,15 @@
 // Logika ruchu: chodzenie, zbieranie, drzwi, wpadanie na postacie i zabawki.
-import { SPEED } from './config.js';
+import { SPEED, GET_TIME } from './config.js';
 import { G, tile, npcAt, walkable } from './state.js';
 import { DOORS, TOUCH } from './data/maps.js';
-import { NAMES, TOTAL_STARS } from './data/items.js';
+import { NAMES, SHELVES, STOCK } from './data/items.js';
+import { COUNTER, fill } from './data/dialogs.js';
 import { RIDES } from './data/rides.js';
 import { startRide, tickRide } from './rides.js';
-import { talk, chest, look, played, checkWin } from './story.js';
-import { hud, toast, modalOpen } from './ui.js';
-import { beep } from './audio.js';
+import { talk, chest, look, played, checkWin, shelf, stock, tickHug } from './story.js';
+import { hud, toast, modalOpen, vars } from './ui.js';
+import { beep, fanfare } from './audio.js';
+import { duckMusic } from './music.js';
 import { curDir } from './input.js';
 
 const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
@@ -34,20 +36,34 @@ function arrive() {
   if (it) {
     it.got = true;
     if (it.t === 'star') {
+      // Helenka podnosi gwiazdkę nad głowę; checkWin dopiero, kiedy opuści ręce (tickGet).
       S.stars++;
-      toast('Gwiazdka! ' + S.stars + '/' + TOTAL_STARS);
-      beep(1046, 0.12); setTimeout(() => beep(1318, 0.15), 90);
+      S.get = { t: 0, dur: GET_TIME };
+      toast(fill(COUNTER.starToast, vars()));
+      fanfare();
+      duckMusic(GET_TIME); // muzyka cichnie, dopóki Helenka trzyma gwiazdkę
     } else {
       S.inv[it.t]++;
-      toast('Znalazłaś: ' + NAMES[it.t] + '!');
+      toast('ZNALAZŁAŚ: ' + NAMES[it.t] + '!');
       beep(660, 0.1); setTimeout(() => beep(990, 0.12), 80);
     }
     hud();
-    checkWin();
+    if (!S.get) checkWin();
   }
   const c = tile(S.x, S.y);
-  const door = DOORS.find(d => d.map === S.map && d.tile === c);
+  const door = DOORS.find(d => d.map === S.map && d.tile === c &&
+    (!d.at || (d.at[0] === S.x && d.at[1] === S.y)));
   if (door) go(door);
+}
+
+// Zegar podnoszenia gwiazdki. Zwraca true, kiedy Helenka właśnie opuściła ręce.
+function tickGet(dt) {
+  const A = G.S.get;
+  if (!A) return false;
+  A.t += dt;
+  if (A.t < A.dur) return false;
+  G.S.get = null;
+  return true;
 }
 
 export function update(dt) {
@@ -57,7 +73,9 @@ export function update(dt) {
 
   const done = tickRide(dt);   // zabawki kręcą się też podczas rozmowy
   if (done) played(done);
-  if (S.ride || G.dialog || G.ended) return;
+  tickHug(dt);                 // przytulanie z panią z Aldi też trwa podczas rozmowy
+  if (tickGet(dt)) checkWin(); // po gwiazdce: może to już była ostatnia?
+  if (S.ride || S.hug || S.get || G.dialog || G.ended) return;
 
   if (S.moving) {
     S.t += dt * SPEED; S.step += dt * SPEED;
@@ -80,6 +98,8 @@ export function update(dt) {
   const c = tile(nx, ny);
   if (RIDES[c]) { startRide(c, nx, ny); return beep(523, 0.12, 'triangle'); }
   if (c === 'C') return chest();
+  if (SHELVES[c]) return shelf(c);
+  if (STOCK[c]) return stock(c);
   if (TOUCH[c]) return look(TOUCH[c]);
   if (walkable(nx, ny)) {
     petFollow(d);

@@ -1,16 +1,19 @@
 // Interfejs: panel boczny, okno dialogowe, kreator postaci, ekran końcowy.
 import { G, fresh, saveCfg } from './state.js';
-import { NAMES, TOTAL_STARS, FLOWERS_NEEDED } from './data/items.js';
+import { NAMES, TOTAL_STARS, FLOWERS_NEEDED, SHELVES, KIDS, LIKE_MAX } from './data/items.js';
 import { TOYS } from './data/rides.js';
-import { T, QUESTS, fill, lines } from './data/dialogs.js';
+import { T, QUESTS, COUNTER, MUSIC_BTN, fill, lines } from './data/dialogs.js';
+import { musicOn, startMusic, toggleMusic } from './music.js';
 import { blit, person, personPal, ITEM, IPAL, OPT } from './sprites.js';
 import { beep, jingle } from './audio.js';
 
 export const $ = id => document.getElementById(id);
 export const vars = () => ({
-  name: G.cfg.name, stars: G.S.stars, total: TOTAL_STARS,
+  name: G.cfg.name.toLocaleUpperCase('pl'), stars: G.S.stars, total: TOTAL_STARS,
   flowers: Math.min(FLOWERS_NEEDED, G.S.inv.flower), need: FLOWERS_NEEDED,
   toys: Object.keys(G.S.toys).length, alltoys: TOYS,
+  shelved: Object.keys(G.S.shelf).length, shelves: Object.keys(SHELVES).length,
+  gifts: Object.values(KIDS).filter(k => G.S.inv[k.gift]).length, kids: Object.keys(KIDS).length,
 });
 
 function icon(c, t) {
@@ -20,8 +23,8 @@ function icon(c, t) {
 
 export function hud() {
   const S = G.S, v = vars();
-  $('starN').textContent = S.stars + ' / ' + TOTAL_STARS;
-  $('hName').textContent = G.cfg.name;
+  $('starN').textContent = fill(COUNTER.stars, v);
+  $('hName').textContent = G.cfg.name.toLocaleUpperCase('pl');
 
   const bag = $('bag');
   bag.innerHTML = '';
@@ -35,7 +38,7 @@ export function hud() {
     d.append(c, document.createTextNode(S.inv[k] > 1 ? '× ' + S.inv[k] : NAMES[k]));
     bag.append(d);
   }
-  if (!bag.children.length) bag.innerHTML = '<span class="empty">Pusto. Szukaj błyszczących rzeczy!</span>';
+  if (!bag.children.length) bag.innerHTML = '<span class="empty">PUSTO. SZUKAJ BŁYSZCZĄCYCH RZECZY!</span>';
 
   const q = [
     [S.stars >= TOTAL_STARS, QUESTS.stars],
@@ -44,8 +47,11 @@ export function hud() {
     [S.q.dog === 2, S.q.dog === 0 ? QUESTS.dog0 : QUESTS.dog1],
     [S.q.zuzia === 2, S.q.zuzia === 0 ? QUESTS.zuzia0 : QUESTS.zuzia1],
     [v.toys >= TOYS, QUESTS.toys],
+    [S.q.sprzedawczyni === 3, S.q.sprzedawczyni === 1 && v.shelved >= v.shelves ? QUESTS.aldiBack : QUESTS['aldi' + S.q.sprzedawczyni]],
+    [v.gifts >= v.kids, S.inv.oreo ? QUESTS.kidsOreo : QUESTS.kids],
     [S.q.chest === 2, S.q.chest === 2 ? QUESTS.chest2 : S.inv.key ? QUESTS.chestKey : QUESTS.chest0],
   ];
+  if (S.q.mama === 2) q.splice(2, 0, [S.q.zakupy === 3, QUESTS['zakupy' + S.q.zakupy]]);
   const ul = $('quests');
   ul.innerHTML = '';
   for (const [done, txt] of q) {
@@ -54,6 +60,27 @@ export function hud() {
     li.textContent = fill(txt, v);
     ul.append(li);
   }
+
+  // sympatia dzieci, które Helenka już poznała: ♥ za każdy poziom
+  const lk = $('likes');
+  lk.innerHTML = '';
+  for (const [id, k] of Object.entries(KIDS)) {
+    const l = S.like[id];
+    if (!l) continue;
+    const li = document.createElement('li');
+    const h = document.createElement('span');
+    h.className = 'hearts';
+    h.setAttribute('aria-label', 'SYMPATIA ' + l + ' Z ' + LIKE_MAX);
+    for (let i = 0; i < LIKE_MAX; i++) {
+      const b = document.createElement('b');
+      b.textContent = '♥';
+      if (i < l) b.className = 'on';
+      h.append(b);
+    }
+    li.append(document.createTextNode(k.name), h);
+    lk.append(li);
+  }
+  $('likeCard').hidden = !lk.children.length;
 }
 
 let toastT = null;
@@ -163,14 +190,19 @@ export function ending() {
 }
 
 // ---------- przyciski ----------
+const musicLabel = () => { $('bMusic').textContent = musicOn ? MUSIC_BTN.on : MUSIC_BTN.off; };
+
 export function bindUI() {
   icon($('icoStar'), 'star');
+  musicLabel();
+  $('bMusic').addEventListener('click', () => { toggleMusic(); musicLabel(); });
   $('bGo').addEventListener('click', () => {
     G.cfg.name = $('nm').value.trim() || 'Helena';
     saveCfg();
     $('creator').classList.remove('on');
     hud();
     beep(523, 0.1);
+    startMusic();
     if (!G.started) { G.started = true; say(lines('intro', vars())); }
   });
   $('bLook').addEventListener('click', openCreator);

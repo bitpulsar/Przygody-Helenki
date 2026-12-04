@@ -1,20 +1,44 @@
 // Proste dźwięki 8-bit (Web Audio). Uruchamiają się po pierwszym dotknięciu.
 let AC = null;
 
-export function beep(freq, dur = 0.12, type = 'square') {
+// Wspólny kontekst dźwięku dla efektów i muzyki (js/music.js).
+// Przeglądarka pozwala go włączyć dopiero po kliknięciu albo naciśnięciu klawisza.
+export function audioCtx() {
+  AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+  if (AC.state === 'suspended') AC.resume()?.catch?.(() => { /* jeszcze bez kliknięcia */ });
+  return AC;
+}
+
+// Jeden dźwięk: wysokość (Hz), początek (sekundy od teraz), długość, rodzaj fali, głośność.
+function tone(freq, at = 0, dur = 0.12, type = 'square', vol = 0.06) {
   try {
-    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    audioCtx();
+    const t0 = AC.currentTime + at;
     const o = AC.createOscillator(), g = AC.createGain();
     o.type = type;
     o.frequency.value = freq;
-    g.gain.value = 0.06;
-    g.gain.exponentialRampToValueAtTime(0.001, AC.currentTime + dur);
+    g.gain.setValueAtTime(vol, t0);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
     o.connect(g).connect(AC.destination);
-    o.start();
-    o.stop(AC.currentTime + dur);
+    o.start(t0);
+    o.stop(t0 + dur);
   } catch (e) { /* brak dźwięku */ }
+}
+
+export function beep(freq, dur = 0.12, type = 'square') {
+  tone(freq, 0, dur, type);
 }
 
 export function jingle() {
   [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => beep(f, 0.15), i * 110));
+}
+
+// Fanfara, kiedy Helenka podnosi gwiazdkę nad głowę:
+// szybko w górę, długi akord i na koniec iskierki.
+export function fanfare() {
+  [698, 880, 1047].forEach((f, i) => tone(f, i * 0.08, 0.1));
+  tone(1397, 0.26, 0.75);
+  tone(880, 0.26, 0.75, 'triangle', 0.08);
+  tone(698, 0.26, 0.75, 'triangle', 0.08);
+  [2093, 1760, 2637, 2093].forEach((f, i) => tone(f, 0.95 + i * 0.07, 0.12, 'triangle', 0.035));
 }

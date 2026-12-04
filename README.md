@@ -1,8 +1,9 @@
 # Przygody Helenki
 
 Pikselowa gra przygodowa dla Helenki. Bohaterka zbiera gwiazdki w domu, w parku i na placu zabaw,
-pomaga mamie, kotu Gackowi i Zuzi, zaprzyjaźnia się z pieskiem Gargamelem, bawi się na huśtawce,
-zjeżdżalni i karuzeli, otwiera skrzynię skarbów i na koniec patrzy przez teleskop w gwiazdy.
+pomaga mamie, kotu Gackowi, Zuzi i ulubionej pani z Aldi, zaprzyjaźnia się z pieskiem Gargamelem,
+częstuje dzieci ciastkami Oreo, bawi się na huśtawce, zjeżdżalni i karuzeli, otwiera skrzynię skarbów
+i na koniec patrzy przez teleskop w gwiazdy.
 
 Gra to czysty HTML, CSS i JavaScript (moduły ES). Nie trzeba niczego budować ani instalować bibliotek.
 
@@ -40,6 +41,7 @@ W repozytorium jest gotowy workflow `.github/workflows/pages.yml`.
 ```
 index.html            – szkielet strony (ekran gry, pad, panel, okna)
 css/style.css         – wygląd strony
+muzyka/               – muzyka w tle (pliki mp3)
 js/
   main.js             – start i pętla gry
   config.js           – rozmiar kafelka, widoku, prędkość
@@ -53,11 +55,13 @@ js/
   ui.js               – panel, dialogi, kreator, ekran końcowy
   input.js            – klawiatura i pad dotykowy
   audio.js            – dźwięki 8-bit
+  music.js            – muzyka w tle: odtwarzanie, płynne przejścia, przycisk
   data/
     maps.js           – mapy, przejścia między nimi, start
     items.js          – przedmioty i postacie na mapach
     rides.js          – zabawki na placu zabaw (kafelek → zabawa)
     dialogs.js        – wszystkie teksty
+    music.js          – który utwór gra na której mapie, głośność
 ```
 
 ## Jak rozbudować grę
@@ -75,4 +79,14 @@ js/
   2. Postaw ją na mapie `plac` i dopisz znak do `SOLID` – do zabawek wchodzi się „wpadając” na nie.
   3. Stelaż (to, co stoi w miejscu) narysuj w `js/tiles.js`, a ruchome części i miejsce,
      w którym siedzi Helenka – w `js/rides.js` (`MOVE` i `POSE`).
+- **Regał w sklepie Aldi** (zadanie pani z Aldi): dopisz znak w `SHELVES` (`js/data/items.js`),
+  postaw go na mapie `sklep` jako 2 kafelki obok siebie, dopisz znak do `SOLID`, a produkt – do `ITEMS`,
+  `NAMES` i `ITEM` (`js/sprites.js`).
+- **Nowe dziecko do częstowania Oreo:** wpis w `KIDS` (`items.js`) z prezentem, postać w `NPCS`,
+  wygląd w `NPC_LOOK`, teksty `{id}Oreo`, `{id}Gift`, `{id}Want`, `{id}Friend` w `dialogs.js`
+  i rozmowa w `talk()`. Paczka Oreo i warunek wygranej przeliczają się same.
 - **Nowy wygląd bohaterki** (np. kolor czy fryzura): `OPT` i `HAIRX` w `js/sprites.js`.
+- **Muzyka:** wrzuć plik mp3 do folderu `muzyka/`, dopisz go w `TRACKS` (`js/data/music.js`)
+  i przypisz do map w `MAP_MUSIC`. Tam też jest głośność (`MUSIC_VOLUME`). Muzyka rusza po kliknięciu
+  „GOTOWE – GRAMY!” (przeglądarki nie grają dźwięku przed pierwszym kliknięciem), a przycisk
+  „WYŁĄCZ MUZYKĘ” zapamiętuje wybór.

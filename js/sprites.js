@@ -45,6 +45,21 @@ export function person(dir, frame, c) {
   return g;
 }
 
+// Bohaterka podnosi znalezioną rzecz oburącz nad głowę (patrzy na nas).
+// Szablon ma z każdej strony 1 kolumnę i na górze 2 wiersze więcej: rysuj go o (-1, -2) od zwykłego miejsca.
+// Ręce: [wiersz, kolumna, kolor] w powiększonym szablonie; 'o' – rękaw, 's' – skóra.
+const CHEER_ARMS = [
+  [10, 2, 'o'], [9, 1, 'o'], [8, 0, 's'], [7, 0, 's'], [6, 0, 's'], [5, 0, 's'], [4, 0, 's'], [3, 1, 's'], [2, 2, 's'],
+  [10, 11, 'o'], [9, 12, 'o'], [8, 13, 's'], [7, 13, 's'], [6, 13, 's'], [5, 13, 's'], [4, 13, 's'], [3, 12, 's'], [2, 11, 's'],
+];
+export function personCheer(c) {
+  const g = person('down', 0, c).map(r => ['.', ...r, '.']);
+  g.unshift(Array(14).fill('.'), Array(14).fill('.'));
+  for (const r of [11, 12]) { g[r][2] = '.'; g[r][11] = '.'; } // ręce nie wiszą już przy tułowiu
+  for (const [r, cc, ch] of CHEER_ARMS) g[r][cc] = ch;
+  return g;
+}
+
 export function personPal(c) {
   return { h: c.hair, s: c.skin, e: c.eyes || '#3a2418', p: '#f39ab0', o: c.out, d: shade(c.out, 0.72), k: '#4a2e3a', g: '#1b1b2b' };
 }
@@ -74,7 +89,15 @@ export const NPC_LOOK = {
   cat:  { pal: { o: '#9aa0a8', s: '#2f2f36', e: '#f2e14c', p: '#ff9fb5' } },
   dog:  { pal: { b: '#a8753c', k: '#3a2a1e', e: '#2a1a2e', w: '#fff', n: '#1a1016' } },
   zuzia: { cfg: { style: 'kucyki', gl: false }, pal: { h: '#2e2024', s: '#e8b48e', e: '#2a1a2e', p: '#f39ab0', o: '#f2b632', d: '#c98a1a', k: '#4a2e3a' } },
+  kasjerka: { cfg: { style: 'krotkie', gl: false }, pal: { h: '#b9772f', s: '#f3cfb3', e: '#2a1a2e', p: '#f39ab0', o: '#1f4fa8', d: '#16397a', k: '#2a2a3a' } },
+  // ulubiona pani z Aldi: długie rude włosy, zielone oczy, piegi, granatowy strój z pomarańczowym paskiem
+  sprzedawczyni: { cfg: { style: 'dlugie', gl: false }, pal: { h: '#d4471f', s: '#f8dcc6', e: '#2f8f4f', p: '#e08a5a', o: '#1f3f9a', d: '#f2a541', k: '#2a2a3a' } },
+  // Maciuś z parku: krótkie jasne włosy, zielona bluza
+  macius: { cfg: { style: 'krotkie', gl: false }, pal: { h: '#e8c060', s: '#f3cfb3', e: '#2f6fd8', p: '#f39ab0', o: '#3fae5a', d: '#2b8a45', k: '#3a3a5a' } },
 };
+
+// Serduszko sympatii (nad dziećmi i przy przytulaniu)
+export const HEART = ['.h.h.', 'hhhhh', '.hhh.', '..h..'];
 
 // Przedmioty 8×8
 export const ITEM = {
@@ -85,15 +108,36 @@ export const ITEM = {
   cookie:    ['..bbbb..', '.bbcbbb.', 'bbbbbcbb', 'bcbbbbbb', 'bbbbcbbb', '.bbbbbb.', '..bbbb..', '........'],
   shovel:    ['......ll', '.....ll.', '....ll..', '...ll...', '.mm.....', 'mmmm....', 'mmm.....', '.m......'],
   telescope: ['......tt', '.....ttt', '....ttt.', '...ttt..', '..ttt...', '...l....', '..l.l...', '.l...l..'],
+  banana:    ['......c.', '.....yo.', '....yyo.', '...yyyo.', '..yyyo..', 'yyyyo...', '.ooo....', '........'],
+  milk:      ['..mm....', '.mwwm...', '.wwww...', '.mmmm...', '.mwwm...', '.mwwm...', '.mmmm...', '........'],
+  coin:      ['..oooo..', '.oyyyyo.', 'oyyooyyo', 'oyoyyyyo', 'oyoyyyyo', 'oyyooyyo', '.oyyyyo.', '..oooo..'],
+  bag:       ['..g..g..', '.g....g.', 'gggggggg', 'gyy.wmgg', 'gyyywmmg', 'g.yy.wmg', 'gggggggg', '.gggggg.'],
+  // towar w Aldi
+  apple:     ['....c...', '...cg...', '.rrrrrr.', 'rrwrrrrr', 'rwrrrrrr', 'rrrrrrrr', '.rrrrrr.', '..rrrr..'],
+  orange:    ['...cg...', '..nnnn..', '.nnnnnn.', 'nnwnnnnn', 'nnnnnnnn', 'nnnnnnnn', '.nnnnnn.', '..nnnn..'],
+  pear:      ['....c...', '...cg...', '...aa...', '..aaaa..', '.aawaaa.', 'aaaaaaaa', 'aaaaaaaa', '.aaaaaa.'],
+  bread:     ['........', '..bbbb..', '.bcbcbb.', 'bbbbbbbb', 'bbbbbbbb', 'bbbbbbbb', '.cccccc.', '........'],
+  cheese:    ['........', '......yy', '....yyyy', '..yyoyyy', 'yyyyyyoy', 'yoyyyyyy', 'yyyyoyyy', '........'],
+  carrot:    ['....g.g.', '.....gg.', '....nnn.', '...nnnn.', '..nnnn..', '.nnn....', 'nn......', '........'],
+  juice:     ['......g.', '.....g..', '.e..g.e.', '.ewwwwe.', '.ennnne.', '.ennnne.', '.ennnne.', '..eeee..'],
+  lollipop:  ['..ppp...', '.pwppp..', '.ppwwp..', '.pwppp..', '..ppp...', '...l....', '...l....', '...l....'],
+  // nagrody
+  coupon:    ['........', 'yyyyyyyy', 'ykkkyrry', 'ykwkyyyy', 'ykkkyrry', 'yyyyyyyy', 'y.y.y.y.', '........'],
+  oreo:      ['..kkkk..', '.kxkkxk.', '.kkkkkk.', '.wwwwww.', '.kkkkkk.', '.kxkkxk.', '..kkkk..', '........'],
+  lens:      ['..tttt..', '.teeeet.', 'tewweeet', 'teweeeet', 'teeeeeet', 'teeeeeet', '.teeeet.', '..tttt..'],
+  skymap:    ['wddddddw', 'wdyddddw', 'wddddydw', 'wdddyddw', 'wdyddddw', 'wddddydw', 'wdyddddw', 'wddddddw'],
 };
-export const IPAL = { y: '#ffd23f', p: '#ff7eb6', g: '#3fae5a', r: '#e5484d', w: '#ffffff', b: '#d39a5a', c: '#6b3f1f', t: '#6b7cf0', l: '#8a6a4a', m: '#4aa3f0' };
+export const IPAL = {
+  y: '#ffd23f', p: '#ff7eb6', g: '#3fae5a', r: '#e5484d', w: '#ffffff', b: '#d39a5a', c: '#6b3f1f', t: '#6b7cf0', l: '#8a6a4a', m: '#4aa3f0', o: '#c9961a',
+  n: '#f28c28', k: '#2b2226', x: '#5a4a50', e: '#9fd8ff', d: '#1f3f9a', a: '#a8d64a',
+};
 
 // Opcje w kreatorze postaci
 export const OPT = {
   hair:  ['#f2c45a', '#b9772f', '#6b3f22', '#2e2024', '#d4602a'],
-  style: [['kucyki', 'Kucyki'], ['dlugie', 'Długie'], ['krotkie', 'Krótkie']],
+  style: [['kucyki', 'KUCYKI'], ['dlugie', 'DŁUGIE'], ['krotkie', 'KRÓTKIE']],
   skin:  ['#f8dcc6', '#eab792', '#c98d62', '#8d5a3c'],
   eyes:  ['#3a2418', '#2f6fd8', '#2f8f4f', '#8a6a2a', '#5f7b8c'],
   out:   ['#ff6fae', '#8a5cf0', '#1fb6a8', '#e5484d', '#f2b632', '#3b82f6'],
-  gl:    [[false, 'Bez'], [true, 'Z okularami']],
+  gl:    [[false, 'BEZ'], [true, 'Z OKULARAMI']],
 };
