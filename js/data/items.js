@@ -23,8 +23,7 @@ export const ITEMS = [
   ['plac', 3, 8, 'star'],
   ['aldi', 19, 7, 'star'],
   ['sklep', 17, 6, 'star'],
-  ['sklep', 3, 3, 'milk'],
-  ['sklep', 15, 3, 'banana'],
+  // banany i mleko nie leżą na podłodze: bierze się je z kosza i lodówki (STOCK niżej)
   // towar porozrzucany po sklepie (zadanie pani z Aldi)
   ['sklep', 1, 10, 'bread'],
   ['sklep', 6, 5, 'cheese'],
@@ -65,6 +64,19 @@ export const NAMES = {
   oreo: 'CIASTKA OREO',
   lens: 'SZKIEŁKO DO TELESKOPU',
   skymap: 'MAPA NIEBA',
+};
+
+// KOSZE Z OWOCAMI I LODÓWKA Z MLEKIEM w sklepie Aldi: kafelek mapy → towar.
+// Każdy to 2 kafelki obok siebie, a nad nimi wisi tabliczka z obrazkiem `icon`.
+// item – co Helenka wkłada do plecaka, gdy wejdzie w kosz; można to wziąć tylko wtedy,
+//        gdy mama dała listę zakupów. Bez `item` towar można tylko obejrzeć.
+// look – wygląd: crate (kosz z owocami) albo fridge (lodówka).
+export const STOCK = {
+  '(': { name: 'JABŁKA',     icon: 'apple',  look: 'crate',  col: '#e5484d' },
+  ')': { name: 'POMARAŃCZE', icon: 'orange', look: 'crate',  col: '#f28c28' },
+  '[': { name: 'BANANY',     icon: 'banana', look: 'crate',  col: '#f2b632', item: 'banana' },
+  ']': { name: 'GRUSZKI',    icon: 'pear',   look: 'crate',  col: '#3fae5a' },
+  '~': { name: 'MLEKO',      icon: 'milk',   look: 'fridge', col: '#4aa3f0', item: 'milk' },
 };
 
 // REGAŁY w sklepie Aldi (zadanie pani z Aldi): kafelek mapy → dział, produkt, który tam pasuje,

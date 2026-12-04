@@ -2,10 +2,10 @@
 import { SPEED } from './config.js';
 import { G, tile, npcAt, walkable } from './state.js';
 import { DOORS, TOUCH } from './data/maps.js';
-import { NAMES, TOTAL_STARS, SHELVES } from './data/items.js';
+import { NAMES, TOTAL_STARS, SHELVES, STOCK } from './data/items.js';
 import { RIDES } from './data/rides.js';
 import { startRide, tickRide } from './rides.js';
-import { talk, chest, look, played, checkWin, shelf, tickHug } from './story.js';
+import { talk, chest, look, played, checkWin, shelf, stock, tickHug } from './story.js';
 import { hud, toast, modalOpen } from './ui.js';
 import { beep } from './audio.js';
 import { curDir } from './input.js';
@@ -83,6 +83,7 @@ export function update(dt) {
   if (RIDES[c]) { startRide(c, nx, ny); return beep(523, 0.12, 'triangle'); }
   if (c === 'C') return chest();
   if (SHELVES[c]) return shelf(c);
+  if (STOCK[c]) return stock(c);
   if (TOUCH[c]) return look(TOUCH[c]);
   if (walkable(nx, ny)) {
     petFollow(d);

@@ -3,7 +3,8 @@
 // {toys} – wypróbowane zabawki na placu, {alltoys} – ile ich jest,
 // {shelved} – produkty odłożone na regały w Aldi, {shelves} – ile jest regałów,
 // {gifts} – prezenty od dzieci, {kids} – ile jest dzieci,
-// {dept} i {item} – dział i produkt regału, przy którym stoi Helenka.
+// {dept} i {item} – dział i produkt regału, przy którym stoi Helenka,
+// {stock} – towar w koszu albo lodówce, przy której stoi Helenka.
 export const T = {
   intro: [
     ['', 'CZEŚĆ, {name}! DZIŚ JEST DZIEŃ WIELKICH PRZYGÓD.'],
@@ -39,7 +40,7 @@ export const T = {
   kasaHello: [['PANI KASJERKA', 'DZIEŃ DOBRY! ZAPRASZAMY NA ZAKUPY.']],
   kasaNeed: [
     ['PANI KASJERKA', 'DZIEŃ DOBRY! CZEGO SZUKASZ?'],
-    ['PANI KASJERKA', 'BANANY SĄ PRZY OWOCACH, A MLEKO PRZY LODÓWCE.'],
+    ['PANI KASJERKA', 'BANANY SĄ W KOSZU Z OBRAZKIEM BANANA, A MLEKO W LODÓWCE Z OBRAZKIEM MLEKA.'],
   ],
   kasaPay: [
     ['PANI KASJERKA', 'BANANY I MLEKO. TO BĘDZIE JEDNA MONETA.'],
@@ -207,8 +208,15 @@ export const T = {
   carts: [['', 'WÓZKI NA ZAKUPY. STOJĄ GRZECZNIE W RZĘDZIE.']],
   car: [['', 'SAMOCHÓD NA PARKINGU. KTOŚ ROBI ZAKUPY.']],
   shelf: [['', 'PÓŁKA PEŁNA MAKARONU, PŁATKÓW I SŁOIKÓW.']],
-  fridge: [['', 'LODÓWKA. BRRR, ALE ZIMNO! TU SĄ MLEKO I JOGURTY.']],
-  fruit: [['', 'SKRZYNKI Z OWOCAMI: JABŁKA, POMARAŃCZE I BANANY!']],
+  fridge: [['', 'LODÓWKA. BRRR, ALE ZIMNO! TU SĄ JOGURTY I SERKI.']],
+
+  // Kosze z owocami i lodówka z mlekiem (STOCK w js/data/items.js); {stock} – nazwa towaru
+  stockLook: [['', 'KOSZ: {stock}. ALE PYSZNIE WYGLĄDAJĄ!']],
+  stockBefore: [['', '{stock}. MAMA NIE PROSIŁA JESZCZE O ZAKUPY.']],
+  stockDone: [['', '{stock}. ZAKUPY DLA MAMY SĄ JUŻ ZROBIONE.']],
+  stockHave: [['', '{stock} MASZ JUŻ W PLECAKU.']],
+  stockTake: [['', 'WKŁADASZ DO PLECAKA: {stock}.']],
+  stockAll: [['', 'MASZ JUŻ BANANY I MLEKO. ZAPŁAĆ PRZY KASIE!']],
   till: [['', 'KASA. TU SIĘ PŁACI ZA ZAKUPY.']],
 
   chestLocked: [['', 'STARA SKRZYNIA JEST ZAMKNIĘTA NA KŁÓDKĘ. POTRZEBNY JEST KLUCZ.']],

@@ -2,7 +2,7 @@
 import { G, tile } from './state.js';
 import { shade, blit, ITEM, IPAL } from './sprites.js';
 import { blockCol, blockRow } from './rides.js';
-import { SHELVES } from './data/items.js';
+import { SHELVES, STOCK } from './data/items.js';
 
 const hash = (x, y) => (x * 73 + y * 151 + x * y * 7) % 11;
 
@@ -25,9 +25,9 @@ const ON = {
   m: '4', n: '4', '7': '4',
   N: '5', Y: '5',
   U: '6',
-  '0': '8', '9': '8', i: '8', '+': '8',
+  '0': '8', i: '8', '+': '8',
 };
-for (const k in SHELVES) ON[k] = '8'; // regały z tabliczkami stoją w sklepie
+for (const k in { ...SHELVES, ...STOCK }) ON[k] = '8'; // regały, kosze i lodówka z tabliczkami stoją w sklepie
 const floorOf = c => (FL[c] ? c : ON[c]);
 // Kafelki, które wyglądają jak ściana (nad nimi rysujemy wierzch muru, a nie lico).
 const WALLISH = 'WGMOD#a';
@@ -41,7 +41,6 @@ const LOGO = [
 ];
 const CARS = ['#e5484d', '#3b82f6', '#f2b632', '#1fb6a8', '#8a5cf0', '#f4f4f4'];
 const GOODS = ['#e5484d', '#f2a541', '#ffd23f', '#3fae5a', '#4aa3f0', '#8a5cf0', '#ff7eb6', '#ffffff', '#b5793f'];
-const FRUIT = [['#e5484d', '#ff8a8a'], ['#f2a541', '#ffc27a'], ['#ffd23f', '#fff09a'], ['#3fae5a', '#7fd88a']];
 
 export function drawTile(cx, c, x, y, X, Y) {
   const R = (col, a, b, w, h) => { cx.fillStyle = col; cx.fillRect(a, b, w, h); };
@@ -368,22 +367,13 @@ export function drawTile(cx, c, x, y, X, Y) {
 
     // ---------- Aldi: w środku sklepu ----------
     case '8': room(c); break;
-    case '0': // lodówka z mlekiem i jogurtami
-      on(); R('#f4f6f8', X, Y, 16, 14); R('#c7ccd6', X, Y + 13, 16, 3); R('#c7ccd6', X + 15, Y, 1, 14);
-      R('#bfe6f5', X + 1, Y + 1, 14, 11); R('#ffffff', X + 1, Y + 6, 14, 1);
-      R('#ffffff', X + 2, Y + 2, 3, 4); R('#4aa3f0', X + 2, Y + 2, 3, 1);
-      R('#ffffff', X + 6, Y + 2, 3, 4); R('#4aa3f0', X + 6, Y + 2, 3, 1);
+    case '0': // lodówka z jogurtami i serkami
+      on(); fridge(R, X, Y);
+      R('#ffffff', X + 2, Y + 2, 3, 4); R('#ff7eb6', X + 2, Y + 2, 3, 1);
+      R('#ffffff', X + 6, Y + 2, 3, 4); R('#8a5cf0', X + 6, Y + 2, 3, 1);
       R('#ff7eb6', X + 10, Y + 3, 2, 3); R('#ffd23f', X + 12, Y + 3, 2, 3);
-      R('#ffffff', X + 3, Y + 8, 2, 3); R('#8a5cf0', X + 6, Y + 8, 2, 3); R('#ff7eb6', X + 9, Y + 8, 2, 3); R('#ffffff', X + 12, Y + 7, 3, 4);
+      R('#ffd23f', X + 3, Y + 8, 2, 3); R('#8a5cf0', X + 6, Y + 8, 2, 3); R('#ff7eb6', X + 9, Y + 8, 2, 3); R('#3fae5a', X + 12, Y + 8, 2, 3);
       break;
-    case '9': { // skrzynka z owocami
-      on();
-      const [f1, f2] = FRUIT[x % FRUIT.length];
-      R('#8b5a34', X + 1, Y + 6, 14, 9); R('#b5793f', X + 1, Y + 6, 14, 2); R('#8b5a34', X + 1, Y + 10, 14, 1);
-      for (let i = 0; i < 3; i++) { R(f1, X + 2 + i * 4, Y + 2, 4, 4); R(f2, X + 3 + i * 4, Y + 2, 1, 1); }
-      R(f1, X + 4, Y + 0, 4, 3); R(f1, X + 9, Y + 0, 3, 3);
-      break;
-    }
     case 'i': // regał z kolorowymi paczkami
       on(); R('#d5dae2', X, Y, 16, 15);
       for (let j = 0; j < 3; j++) {
@@ -402,6 +392,7 @@ export function drawTile(cx, c, x, y, X, Y) {
 
     default:
       if (SHELVES[c]) { on(); shelf(cx, R, c, x, y, X, Y); break; }
+      if (STOCK[c]) { on(); stockTile(cx, R, c, x, y, X, Y); break; }
       R('#000', X, Y, 16, 16);
   }
 }
@@ -416,13 +407,41 @@ function shelf(cx, R, c, x, y, X, Y) {
   R('#6b7078', X, Y + 14, 16, 2);
   if (full) { blit(cx, ITEM[sh.item], X, Y + 6, IPAL); blit(cx, ITEM[sh.item], X + 8, Y + 6, IPAL); }
   // tabliczka nad regałem, wspólna dla obu kafelków (każdy rysuje swoją połowę)
-  cx.save(); cx.beginPath(); cx.rect(X, Y - 8, 16, 24); cx.clip();
-  R('#5a606b', ox + 15, Y - 1, 2, 3);
-  R('#ffffff', ox + 5, Y - 8, 22, 12); R(sh.col, ox + 6, Y - 7, 20, 10);
-  R('#ffffff', ox + 11, Y - 6, 10, 8);
-  blit(cx, ITEM[sh.item], ox + 12, Y - 6, IPAL);
+  sign(cx, R, X, Y, ox, Y - 8, sh.item, sh.col);
+  R('#5a606b', ox + 15, Y + 4, 2, 1);
   if (full) { // zielony ptaszek: gotowe!
     R('#3fae5a', ox + 22, Y - 2, 1, 2); R('#3fae5a', ox + 23, Y - 1, 1, 2); R('#3fae5a', ox + 24, Y - 3, 1, 2); R('#3fae5a', ox + 25, Y - 5, 1, 2);
   }
+  cx.restore();
+}
+
+// Tabliczka z obrazkiem nad regałem, koszem albo lodówką (2 kafelki: ox = lewy kafelek).
+// Każdy kafelek rysuje swoją połowę. Zostawia włączone przycinanie – wywołujący robi cx.restore().
+function sign(cx, R, X, Y, ox, top, icon, col, edge = '#ffffff') {
+  cx.save(); cx.beginPath(); cx.rect(X, top, 16, Y + 16 - top); cx.clip();
+  R(edge, ox + 5, top, 22, 12); R(col, ox + 6, top + 1, 20, 10);
+  R('#ffffff', ox + 11, top + 2, 10, 8);
+  blit(cx, ITEM[icon], ox + 12, top + 2, IPAL);
+}
+
+function fridge(R, X, Y) {
+  R('#f4f6f8', X, Y, 16, 14); R('#c7ccd6', X, Y + 13, 16, 3); R('#c7ccd6', X + 15, Y, 1, 14);
+  R('#bfe6f5', X + 1, Y + 1, 14, 11); R('#ffffff', X + 1, Y + 6, 14, 1);
+}
+
+// Kosz z owocami albo lodówka z mlekiem (2 kafelki) z tabliczką na ścianie.
+// Gdy towar jest na liście zakupów mamy, a Helenka go jeszcze nie ma, tabliczka mruga na złoto.
+function stockTile(cx, R, c, x, y, X, Y) {
+  const st = STOCK[c], right = tile(x - 1, y) === c, ox = X - (right ? 16 : 0);
+  if (st.look === 'fridge') {
+    fridge(R, X, Y);
+    blit(cx, ITEM[st.icon], X, Y + 2, IPAL); blit(cx, ITEM[st.icon], X + 7, Y + 2, IPAL);
+  } else {
+    blit(cx, ITEM[st.icon], X, Y + 1, IPAL); blit(cx, ITEM[st.icon], X + 8, Y + 2, IPAL);
+    R('#8b5a34', X, Y + 7, 16, 8); R('#b5793f', X, Y + 7, 16, 2); R('#8b5a34', X, Y + 11, 16, 1);
+    R('#5a3a22', right ? X + 15 : X, Y + 7, 1, 8); R('#5a3a22', X, Y + 15, 16, 1);
+  }
+  const wanted = st.item && G.S.q.zakupy === 1 && !G.S.inv[st.item];
+  sign(cx, R, X, Y, ox, Y - 14, st.icon, st.col, wanted && Math.floor(G.clock * 3) % 2 ? '#ffd23f' : '#ffffff');
   cx.restore();
 }

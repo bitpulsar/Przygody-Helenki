@@ -17,7 +17,9 @@
 //         Z zjeżdżalnia 2×3  X huśtawki 3×2  K karuzela 2×2  R bujak  V ważka
 //  Aldi (parking): A dach sklepu  | ściana z witryną  Q szyld ALDI (3 kafelki)  a szklane drzwi
 //         x asfalt  = puste miejsce parkingowe  j samochód  q wózki sklepowe
-//  Sklep (w środku): 8 podłoga  0 lodówka  9 skrzynki z owocami  i półka  + kasa z taśmą
+//  Sklep (w środku): 8 podłoga  0 lodówka  i półka  + kasa z taśmą
+//         kosze i lodówka z tabliczkami (po 2 kafelki, opis w STOCK w js/data/items.js):
+//         ( jabłka  ) pomarańcze  [ banany  ] gruszki  ~ lodówka z mlekiem
 //         regały z tabliczkami (po 2 kafelki, opis w SHELVES w js/data/items.js):
 //         % pieczywo  $ nabiał  & warzywa  @ napoje  * słodycze
 // Wszystkie wiersze jednej mapy muszą mieć tę samą długość.
@@ -117,7 +119,7 @@ export const MAPS = {
   sklep: [
     'WWWWWWWWWWWWWWWWWWWW',
     'WWWWWWWWWWWWWWWWWWWW',
-    'W000000008899999999W',
+    'W00~~000088(())[[]]W',
     'W888888888888888888W',
     'W8iiii8iiii8iiii888W',
     'W8iiii8iiii8iiii888W',
@@ -131,13 +133,13 @@ export const MAPS = {
 };
 
 // Kafelki, przez które nie da się przejść.
-export const SOLID = 'WktsbLPHTfwBCcZXKMGOouyhzlNYURVAQ|jqi09+%$&@*';
+export const SOLID = 'WktsbLPHTfwBCcZXKMGOouyhzlNYURVAQ|jqi0+%$&@*()[]~';
 
 // Rzeczy w domu, które coś „mówią”, gdy się w nie wejdzie: kafelek → tekst w dialogs.js
 export const TOUCH = {
   z: 'tata', b: 'tata', o: 'toilet', u: 'sink', c: 'stove', y: 'flowerPot',
   G: 'backpack', l: 'lamp', O: 'mirror', N: 'mic', Y: 'castle', U: 'teddy',
-  q: 'carts', j: 'car', i: 'shelf', '0': 'fridge', '9': 'fruit', '+': 'till',
+  q: 'carts', j: 'car', i: 'shelf', '0': 'fridge', '+': 'till',
 };
 
 // Przejścia między mapami: wejście na kafelek `tile` na mapie `map`

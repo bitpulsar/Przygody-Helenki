@@ -98,6 +98,9 @@ export const ITEM = {
   coin:      ['..oooo..', '.oyyyyo.', 'oyyooyyo', 'oyoyyyyo', 'oyoyyyyo', 'oyyooyyo', '.oyyyyo.', '..oooo..'],
   bag:       ['..g..g..', '.g....g.', 'gggggggg', 'gyy.wmgg', 'gyyywmmg', 'g.yy.wmg', 'gggggggg', '.gggggg.'],
   // towar w Aldi
+  apple:     ['....c...', '...cg...', '.rrrrrr.', 'rrwrrrrr', 'rwrrrrrr', 'rrrrrrrr', '.rrrrrr.', '..rrrr..'],
+  orange:    ['...cg...', '..nnnn..', '.nnnnnn.', 'nnwnnnnn', 'nnnnnnnn', 'nnnnnnnn', '.nnnnnn.', '..nnnn..'],
+  pear:      ['....c...', '...cg...', '...aa...', '..aaaa..', '.aawaaa.', 'aaaaaaaa', 'aaaaaaaa', '.aaaaaa.'],
   bread:     ['........', '..bbbb..', '.bcbcbb.', 'bbbbbbbb', 'bbbbbbbb', 'bbbbbbbb', '.cccccc.', '........'],
   cheese:    ['........', '......yy', '....yyyy', '..yyoyyy', 'yyyyyyoy', 'yoyyyyyy', 'yyyyoyyy', '........'],
   carrot:    ['....g.g.', '.....gg.', '....nnn.', '...nnnn.', '..nnnn..', '.nnn....', 'nn......', '........'],
@@ -111,7 +114,7 @@ export const ITEM = {
 };
 export const IPAL = {
   y: '#ffd23f', p: '#ff7eb6', g: '#3fae5a', r: '#e5484d', w: '#ffffff', b: '#d39a5a', c: '#6b3f1f', t: '#6b7cf0', l: '#8a6a4a', m: '#4aa3f0', o: '#c9961a',
-  n: '#f28c28', k: '#2b2226', x: '#5a4a50', e: '#9fd8ff', d: '#1f3f9a',
+  n: '#f28c28', k: '#2b2226', x: '#5a4a50', e: '#9fd8ff', d: '#1f3f9a', a: '#a8d64a',
 };
 
 // Opcje w kreatorze postaci

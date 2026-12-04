@@ -1,6 +1,6 @@
 // FABUŁA: co się dzieje przy rozmowie z postaciami, zabawie i otwieraniu skrzyni.
 import { G } from './state.js';
-import { TOTAL_STARS, FLOWERS_NEEDED, NAMES, SHELVES, KIDS, LIKE_MAX, OREO_PACK } from './data/items.js';
+import { TOTAL_STARS, FLOWERS_NEEDED, NAMES, SHELVES, STOCK, KIDS, LIKE_MAX, OREO_PACK } from './data/items.js';
 import { TOYS } from './data/rides.js';
 import { lines } from './data/dialogs.js';
 import { say, hud, toast, ending, vars } from './ui.js';
@@ -133,6 +133,21 @@ export function shelf(c) {
   beep(988, 0.08); setTimeout(() => beep(1318, 0.12), 90);
   const ls = T('shelfPut');
   if (allShelved()) ls.push(...L('shelfAll'));
+  say(ls, hud);
+}
+
+// Kosz z owocami albo lodówka w Aldi: banany i mleko można wziąć dopiero z listą zakupów od mamy.
+export function stock(c) {
+  const S = G.S, st = STOCK[c];
+  const T = key => lines(key, { ...vars(), stock: st.name });
+  if (!st.item) { beep(440, 0.08, 'triangle'); return say(T('stockLook')); }
+  if (S.q.zakupy === 0) { beep(440, 0.08, 'triangle'); return say(T('stockBefore')); }
+  if (S.q.zakupy >= 2) return say(T('stockDone'));
+  if (S.inv[st.item]) return say(T('stockHave'));
+  S.inv[st.item] = 1;
+  beep(660, 0.1); setTimeout(() => beep(990, 0.12), 80);
+  const ls = T('stockTake');
+  if (Object.values(STOCK).every(s => !s.item || S.inv[s.item])) ls.push(...L('stockAll'));
   say(ls, hud);
 }
 
