@@ -77,8 +77,8 @@ export const NPC_LOOK = {
   kasjerka: { cfg: { style: 'krotkie', gl: false }, pal: { h: '#b9772f', s: '#f3cfb3', e: '#2a1a2e', p: '#f39ab0', o: '#1f4fa8', d: '#16397a', k: '#2a2a3a' } },
   // ulubiona pani z Aldi: długie rude włosy, zielone oczy, piegi, granatowy strój z pomarańczowym paskiem
   sprzedawczyni: { cfg: { style: 'dlugie', gl: false }, pal: { h: '#d4471f', s: '#f8dcc6', e: '#2f8f4f', p: '#e08a5a', o: '#1f3f9a', d: '#f2a541', k: '#2a2a3a' } },
-  // Staś z parku: krótkie jasne włosy, zielona bluza
-  stas: { cfg: { style: 'krotkie', gl: false }, pal: { h: '#e8c060', s: '#f3cfb3', e: '#2f6fd8', p: '#f39ab0', o: '#3fae5a', d: '#2b8a45', k: '#3a3a5a' } },
+  // Maciuś z parku: krótkie jasne włosy, zielona bluza
+  macius: { cfg: { style: 'krotkie', gl: false }, pal: { h: '#e8c060', s: '#f3cfb3', e: '#2f6fd8', p: '#f39ab0', o: '#3fae5a', d: '#2b8a45', k: '#3a3a5a' } },
 };
 
 // Serduszko sympatii (nad dziećmi i przy przytulaniu)

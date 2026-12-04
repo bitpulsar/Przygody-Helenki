@@ -96,11 +96,11 @@ export function talk(npc) {
       else { S.q.zuzia = 1; S.like.zuzia = Math.max(1, S.like.zuzia); say(L('zuziaStart'), hud); }
       break;
 
-    // Staś z parku: lubi gwiazdy i ciastka Oreo.
-    case 'stas':
-      if (!S.like.stas) { S.like.stas = 1; say(L('stasStart'), hud); }
-      else if (shareOreo('stas')) break;
-      else say(L(S.like.stas >= LIKE_MAX ? 'stasFriend' : 'stasWant'));
+    // Maciuś z parku: lubi gwiazdy i ciastka Oreo.
+    case 'macius':
+      if (!S.like.macius) { S.like.macius = 1; say(L('maciusStart'), hud); }
+      else if (shareOreo('macius')) break;
+      else say(L(S.like.macius >= LIKE_MAX ? 'maciusFriend' : 'maciusWant'));
       break;
 
     // Ulubiona pani z Aldi: towar na regały. W nagrodę bierze Helenkę na ręce i daje kupon na Oreo.

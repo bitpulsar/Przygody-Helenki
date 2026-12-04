@@ -41,7 +41,7 @@ export const NPCS = [
   { map: 'plac',  x: 11, y: 8, id: 'zuzia' },
   { map: 'sklep', x: 14, y: 9, id: 'kasjerka' },
   { map: 'sklep', x: 17, y: 7, id: 'sprzedawczyni' },
-  { map: 'out',   x: 13, y: 12, id: 'stas' },
+  { map: 'out',   x: 13, y: 12, id: 'macius' },
 ];
 
 // Nazwy przedmiotów wyświetlane w plecaku i komunikatach.
@@ -83,7 +83,7 @@ export const SHELVES = {
 // Teksty: {id}Oreo (poczęstunek), {id}Gift (prezent), {id}Want (prośba), {id}Friend (po prezencie).
 export const KIDS = {
   zuzia: { name: 'ZUZIA', gift: 'lens' },
-  stas:  { name: 'STAŚ',  gift: 'skymap' },
+  macius: { name: 'MACIUŚ', gift: 'skymap' },
 };
 export const LIKE_MAX = 3;
 // W paczce jest tyle ciastek, ile trzeba, żeby zaprzyjaźnić się ze wszystkimi dziećmi.
