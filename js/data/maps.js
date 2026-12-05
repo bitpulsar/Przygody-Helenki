@@ -28,8 +28,9 @@
 //         r dywan  ź miejsce na domek z poduszek (2×2, na dywanie)  s kanapa  < telewizor
 //         ? szafa z ubraniami  > zielone łóżko (2 kafelki w pionie)  { kurtka na wieszaku
 //         } różowy ręcznik babci (TOWELS w js/data/items.js)  L skrzynia z zabawkami  P kwiatek
+//         / duży domek dla lalek (3×3, rysuje go dollhouse() w js/tiles.js)
 //         a także meble z domu: k c t h (kuchnia), o u ą ś (łazienka), l lampka, J drzwi,
-//         D drzwi wyjściowe, m wycieraczka, n buty, Z zjeżdżalnia, X huśtawki
+//         D drzwi wyjściowe, m wycieraczka, n buty
 //  Plac:  E przejście na sąsiednią mapę
 //         zabawki, w które można wejść (opis w js/data/rides.js):
 //         Z zjeżdżalnia 2×3  X huśtawki 3×2  K karuzela 2×2  R bujak  V ważka
@@ -174,7 +175,7 @@ export const MAPS = {
   ],
   // Dom babci Dorotki w środku (według rysunku Helenki):
   // kuchnia | korytarz | łazienka, pod nimi sypialnia, a dookoła salon
-  // z dywanem, placem zabaw (zjeżdżalnia i huśtawka) i telewizorem.
+  // z dywanem, dużym domkiem dla lalek i telewizorem.
   babciaDom: [
     'WWWWWWWWWWWWWWWWWWWWWWWW',
     'WWWMWWMWWWWWWWWWWWWW}WWW',
@@ -187,16 +188,16 @@ export const MAPS = {
     'W,,,,,,,,W>333>W,,,,,,,W',
     'W,,,,,,,,W33333W,,,,,,,W',
     'W,,rrźźrrWWW3WWW,,sss,,W',
-    'W,,rrźźrr,,,,,ZZ,,,,,,,W',
-    'W,,rrrrrr,XXX,ZZ,,,,,,,W',
-    'Dm,,,,,,,,XXX,ZZ,,,,,,,W',
+    'W,,rrźźrr,,,,///,,,,,,,W',
+    'W,,rrrrrr,,,,///,,,,,,,W',
+    'Dm,,,,,,,,,,,///,,,,,,,W',
     'Wn,,,,,,,,,,,,,,,L,,,,,W',
     'WWWWWWWWWWWWWWWWWWWWWWWW',
   ],
 };
 
 // Kafelki, przez które nie da się przejść.
-export const SOLID = 'WktsbLPHTfwBCcZXKMGOouyhzlNYURVAQ|jqi0+%$&@*()[]~ąśżńćł-ó!ĄĘÓŚŻŹŃĆ"ź<?>{}';
+export const SOLID = 'WktsbLPHTfwBCcZXKMGOouyhzlNYURVAQ|jqi0+%$&@*()[]~ąśżńćł-ó!ĄĘÓŚŻŹŃĆ"ź<?>{}/';
 
 // Wanna i prysznic: wejście w nie to kąpiel (teksty bathDone / showerDone w dialogs.js).
 // Kąpać się można tylko na mapie WASH_MAP (łazienka Helenki); u babci jest tekst bathAway.
@@ -210,7 +211,7 @@ export const TOUCH = {
   q: 'carts', j: 'car', i: 'shelf', '0': 'fridge', '+': 'till',
   // u babci Dorotki
   '"': 'blueFlowers', 'Ń': 'ulaDoor', s: 'sofa', '<': 'tv', '?': 'wardrobe', '>': 'babciaBed',
-  '{': 'jacket', L: 'toybox', P: 'plant',
+  '{': 'jacket', L: 'toybox', P: 'plant', '/': 'dollhouse',
 };
 
 // Przejścia między mapami: wejście na kafelek `tile` na mapie `map`
@@ -249,9 +250,6 @@ export const OPELEK = {
 
 // Obiad u babci: wejście w stół `tile` na mapie `map`.
 export const LUNCH = { map: 'babciaDom', tile: 't' };
-
-// Podłoga pod zabawkami (zjeżdżalnia, huśtawka…) na mapach w domu. Na innych mapach – trawa.
-export const GROUND = { babciaDom: ',' };
 
 // TATA wychodzi z sypialni przez drzwi `door` do korytarza (kolumny od `hall` w prawo),
 // kiedy Helenka ma się wykąpać, a ma jeszcze plecak na plecach.

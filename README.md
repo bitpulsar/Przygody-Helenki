@@ -81,7 +81,6 @@ js/
   i zjeść obiad przy stole (`LUNCH` w `maps.js`). Po powrocie zapada noc: jeśli Helenka ma już wszystko,
   sen w łóżeczku kończy grę, a jeśli nie – zaczyna się nowy dzień i można dokończyć resztę zadań.
 - **Ulica:** chodnik `ę`, jezdnia `-` i pasy `:`. Przez jezdnię przechodzi się tylko po pasach.
-- **Zabawki w domu** (jak u babci): w `GROUND` (`js/data/maps.js`) wpisz podłogę, która ma być pod nimi zamiast trawy.
 - **Ręcznik w łazience:** dopisz znak w `TOWELS` (`js/data/items.js`), postaw go w ścianie nad łazienką
   i dopisz znak do `SOLID`. Tylko ręcznik z `mine: true` wyciera Helenkę po kąpieli.
 - **Rzecz, która coś „mówi” po dotknięciu** (np. sedes, lustro): dopisz jej kafelek w `TOUCH` (`js/data/maps.js`) i tekst w `js/data/dialogs.js`.

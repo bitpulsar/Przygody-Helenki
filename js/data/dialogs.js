@@ -367,6 +367,11 @@ export const T = {
   babciaBed: [['', 'ZIELONE ŁÓŻKO Z MIĘCIUTKĄ KOŁDRĄ.']],
   jacket: [['', 'KURTKA WISI NA WIESZAKU.']],
   toybox: [['', 'SKRZYNIA Z ZABAWKAMI. SĄ TU KLOCKI I PIŁKI!']],
+  dollhouse: [
+    ['', 'DUŻY DOMEK DLA LALEK!'],
+    ['', 'LALKI MAJĄ TU KUCHNIĘ, ŁAZIENKĘ, SYPIALNIĘ I SALON.'],
+    ['', 'BAWISZ SIĘ LALKAMI. CZAS NA TORCIK!'],
+  ],
   plant: [['', 'ZIELONY KWIATEK W DONICZCE. BABCIA PODLEWA GO CODZIENNIE.']],
   bathAway: [['', 'WANNA BABCI DOROTKI. KĄPIEL BĘDZIE WIECZOREM, W DOMU.']],
 

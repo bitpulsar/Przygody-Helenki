@@ -3,7 +3,6 @@ import { G, tile } from './state.js';
 import { shade, blit, ITEM, IPAL, PACK, PACK_PAL, NPC_LOOK } from './sprites.js';
 import { blockCol, blockRow } from './rides.js';
 import { SHELVES, STOCK, TOWELS } from './data/items.js';
-import { GROUND } from './data/maps.js';
 import { RING_EVERY } from './config.js';
 
 const hash = (x, y) => (x * 73 + y * 151 + x * y * 7) % 11;
@@ -32,7 +31,7 @@ const ON = {
   U: '6',
   '0': '8', i: '8', '+': '8',
   '!': '4',
-  s: ',', '<': ',', L: ',', P: ',', '?': '3', '>': '3',
+  s: ',', '<': ',', L: ',', P: ',', '/': ',', '?': '3', '>': '3',
 };
 // Meble stoją na podłodze pokoju obok (np. kuchenka u babci na płytkach babci);
 // gdy obok nie ma podłogi, na podłodze z ON.
@@ -86,8 +85,6 @@ export function drawTile(cx, c, x, y, X, Y) {
     return found.includes(ON[c]) || !found.length ? ON[c] : found[0];
   };
   const on = () => room(under());
-  // Pod zabawkami: podłoga (w domu, GROUND w maps.js) albo trawa.
-  const ground = () => (GROUND[G.S.map] ? room(GROUND[G.S.map]) : grass());
   // Lico ściany w kolorze pokoju, który jest pod nią.
   const wallFace = () => {
     let k = null;
@@ -363,7 +360,7 @@ export function drawTile(cx, c, x, y, X, Y) {
       if (x === 0) { R('#c9a86a', X + 5, Y + 5, 2, 6); } else { R('#c9a86a', X + 9, Y + 5, 2, 6); }
       break;
     case 'Z': { // zjeżdżalnia 2×3: lewa kolumna to drabinka, prawa to ślizg
-      ground();
+      grass();
       const c0 = blockCol('Z', x, y), r0 = blockRow('Z', x, y);
       if (r0 === 0) { // podest na górze, z czerwoną poręczą
         R('#8b5a34', X, Y + 9, 16, 7); R('#b5793f', X, Y + 4, 16, 5); R('#d9995a', X, Y + 4, 16, 2);
@@ -380,7 +377,7 @@ export function drawTile(cx, c, x, y, X, Y) {
       break;
     }
     case 'X': { // huśtawki 3×2: belka i słupki (siedziska rysuje js/rides.js)
-      ground();
+      grass();
       const c0 = blockCol('X', x, y), r0 = blockRow('X', x, y);
       if (c0 === 0) R('#6b4226', X, r0 ? Y : Y + 4, 3, r0 ? 14 : 12);
       if (c0 === 2) R('#6b4226', X + 13, r0 ? Y : Y + 4, 3, r0 ? 14 : 12);
@@ -388,7 +385,7 @@ export function drawTile(cx, c, x, y, X, Y) {
       break;
     }
     case 'K': { // karuzela 2×2: piaskowe kółko pod spodem (tarcza w js/rides.js)
-      ground();
+      grass();
       const ox = X - blockCol('K', x, y) * 16, oy = Y - blockRow('K', x, y) * 16;
       cx.save(); cx.beginPath(); cx.rect(X, Y, 16, 16); cx.clip();
       cx.fillStyle = '#c9a86a'; cx.beginPath(); cx.arc(ox + 16, oy + 18, 15, 0, Math.PI * 2); cx.fill();
@@ -397,12 +394,12 @@ export function drawTile(cx, c, x, y, X, Y) {
       break;
     }
     case 'R': // bujak na sprężynie (konika rysuje js/rides.js)
-      ground(); R('#0002', X + 3, Y + 14, 10, 2);
+      grass(); R('#0002', X + 3, Y + 14, 10, 2);
       R('#6b6f78', X + 5, Y + 13, 6, 3); R('#9aa1ad', X + 7, Y + 8, 2, 6);
       for (let i = 8; i < 14; i += 2) R('#c7ccd6', X + 6, Y + i, 4, 1);
       break;
     case 'V': // ważka: czop w środku bloku (deskę rysuje js/rides.js)
-      ground();
+      grass();
       if (blockCol('V', x, y) === 1) {
         R('#0002', X - 5, Y + 14, 10, 2);
         R('#6b6f78', X - 4, Y + 11, 8, 4); R('#9aa1ad', X - 1, Y + 6, 2, 6);
@@ -615,6 +612,13 @@ export function drawTile(cx, c, x, y, X, Y) {
       on(); R('#e5484d', X + 1, Y + 5, 14, 10); R('#ffd23f', X + 1, Y + 5, 14, 2); R('#3b82f6', X + 5, Y + 9, 6, 3);
       R('#3fae5a', X + 3, Y + 1, 4, 4); R('#ff9fc8', X + 9, Y + 2, 4, 3);
       break;
+    case '/': { // duży domek dla lalek 3×3: każdy kafelek rysuje swój kawałek obrazka
+      on();
+      cx.save(); cx.beginPath(); cx.rect(X, Y, 16, 16); cx.clip();
+      dollhouse(cx, X - blockCol('/', x, y) * 16, Y - blockRow('/', x, y) * 16);
+      cx.restore();
+      break;
+    }
     case 'P': // zielony kwiatek w doniczce
       on(); R('#b5653a', X + 4, Y + 10, 8, 6); R('#3fae5a', X + 2, Y + 1, 12, 10); R('#5fd07a', X + 4, Y + 2, 4, 4);
       break;
@@ -752,6 +756,63 @@ export function car(cx, X, Y, col, riders = [], spin = 0) {
     const cells = spin % 2 ? [[0, -1], [0, 1], [-1, 0], [1, 0]] : [[-1, -1], [1, -1], [-1, 1], [1, 1]];
     for (const [dx, dy] of cells) R('#9aa0a8', X + wx + dx, Y + 12 + dy, 1, 1);
   }
+}
+
+// DUŻY DOMEK DLA LALEK u babci Dorotki: 48×48 px (3×3 kafelki), ox, oy – lewy górny róg.
+// Różowy dach z okrągłym okienkiem i kominem, a z przodu otwarte pokoiki lalek:
+// na piętrze sypialnia i łazienka, na dole kuchnia i salon.
+function dollhouse(cx, ox, oy) {
+  const R = (col, a, b, w, h) => { cx.fillStyle = col; cx.fillRect(ox + a, oy + b, w, h); };
+  const skin = '#f3cfb3', wood = '#8b5a34';
+  // lalka 3 px szerokości, (a, b) – czubek głowy; sit – siedzi (nie widać nóżek)
+  const doll = (a, b, hair, dress, sit) => {
+    R(hair, a, b, 3, 1); R(skin, a, b + 1, 3, 2); R(hair, a, b + 1, 1, 2);
+    R(dress, a, b + 3, 3, sit ? 2 : 3);
+    if (!sit) { R(skin, a, b + 6, 1, 1); R(skin, a + 2, b + 6, 1, 1); }
+  };
+  // pokoik 18×10 px z drewnianą podłogą
+  const room = (a, b, col) => { R(col, a, b, 18, 10); R('#c98f55', a, b + 8, 18, 2); R('#b07a45', a, b + 8, 18, 1); };
+
+  R('#0002', 3, 46, 42, 2); // cień
+  R('#8e3f36', 31, 2, 7, 2); R('#b5574b', 32, 4, 5, 8); // komin
+  for (let i = 0; i < 15; i++) { // dach w paski
+    const w = 2 + Math.round(i * 1.45);
+    R(i % 4 === 3 ? '#d4507c' : '#ef6f9a', 24 - w, 1 + i, w * 2, 1);
+  }
+  R('#fff7ec', 1, 15, 46, 2); // okap
+  R('#fff7ec', 22, 6, 4, 1); R('#fff7ec', 21, 7, 6, 4); R('#fff7ec', 22, 11, 4, 1); // okrągłe okienko
+  R('#ffe9a8', 22, 7, 4, 4); R('#fff', 22, 7, 1, 1);
+  R('#fbf3e8', 3, 17, 42, 26); R('#e6d6c0', 3, 41, 42, 2); // ściany domku
+  R('#a8754a', 2, 43, 44, 3); R('#c98f55', 2, 43, 44, 1); // podstawa
+
+  // sypialnia: okno i kropki na tapecie, łóżko, lalka śpi pod kołdrą
+  room(5, 19, '#d9c6f5');
+  for (let i = 0; i < 4; i++) R('#c4aeea', 6 + i * 4, 20 + (i % 2) * 3, 1, 1);
+  R('#8a6a4a', 7, 20, 7, 5); R('#9fd8ff', 8, 21, 5, 3); R('#8a6a4a', 10, 21, 1, 3);
+  R(wood, 15, 21, 2, 6); R(wood, 17, 25, 5, 2);
+  R('#fff', 17, 22, 2, 2); R('#e8c060', 17, 22, 1, 2); R(skin, 18, 22, 1, 2);
+  R('#5aa0e8', 19, 22, 3, 3); R('#9fd0ff', 19, 22, 3, 1);
+  // łazienka: kafelki, wanna z pianą i kaczuszką, lustro i umywalka
+  room(25, 19, '#c4ecdf');
+  R('#a9dcca', 25, 22, 18, 1); R('#a9dcca', 25, 25, 18, 1);
+  for (let i = 0; i < 4; i++) R('#a9dcca', 28 + i * 4, 19, 1, 8);
+  R('#fff', 27, 23, 10, 4); R('#7cc6f2', 28, 23, 8, 1); R('#fff', 29, 22, 2, 1); R('#fff', 32, 21, 1, 1);
+  R('#ffd23f', 34, 22, 2, 1); R('#9aa0a8', 28, 27, 1, 1); R('#9aa0a8', 35, 27, 1, 1);
+  R('#8a6a4a', 38, 20, 4, 4); R('#b8e4fa', 39, 21, 2, 2); R('#fff', 38, 24, 4, 1); R('#d8d8de', 39, 25, 2, 2);
+  // kuchnia: kuchenka z garnkiem, lalka w zielonej sukience i stół z torcikiem
+  room(5, 31, '#fff0a8');
+  R('#e8e8ee', 6, 34, 5, 5); R('#2a2a34', 7, 34, 1, 1); R('#2a2a34', 9, 34, 1, 1); R('#9aa0a8', 7, 36, 3, 2);
+  R('#e5484d', 7, 32, 3, 2);
+  doll(12, 32, '#6b3f22', '#3fae5a');
+  R('#b5793f', 15, 35, 7, 1); R(wood, 16, 36, 1, 3); R(wood, 20, 36, 1, 3);
+  R('#ff9fb5', 17, 33, 3, 2); R('#e5484d', 18, 32, 1, 1);
+  // salon: tapeta w paski, kanapa z dwiema lalkami i lampa
+  room(25, 31, '#ffd3df');
+  for (let i = 0; i < 6; i++) R('#ffc0d0', 26 + i * 3, 31, 1, 8);
+  doll(30, 32, '#2e2024', '#e5484d', true); doll(34, 32, '#f2c45a', '#8a5cf0', true);
+  R('#2f8f7d', 28, 35, 1, 4); R('#2f8f7d', 37, 35, 1, 4); R('#3fae9a', 29, 37, 8, 1); R('#2f8f7d', 28, 38, 10, 1);
+  R('#3fae9a', 29, 35, 1, 2); R('#3fae9a', 33, 35, 1, 2); R('#3fae9a', 36, 35, 1, 2);
+  R('#ffd23f', 39, 32, 3, 2); R('#6b4226', 40, 34, 1, 5);
 }
 
 // DOMEK Z PODUSZEK na dywanie (2×2 kafelki, ox, oy – lewy górny róg).
