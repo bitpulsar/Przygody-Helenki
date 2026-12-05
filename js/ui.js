@@ -53,7 +53,8 @@ export function hud() {
     [S.q.chest === 2, S.q.chest === 2 ? QUESTS.chest2 : S.inv.key ? QUESTS.chestKey : QUESTS.chest0],
   ];
   if (S.q.mama === 2) q.splice(2, 0, [S.q.zakupy === 3, QUESTS['zakupy' + S.q.zakupy]]);
-  if (S.q.zakupy === 3) q.splice(3, 0, [S.q.mycie === 4, QUESTS['mycie' + S.q.mycie]]);
+  const packFirst = S.q.mycie === 1 && S.pack && S.q.tata === 2; // tata kazał najpierw zawiesić plecak
+  if (S.q.zakupy === 3) q.splice(3, 0, [S.q.mycie === 4, packFirst ? QUESTS.myciePack : QUESTS['mycie' + S.q.mycie]]);
   if (S.night) q.unshift([false, QUESTS.sleep]);
   const ul = $('quests');
   ul.innerHTML = '';

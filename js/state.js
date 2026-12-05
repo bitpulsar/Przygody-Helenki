@@ -42,13 +42,15 @@ export function fresh() {
     // zakupy: 0 brak, 1 lista, 2 zapłacone, 3 oddane
     // mycie: 0 brak, 1 trzeba się wykąpać, 2 umyta, ale mokra, 3 wytarta, 4 pokazała się mamie
     // sprzedawczyni: 0 brak, 1 odkładanie towaru, 2 kupon w plecaku, 3 kupon wymieniony na Reoreo
-    q: { mama: 0, cat: 0, dog: 0, zuzia: 0, chest: 0, zakupy: 0, mycie: 0, sprzedawczyni: 0 },
+    // tata: 0 śpi, 1 woła Helenkę do korytarza, 2 powiedział, żeby przed kąpielą zawiesiła plecak
+    q: { mama: 0, cat: 0, dog: 0, zuzia: 0, chest: 0, zakupy: 0, mycie: 0, sprzedawczyni: 0, tata: 0 },
     shelf: {},         // produkty odłożone na regały w Aldiku
     like: Object.fromEntries(Object.keys(KIDS).map(k => [k, 0])), // sympatia dzieci: 0 nieznane, 1–3
     hug: null,         // pani z Aldika trzyma Helenkę na rękach
     get: null,         // Helenka trzyma nad głową znalezioną gwiazdkę
     pack: false,       // plecak na plecach; bez niego Helenka nie wyjdzie z domu
-    wear: null,        // Helenka właśnie zakłada plecak (animacja)
+    wear: null,        // Helenka właśnie zakłada plecak albo go odwiesza (off: true) – animacja
+    dad: null,         // tata wyszedł z sypialni do korytarza i idzie do Helenki (albo wraca)
     bath: null,        // kąpiel w wannie albo pod prysznicem (animacja)
     dry: null,         // Helenka wyciera się ręcznikiem (animacja)
     wet: false,        // po kąpieli kapie z niej woda, dopóki się nie wytrze

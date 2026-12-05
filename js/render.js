@@ -1,5 +1,5 @@
 // Rysowanie klatki: mapa, zabawki, przedmioty, postacie, bohaterka.
-import { TS, VW, VH, WEAR } from './config.js';
+import { TS, VW, VH, WEAR, HANG } from './config.js';
 import { G, map, tile, npcHidden, npcWaiting } from './state.js';
 import { NPCS, KIDS, LIKE_MAX } from './data/items.js';
 import { drawTile, tub } from './tiles.js';
@@ -106,6 +106,39 @@ function drawWear(cx, hx, hy, camX, camY) {
     else blit(cx, person('down', 0, c, true), hx, hy - up, pal);
     sparkles(cx, hx + 6, hy + 6 - up, A.t, Math.min(1, (1 - h) / 0.3), 12);
   }
+}
+
+// Helenka odwiesza plecak przed kąpielą (części: HANG w config.js). Stoi tyłem pod wieszakiem:
+// zsuwa szelki, unosi plecak na palcach, zawiesza go na haczyku i odwraca się do nas.
+function drawHang(cx, hx, hy, camX, camY) {
+  const A = G.S.wear, u = A.t / A.dur, c = G.cfg, pal = personPal(c);
+  const x0 = A.x * TS - camX + 3, y0 = A.y * TS - camY + 5; // plecak na wieszaku (jak w tiles.js)
+  const x1 = hx + 1, y1 = hy + 7;                           // plecak na plecach (jak PACK_ON.up)
+  if (u < HANG.lift) {
+    const w = Math.floor(A.t * 10) % 4; // kołysze się i zsuwa szelki z ramion
+    blit(cx, person('up', 0, c, true), hx + [0, -1, 0, 1][w], hy - (w % 2), pal);
+  } else if (u < HANG.hook) {
+    const k = ease((u - HANG.lift) / (HANG.hook - HANG.lift));
+    blit(cx, personReach(c), hx - 1, hy - 2 - Math.round(k), pal); // wspina się na palce
+    blit(cx, PACK, Math.round(x1 + (x0 - x1) * k), Math.round(y1 + (y0 - 1 - y1) * k), PACK_PAL);
+  } else if (u < HANG.turn) {
+    blit(cx, personReach(c), hx - 1, hy - 3, pal);
+    blit(cx, PACK, x0, y0 - (u < HANG.hook + 0.06 ? 1 : 0), PACK_PAL); // hop, na haczyk
+  } else {
+    blit(cx, person('down', 0, c), hx, hy, pal);
+    blit(cx, PACK, x0, y0, PACK_PAL);
+  }
+}
+
+// Tata w piżamie: idzie z sypialni do Helenki i z powrotem (S.dad, zegar w js/story.js).
+function drawDad(cx, camX, camY) {
+  const A = G.S.dad, n = A.path.length - 1, look = NPC_LOOK.tata;
+  const [ax, ay] = A.path[A.i], [bx, by] = A.path[Math.min(A.i + 1, n)];
+  const X = Math.round((ax + (bx - ax) * A.t) * TS) - camX, Y = Math.round((ay + (by - ay) * A.t) * TS) - camY;
+  const fr = A.i < n ? Math.floor((A.i + A.t) * 2) % 2 : 0; // przebiera nogami tylko w drodze
+  cx.fillStyle = '#0003';
+  cx.fillRect(X + 3, Y + 14, 10, 2);
+  blit(cx, person(A.dir, fr, look.cfg), X + 2, Y - 1 - fr, look.pal, A.dir === 'left');
 }
 
 // KĄPIEL: Helenka wskakuje do wanny albo pod prysznic, a na końcu wyskakuje z powrotem.
@@ -222,6 +255,9 @@ export function draw(cv, cx) {
     blit(cx, ANIM.dog, px + 2, py + 5 - b, NPC_LOOK.dog.pal);
   }
 
+  // tata, kiedy wyszedł z sypialni
+  if (S.dad && S.dad.map === S.map) drawDad(cx, camX, camY);
+
   // bohaterka (na zabawce i na rękach ma swoje miejsce i nie przebiera nóżkami)
   const hug = hugPose(), wash = washPose();
   const pose = ridePose() || hug || wash;
@@ -235,7 +271,7 @@ export function draw(cv, cx) {
     cx.fillRect(Math.round(fx - camX) + 3, Math.round(fy - camY) + 14, 10, 2);
   }
   if (S.sleep) { /* śpi */ }
-  else if (S.wear) drawWear(cx, hx, hy, camX, camY);
+  else if (S.wear) (S.wear.off ? drawHang : drawWear)(cx, hx, hy, camX, camY);
   else if (S.get) { // ręce w górze, dopóki gwiazdka nie odleci
     drawGetBack(cx, hx, hy);
     if (S.get.t / S.get.dur < 0.9) blit(cx, personCheer(G.cfg, S.pack), hx - 1, hy - 2, personPal(G.cfg));
@@ -243,7 +279,7 @@ export function draw(cv, cx) {
     drawGetFront(cx, hx, hy);
   }
   else if (S.dry) drawDry(cx, hx, hy);
-  else blit(cx, person(dir, fr, G.cfg, S.pack && !wash), hx, hy, personPal(G.cfg), dir === 'left'); // do kąpieli bez plecaka
+  else blit(cx, person(dir, fr, G.cfg, S.pack), hx, hy, personPal(G.cfg), dir === 'left');
   if (wash) drawWash(cx, hx, hy, wash.k, camX, camY);
   else if (S.wet && !S.dry) drips(cx, hx, hy);
 

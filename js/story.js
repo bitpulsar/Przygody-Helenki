@@ -1,7 +1,8 @@
 // FABUŁA: co się dzieje przy rozmowie z postaciami, zabawie i otwieraniu skrzyni.
-import { G } from './state.js';
-import { WEAR_TIME, WEAR, WASH_TIME, DRY_TIME, SLEEP_TIME } from './config.js';
+import { G, tile, walkable } from './state.js';
+import { WEAR_TIME, WEAR, HANG_TIME, HANG, DAD_SPEED, WASH_TIME, DRY_TIME, SLEEP_TIME } from './config.js';
 import { TOTAL_STARS, FLOWERS_NEEDED, NAMES, SHELVES, STOCK, TOWELS, KIDS, LIKE_MAX, OREO_PACK } from './data/items.js';
+import { DOORS, TATA } from './data/maps.js';
 import { TOYS } from './data/rides.js';
 import { lines } from './data/dialogs.js';
 import { say, hud, toast, ending, vars } from './ui.js';
@@ -162,12 +163,15 @@ export function stock(c) {
 }
 
 // PLECAK: wisi na wieszaku w korytarzu. Helenka zdejmuje go i zakłada (animacja w js/render.js).
+// Wieczorem, kiedy czas na kąpiel, może go też odwiesić (off: true).
 // (x, y) – kafelek wieszaka.
+const bathTime = () => G.S.q.mycie > 0 || G.S.q.tata > 0;
 export function hanger(x, y) {
   const S = G.S;
-  if (S.pack) { beep(440, 0.08, 'triangle'); return say(L('packEmpty')); }
-  S.wear = { t: 0, dur: WEAR_TIME, x, y };
-  beep(523, 0.08, 'triangle');
+  if (S.pack && !bathTime()) { beep(440, 0.08, 'triangle'); return say(L('packEmpty')); }
+  S.wear = { t: 0, dur: S.pack ? HANG_TIME : WEAR_TIME, x, y, off: S.pack };
+  if (S.pack) { beep(262, 0.06); setTimeout(() => beep(330, 0.06), 110); } // szelki: klik, klik
+  else beep(523, 0.08, 'triangle');
 }
 
 // Bez plecaka Helenka nie wyjdzie na dwór: mama woła z kuchni na górze.
@@ -176,28 +180,96 @@ export function forgotPack() {
   say(L('packForgot'));
 }
 
-// Zegar zakładania plecaka: dźwięki na początku kolejnych części, a na końcu Helenka jest gotowa.
+// Zegar zakładania (i odwieszania) plecaka: dźwięki na początku kolejnych części,
+// a na końcu Helenka jest gotowa na przygodę albo na kąpiel.
 export function tickWear(dt) {
   const S = G.S, A = S.wear;
   if (!A) return;
   const u0 = A.t / A.dur;
   A.t += dt;
   const u = A.t / A.dur, now = p => u0 < p && u >= p;
-  if (now(WEAR.down)) beep(392, 0.08, 'triangle');                                  // hop, z wieszaka
-  if (now(WEAR.back)) { beep(262, 0.06); setTimeout(() => beep(330, 0.06), 110); } // szelki: klik, klik
-  if (now(WEAR.hop)) jingle();
+  if (A.off) {
+    if (now(HANG.hook)) beep(392, 0.08, 'triangle');                                  // hop, na haczyk
+  } else {
+    if (now(WEAR.down)) beep(392, 0.08, 'triangle');                                  // hop, z wieszaka
+    if (now(WEAR.back)) { beep(262, 0.06); setTimeout(() => beep(330, 0.06), 110); } // szelki: klik, klik
+    if (now(WEAR.hop)) jingle();
+  }
   if (u < 1) return;
-  S.wear = null; S.pack = true; S.dir = 'down';
-  hud(); // w panelu pojawia się plecak
-  say(L('packReady'));
+  S.wear = null; S.pack = !A.off; S.dir = 'down';
+  hud(); // plecak w panelu pojawia się albo znika
+  if (A.off) { beep(784, 0.08); setTimeout(() => beep(1046, 0.12), 90); }
+  say(L(A.off ? 'packHung' : 'packReady'));
+}
+
+// TATA: kiedy Helenka ma się wykąpać, a ma jeszcze plecak na plecach, tata wychodzi z sypialni
+// do korytarza (TATA w maps.js), podchodzi do niej i mówi, żeby zawiesiła plecak na wieszaku.
+// Potem wraca do łóżka. Zwraca true, kiedy tata właśnie wyszedł.
+export function dadComes() {
+  const S = G.S, q = S.q;
+  if (S.dad || !S.pack || q.tata === 2 || (q.tata === 0 && q.mycie !== 1)) return false;
+  if (S.map !== TATA.map || S.x < TATA.hall) return false;
+  S.dad = { map: S.map, path: dadPath(), i: 0, t: 0, dir: 'right', back: false, talk: false };
+  beep(196, 0.12, 'triangle'); // skrzyp! drzwi sypialni
+  return true;
+}
+
+const dirTo = (ax, ay, bx, by) => bx > ax ? 'right' : bx < ax ? 'left' : by > ay ? 'down' : 'up';
+
+// Najkrótsza droga taty od drzwi sypialni na kafelek obok Helenki.
+// Tata omija meble i schody (żeby nie zszedł do piwnicy). Obok Gargamela może przejść,
+// ale nie staje na jego kafelku.
+function dadPath() {
+  const S = G.S, start = TATA.door, from = new Map([[String(start), null]]), todo = [start];
+  const free = (x, y) => walkable(x, y) && !(x === S.x && y === S.y)
+    && !DOORS.some(d => d.map === S.map && d.tile === tile(x, y));
+  const pet = ([x, y]) => S.pet && x === S.pet.x && y === S.pet.y;
+  for (const p of todo) { // todo rośnie w trakcie pętli: szukanie wszerz
+    if (Math.abs(p[0] - S.x) + Math.abs(p[1] - S.y) === 1 && !pet(p)) {
+      const path = [];
+      for (let c = p; c; c = from.get(String(c))) path.unshift(c);
+      return path;
+    }
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const n = [p[0] + dx, p[1] + dy];
+      if (!from.has(String(n)) && free(...n)) { from.set(String(n), p); todo.push(n); }
+    }
+  }
+  return [start]; // nie ma przejścia: tata zostaje w drzwiach
+}
+
+// Zegar taty: idzie krok po kroku. Na miejscu rozmawia z Helenką, a potem wraca do sypialni.
+export function tickDad(dt) {
+  const S = G.S, A = S.dad;
+  if (!A || A.talk) return;
+  const last = A.path.length - 1;
+  A.t += dt * DAD_SPEED;
+  while (A.t >= 1 && A.i < last) { A.t--; A.i++; }
+  if (A.i < last) { A.dir = dirTo(...A.path[A.i], ...A.path[A.i + 1]); return; }
+  A.t = 0;
+  if (A.back) { S.dad = null; return; } // tata wrócił do sypialni
+  const [x, y] = A.path[last];
+  A.dir = dirTo(x, y, S.x, S.y); S.dir = dirTo(S.x, S.y, x, y); // patrzą na siebie
+  A.talk = true;
+  say(L('tataPack'), () => {
+    S.q.tata = 2;
+    A.talk = false; A.back = true; A.path.reverse(); A.i = 0;
+    hud();
+  });
 }
 
 // KĄPIEL: Helenka wchodzi do wanny albo pod prysznic (animacja w js/render.js).
 // kind – 'bath' albo 'shower' (WASH w maps.js); (x, y) – kafelek wanny lub prysznica.
 // Kąpać się można zawsze, ale do zadania mamy liczy się dopiero kąpiel po jej prośbie.
+// Plecak trzeba najpierw odwiesić na wieszak: za pierwszym razem tata woła Helenkę do korytarza.
 export function wash(kind, x, y) {
   const S = G.S;
   if (S.wet) { beep(440, 0.08, 'triangle'); return say(L('washAgain')); }
+  if (S.pack) {
+    beep(660, 0.1, 'triangle'); setTimeout(() => beep(880, 0.14, 'triangle'), 120);
+    if (S.q.tata < 2) { S.q.tata = 1; return say(L('tataCall')); }
+    return say(L('packOff'));
+  }
   S.bath = { t: 0, dur: WASH_TIME, kind, x, y };
   beep(330, 0.08, 'triangle'); setTimeout(() => beep(220, 0.14, 'sine'), 90); // chlup!
 }

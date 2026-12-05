@@ -36,6 +36,20 @@ export const T = {
   ],
   packReady: [['{name}', 'JESTEM JUŻ GOTOWA NA NOWĄ PRZYGODĘ!']],
   packEmpty: [['', 'PUSTY WIESZAK. PLECAK MASZ JUŻ NA PLECACH!']],
+  // Przed kąpielą plecak trzeba zdjąć: tata wychodzi z sypialni do korytarza (TATA w maps.js).
+  tataCall: [
+    ['', 'OJ! PLECAK ZAMOKNIE!'],
+    ['TATA WOŁA Z DOŁU', '{name}! ZEJDŹ NA CHWILKĘ DO KORYTARZA!'],
+  ],
+  tataPack: [
+    ['', 'Z SYPIALNI PRZYCHODZI TATA.'],
+    ['TATA', 'NIE ŚPI SIĘ W PLECAKU… ZAWIEŚ GO NA WIESZAKU I LEĆ SIĘ MYĆ, KOCHANIE.'],
+  ],
+  packOff: [
+    ['TATA WOŁA Z DOŁU', 'PLECAK NA WIESZAK, KOCHANIE!'],
+    ['', 'WIESZAK JEST NA DOLE, W KORYTARZU.'],
+  ],
+  packHung: [['', 'PLECAK WISI NA WIESZAKU. TERAZ MOŻESZ SIĘ WYKĄPAĆ!']],
 
   // Zakupy w Aldiku (po kwiatkach)
   mamaShop: [
@@ -324,6 +338,7 @@ export const QUESTS = {
   zakupy3: 'ZAKUPY DLA MAMY',
   mycie0: 'MAMA WOŁA CIĘ DO KUCHNI',
   mycie1: 'WYKĄP SIĘ W WANNIE ALBO POD PRYSZNICEM',
+  myciePack: 'ZAWIEŚ PLECAK NA WIESZAKU W KORYTARZU',
   mycie2: 'WYTRZYJ SIĘ SWOIM ŻÓŁTYM RĘCZNIKIEM',
   mycie3: 'POKAŻ SIĘ MAMIE',
   mycie4: 'WIECZORNA KĄPIEL',

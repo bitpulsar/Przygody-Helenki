@@ -1,7 +1,8 @@
 // MAPY – każdy znak to jeden kafelek 16×16.
 // Legenda:
 //  Dom (według rysunku Helenki):
-//         W ściana   M okno   G wieszak z plecakiem (trzeba go założyć przed wyjściem)   O okrągłe lustro
+//         W ściana   M okno   O okrągłe lustro
+//         G wieszak z plecakiem (trzeba go założyć przed wyjściem, a przed kąpielą odwiesić)
 //         podłogi: 1 łazienka  2 kuchnia  3 sypialnia  4 korytarz „do wychodzenia”
 //                  5 piwnica różowa  6 piwnica szara  7 różowy chodnik
 //         I fioletowe drzwi  J brązowo-pomarańczowe drzwi  D drzwi na podwórko
@@ -166,6 +167,10 @@ export const DOORS = [
   { map: 'aldi',    tile: 'a', to: 'sklep',   x: 9,  y: 10, dir: 'up' },
   { map: 'sklep',   tile: 'a', to: 'aldi',    x: 9,  y: 5, dir: 'down' },
 ];
+
+// TATA wychodzi z sypialni przez drzwi `door` do korytarza (kolumny od `hall` w prawo),
+// kiedy Helenka ma się wykąpać, a ma jeszcze plecak na plecach.
+export const TATA = { map: 'house', door: [10, 6], hall: 11 };
 
 // Miejsce startu: sypialnia.
 export const START = { map: 'house', x: 5, y: 5, dir: 'down' };

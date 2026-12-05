@@ -2,7 +2,7 @@
 
 Pikselowa gra przygodowa dla Helenki. Bohaterka zbiera gwiazdki w domu, w parku i na placu zabaw,
 pomaga mamie, kotu Gackowi, Zuzi i ulubionej pani z Aldika, zaprzyjaźnia się z pieskiem,
-częstuje dzieci ciastkami Reoreo, kąpie się w wannie albo pod prysznicem, bawi się na huśtawce, zjeżdżalni i karuzeli, otwiera skrzynię skarbów
+częstuje dzieci ciastkami Reoreo, na prośbę taty odwiesza plecak na wieszak i kąpie się w wannie albo pod prysznicem, bawi się na huśtawce, zjeżdżalni i karuzeli, otwiera skrzynię skarbów
 patrzy przez teleskop w gwiazdy, a na koniec zasypia w swoim łóżeczku i śni o własnym gwiazdozbiorze.
 
 Gra to czysty HTML, CSS i JavaScript (moduły ES). Nie trzeba niczego budować ani instalować bibliotek.

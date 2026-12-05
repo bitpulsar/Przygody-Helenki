@@ -101,7 +101,7 @@ export function drawTile(cx, c, x, y, X, Y) {
       wallFace(); R('#fff', X + 1, Y + 3, 14, 10); R('#8fd3ff', X + 2, Y + 4, 12, 8); R('#c9ecff', X + 3, Y + 5, 3, 2);
       R('#fff', X + 7, Y + 4, 2, 8); R('#e9d7bf', X, Y + 12, 16, 2);
       break;
-    case 'G': // wieszak; niebieski plecak wisi na nim, dopóki Helenka go nie zdejmie
+    case 'G': // wieszak; niebieski plecak wisi na nim, kiedy Helenka nie ma go na plecach
       wallFace(); R('#5a3a22', X + 5, Y + 4, 6, 1); R('#5a3a22', X + 7, Y + 3, 2, 3);
       if (!G.S.pack && !G.S.wear) blit(cx, PACK, X + 3, Y + 5, PACK_PAL);
       break;
@@ -201,7 +201,7 @@ export function drawTile(cx, c, x, y, X, Y) {
       const dx = X + (l ? 1 : 0), dw = 16 - (l ? 1 : 0) - (r ? 1 : 0);
       if (top) { R('#fff', X + 2, Y + 2, 12, 7); R('#b0359a', dx, Y + 10, dw, 6); R('#c94fb3', dx, Y + 10, dw, 2); }
       else R('#b0359a', dx, Y, dw, bot ? 14 : 16);
-      if (c === 'z') {
+      if (c === 'z' && !G.S.dad) { // kiedy tata wyszedł do korytarza, poduszka jest pusta
         R('#3a2418', X + 4, Y + 2, 8, 4); R('#f3cfb3', X + 5, Y + 4, 6, 5);
         R('#2a1a2e', X + 6, Y + 6, 1, 1); R('#2a1a2e', X + 9, Y + 6, 1, 1);
         const k = Math.floor(G.clock * 1.5) % 3; // chrapanie: Z z z

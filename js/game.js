@@ -8,7 +8,7 @@ import { RIDES } from './data/rides.js';
 import { startRide, tickRide } from './rides.js';
 import {
   talk, chest, look, played, checkWin, shelf, stock, tickHug, hanger, forgotPack, tickWear,
-  wash, tickWash, towel, tickDry, bed, tickSleep,
+  wash, tickWash, towel, tickDry, bed, tickSleep, dadComes, tickDad,
 } from './story.js';
 import { hud, toast, modalOpen, vars } from './ui.js';
 import { beep, fanfare } from './audio.js';
@@ -81,12 +81,14 @@ export function update(dt) {
   const done = tickRide(dt);   // zabawki kręcą się też podczas rozmowy
   if (done) played(done);
   tickHug(dt);                 // przytulanie z panią z Aldika też trwa podczas rozmowy
-  tickWear(dt);                // zakładanie plecaka
+  tickWear(dt);                // zakładanie i odwieszanie plecaka
+  tickDad(dt);                 // tata idzie do Helenki, a potem wraca do sypialni
   tickWash(dt);                // kąpiel w wannie albo pod prysznicem
   tickDry(dt);                 // wycieranie się ręcznikiem
   tickSleep(dt);               // zasypianie w łóżeczku
   if (tickGet(dt)) checkWin(); // po gwiazdce: może to już była ostatnia?
-  if (S.ride || S.hug || S.get || S.wear || S.bath || S.dry || S.sleep || G.dialog || G.ended) return;
+  const dadIn = S.dad && !S.dad.back; // Helenka czeka, aż tata do niej podejdzie
+  if (S.ride || S.hug || S.get || S.wear || S.bath || S.dry || S.sleep || dadIn || G.dialog || G.ended) return;
 
   if (S.moving) {
     S.t += dt * SPEED; S.step += dt * SPEED;
@@ -97,6 +99,7 @@ export function update(dt) {
     }
   }
   if (S.moving || G.dialog) return;
+  if (dadComes()) return; // przed kąpielą tata wychodzi z sypialni po plecak
 
   const d = curDir();
   if (!d) { G.needRelease = false; return; }
