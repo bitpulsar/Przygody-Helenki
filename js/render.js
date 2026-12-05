@@ -207,7 +207,8 @@ function drawCar(cx, camX, camY) {
   const S = G.S, sp = OPELEK.spots[S.map], A = S.drive;
   if (!sp) return;
   const [dx, dy] = A ? driveOffset(A) : [0, 0];
-  const riders = A ? [{ h: G.cfg.hair, s: G.cfg.skin }, { h: NPC_LOOK.tata.pal.h, s: NPC_LOOK.tata.pal.s }] : [];
+  const T = NPC_LOOK.tata;
+  const riders = A ? [{ h: G.cfg.hair, s: G.cfg.skin }, { h: T.pal.h, s: T.pal.s, beard: T.cfg.beard, gl: T.cfg.gl && T.pal.g }] : [];
   car(cx, Math.round(sp.x * TS + dx) - camX, Math.round(sp.y * TS + dy) - camY, OPELEK.col, riders,
     A ? Math.floor(G.clock * 12) : 0);
 }

@@ -71,9 +71,16 @@ export function person(dir, frame, c, pack) {
   for (const [r, cc] of HAIRX[c.style][key]) {
     if (r < g.length && (g[r][cc] === '.' || key === 'up' || (c.style === 'dlugie' && r >= 7))) g[r][cc] = 'h';
   }
-  if (c.gl && key !== 'up') {
-    const cells = key === 'down' ? [[4,2],[4,4],[4,7],[4,9],[3,3],[3,8]] : [[4,6],[4,8],[3,7],[4,9]];
+  if (c.gl && key !== 'up') { // okulary; gl: 'okragle' – okrągłe oprawki dookoła oczu
+    const cells = c.gl === 'okragle'
+      ? (key === 'down' ? [[3,3],[4,2],[4,4],[5,3],[3,8],[4,7],[4,9],[5,8]] : [[3,8],[4,7],[4,9],[5,8],[4,4],[4,5],[4,6]])
+      : (key === 'down' ? [[4,2],[4,4],[4,7],[4,9],[3,3],[3,8]] : [[4,6],[4,8],[3,7],[4,9]]);
     for (const [r, cc] of cells) g[r][cc] = 'g';
+  }
+  if (c.beard && key !== 'up') { // broda w kolorze włosów: na policzkach i pod brodą
+    const cells = key === 'down' ? [[6,2],[6,3],[6,8],[6,9],[7,3],[7,4],[7,5],[7,6],[7,7],[7,8]]
+      : [[6,6],[6,8],[6,9],[7,4],[7,5],[7,6],[7,7],[7,8]];
+    for (const [r, cc] of cells) g[r][cc] = 'h';
   }
   if (pack) for (const [r, cc, ch] of PACK_ON[key]) if (g[r][cc] !== 'h') g[r][cc] = ch;
   return g;
@@ -125,7 +132,8 @@ export const ANIM = {
 // Wiciu – rudy kotek babci Dorotki: ten sam kształt co Gacek, inne kolory ('s' = ciemniejsze paski).
 ANIM.wiciu = ANIM.cat;
 export const NPC_LOOK = {
-  mama: { cfg: { style: 'dlugie', gl: false }, pal: { h: '#6b3f22', s: '#f3cfb3', e: '#2a1a2e', p: '#f39ab0', o: '#e5484d', d: '#b8323a', k: '#4a2e3a' } },
+  // mama: długie żółte włosy, czerwona sukienka
+  mama: { cfg: { style: 'dlugie', gl: false }, pal: { h: '#f7d443', s: '#f3cfb3', e: '#2a1a2e', p: '#f39ab0', o: '#e5484d', d: '#b8323a', k: '#4a2e3a' } },
   cat:  { pal: { o: '#9aa0a8', s: '#2f2f36', e: '#f2e14c', p: '#ff9fb5' } },
   dog:  { pal: { b: '#a8753c', k: '#3a2a1e', e: '#2a1a2e', w: '#fff', n: '#1a1016' } },
   zuzia: { cfg: { style: 'kucyki', gl: false }, pal: { h: '#2e2024', s: '#e8b48e', e: '#2a1a2e', p: '#f39ab0', o: '#f2b632', d: '#c98a1a', k: '#4a2e3a' } },
@@ -134,8 +142,8 @@ export const NPC_LOOK = {
   sprzedawczyni: { cfg: { style: 'dlugie', gl: false }, pal: { h: '#d4471f', s: '#f8dcc6', e: '#2f8f4f', p: '#e08a5a', o: '#1f3f9a', d: '#f2a541', k: '#2a2a3a' } },
   // Maciuś z parku: krótkie jasne włosy, zielona bluza
   macius: { cfg: { style: 'krotkie', gl: false }, pal: { h: '#e8c060', s: '#f3cfb3', e: '#2f6fd8', p: '#f39ab0', o: '#3fae5a', d: '#2b8a45', k: '#3a3a5a' } },
-  // tata Grześ: ciemne włosy (jak na poduszce w sypialni), niebieska piżama, kapcie
-  tata: { cfg: { style: 'krotkie', gl: false }, pal: { h: '#3a2418', s: '#f3cfb3', e: '#2a1a2e', p: '#f39ab0', o: '#3f7fd0', d: '#2a5aa0', k: '#4a2e3a' } },
+  // tata Grześ: długie ciemnobrązowe włosy, broda, okrągłe okulary, niebieska piżama, kapcie
+  tata: { cfg: { style: 'dlugie', gl: 'okragle', beard: true }, pal: { h: '#4a2a16', s: '#f3cfb3', e: '#2a1a2e', p: '#f39ab0', o: '#3f7fd0', d: '#2a5aa0', k: '#4a2e3a', g: '#5b6070' } },
   // babcia Dorotka: krótkie siwe włosy, okulary, fioletowa sukienka (jak postacie na rysunku Helenki)
   babcia: { cfg: { style: 'krotkie', gl: true }, pal: { h: '#d8d2dc', s: '#f3cfb3', e: '#2a1a2e', p: '#f39ab0', o: '#8a5cf0', d: '#6b3fc8', k: '#4a2e3a', g: '#3a2a4a' } },
   // rudy kotek Wiciu

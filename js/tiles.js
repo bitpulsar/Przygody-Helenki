@@ -1,6 +1,6 @@
 // Rysowanie kafelków map (kod zamiast plików graficznych).
 import { G, tile } from './state.js';
-import { shade, blit, ITEM, IPAL, PACK, PACK_PAL } from './sprites.js';
+import { shade, blit, ITEM, IPAL, PACK, PACK_PAL, NPC_LOOK } from './sprites.js';
 import { blockCol, blockRow } from './rides.js';
 import { SHELVES, STOCK, TOWELS } from './data/items.js';
 import { GROUND } from './data/maps.js';
@@ -266,7 +266,9 @@ export function drawTile(cx, c, x, y, X, Y) {
       if (top) { R('#fff', X + 2, Y + 2, 12, 7); R('#b0359a', dx, Y + 10, dw, 6); R('#c94fb3', dx, Y + 10, dw, 2); }
       else R('#b0359a', dx, Y, dw, bot ? 14 : 16);
       if (c === 'z' && !G.S.dad) { // kiedy tata wyszedł do korytarza, poduszka jest pusta
-        R('#3a2418', X + 4, Y + 2, 8, 4); R('#f3cfb3', X + 5, Y + 4, 6, 5);
+        const { h, s } = NPC_LOOK.tata.pal; // długie włosy rozsypane na poduszce, broda; okulary zdjął do spania
+        R(h, X + 4, Y + 2, 8, 4); R(h, X + 3, Y + 4, 1, 6); R(h, X + 12, Y + 4, 1, 6);
+        R(s, X + 5, Y + 4, 6, 5); R(h, X + 5, Y + 7, 6, 2); R(s, X + 7, Y + 7, 2, 1);
         R('#2a1a2e', X + 6, Y + 6, 1, 1); R('#2a1a2e', X + 9, Y + 6, 1, 1);
         const k = Math.floor(G.clock * 1.5) % 3; // chrapanie: Z z z
         zz('#3b2a6e', X + 11, Y - 2);
@@ -730,7 +732,7 @@ const lighten = (hex, f) => {
   return 'rgb(' + [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.round(v + (255 - v) * f)).join(',') + ')';
 };
 
-// (X, Y) – lewy górny róg. riders – głowy w oknach [tył, przód]: { h: włosy, s: skóra } albo null.
+// (X, Y) – lewy górny róg. riders – głowy w oknach [tył, przód]: { h: włosy, s: skóra, beard: broda, gl: kolor okularów } albo null.
 // spin – obrót kół (w czasie jazdy szprychy migają).
 export function car(cx, X, Y, col, riders = [], spin = 0) {
   const R = (c, a, b, w, h) => { cx.fillStyle = c; cx.fillRect(a, b, w, h); };
@@ -741,7 +743,11 @@ export function car(cx, X, Y, col, riders = [], spin = 0) {
   });
   const [back, front] = riders;
   if (back) { R(back.h, X + 9, Y + 4, 3, 1); R(back.h, X + 8, Y + 5, 1, 2); R(back.s, X + 9, Y + 5, 3, 2); }
-  if (front) { R(front.h, X + 17, Y + 4, 4, 1); R(front.h, X + 17, Y + 5, 1, 2); R(front.s, X + 18, Y + 5, 3, 2); }
+  if (front) {
+    R(front.h, X + 17, Y + 4, 4, 1); R(front.h, X + 17, Y + 5, 1, 2); R(front.s, X + 18, Y + 5, 3, 2);
+    if (front.beard) R(front.h, X + 19, Y + 6, 2, 1);
+    if (front.gl) R(front.gl, X + 20, Y + 5, 1, 1);
+  }
   for (const wx of CAR_WHEELS) { // szprychy felg: raz na skos, raz na krzyż
     const cells = spin % 2 ? [[0, -1], [0, 1], [-1, 0], [1, 0]] : [[-1, -1], [1, -1], [-1, 1], [1, 1]];
     for (const [dx, dy] of cells) R('#9aa0a8', X + wx + dx, Y + 12 + dy, 1, 1);
