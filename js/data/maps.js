@@ -122,7 +122,8 @@ export const MAPS = {
     'TggggggTgggggggggggT',
     'TTTTTTTTTTTTTTTTTTTT',
   ],
-  // Sklep Aldik z parkingiem – na lewo, na końcu ulicy od domu
+  // Sklep Aldik z parkingiem – na lewo, na końcu ulicy od domu.
+  // Pod parkingiem ta sama ulica co przed domem: dwa rzędy chodnika, jezdnia i chodnik.
   aldi: [
     'TTTTTTTTTTTTTTTTTTTTTT',
     'TgAAAAAAAAAAAAAAAAAAgT',
@@ -134,7 +135,11 @@ export const MAPS = {
     'TgxxxxxxxxxxxxxxxxxxgT',
     'Tg==j=jxxxxxj===jxxxgT',
     'ffffffffffxxffffffffff',
-    'TppppppppppppppppppppE',
+    'ęęęęęęęęęęęęęęęęęęęęęE',
+    'ęęęęęęęęęęęęęęęęęęęęęę',
+    '----------------------',
+    '----------------------',
+    'ęęęęęęęęęęęęęęęęęęęęęę',
     'ffffffffffffffffffffff',
     'TgggFgggTggggggFgggggT',
     'TTTTTTTTTTTTTTTTTTTTTT',
