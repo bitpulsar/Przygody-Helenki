@@ -239,7 +239,8 @@ export const DOORS = [
 // Na każdej mapie, gdzie parkuje: x, y – lewy kafelek auta, exit – gdzie wysiada Helenka,
 // to – dokąd Opelek jedzie z tej mapy. col – kolor auta.
 export const OPELEK = {
-  col: '#e5484d',
+  // col: '#e5484d',
+  col: '#b9b9b9',
   spots: {
     out:    { x: 7, y: 8, exit: [7, 7], to: 'babcia' },
     babcia: { x: 8, y: 9, exit: [8, 8], to: 'out' },

@@ -703,27 +703,48 @@ function stockTile(cx, R, c, x, y, X, Y) {
   cx.restore();
 }
 
-// OPELEK z boku (32×16, przodem w prawo); (X, Y) – lewy górny róg.
-// riders – głowy w oknach [tył, przód]: { h: włosy, s: skóra } albo null. spin – obrót kół.
+// OPELEK z boku (32×16, przodem w prawo): srebrny 3-drzwiowy hatchback jak nasze auto –
+// opadający dach, czarny słupek za drzwiami, trójkątna tylna szybka, długie drzwi i srebrne felgi.
+// b – lakier (kolor z OPELEK.col), h – jaśniejszy, d – ciemniejszy, k – czarne listwy, g/G – szyby,
+// t – opony, r – felgi, c – środek felgi, l – przednie światło, T – tylne światło, a – antena.
+const CAR = [
+  '.........a......................',
+  '..........a.....................',
+  '........hhhhhhhhhhh.............',
+  '......hbkkkkkkkkkkkkb...........',
+  '.....hbbkgggkkgggggggGkb........',
+  '...hbbkgggggkkggggggggGkbb......',
+  '.hbbkgggggggkkgggggggggGkdhhhh..',
+  '.Tbbkkkkkkkkkkkkkkkkkkkkkbbbbll.',
+  'TTbddbbbbbbbbdbkkkbbbbdbbbbbbbll',
+  'dbbbbkkkkkbbbdbbbbbbbbdkkkkkbbbd',
+  'dbbbktttttkbbdbbbbbbbbktttttkbbd',
+  'kdddttrrrttdddddddddddttrrrttddk',
+  'kdddtrrcrrtdddddddddddtrrcrrtddk',
+  '.kkkttrrrttkkkkkkkkkkkttrrrttkk.',
+  '.....ttttt.............ttttt....',
+];
+const CAR_WHEELS = [7, 25]; // środki kół (kolumna; wiersz 12)
+const lighten = (hex, f) => {
+  const n = parseInt(hex.slice(1), 16);
+  return 'rgb(' + [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.round(v + (255 - v) * f)).join(',') + ')';
+};
+
+// (X, Y) – lewy górny róg. riders – głowy w oknach [tył, przód]: { h: włosy, s: skóra } albo null.
+// spin – obrót kół (w czasie jazdy szprychy migają).
 export function car(cx, X, Y, col, riders = [], spin = 0) {
   const R = (c, a, b, w, h) => { cx.fillStyle = c; cx.fillRect(a, b, w, h); };
   R('#0003', X + 2, Y + 14, 28, 2);
-  R(shade(col, 0.75), X + 7, Y + 1, 17, 1);                          // dach
-  R(col, X + 6, Y + 2, 19, 6); R(col, X + 1, Y + 7, 30, 6);          // kabina i karoseria
-  R('#ffffff55', X + 2, Y + 8, 28, 1); R(shade(col, 0.7), X + 1, Y + 12, 30, 1);
-  R('#bfe6f5', X + 8, Y + 3, 7, 4); R('#bfe6f5', X + 16, Y + 3, 7, 4); // szyby
-  riders.forEach((r, i) => {
-    if (!r) return;
-    const wx = X + (i ? 18 : 10);
-    R(r.h, wx, Y + 3, 4, 2); R(r.s, wx, Y + 5, 4, 2); R(r.h, wx + (i ? 3 : 0), Y + 5, 1, 2);
+  blit(cx, CAR, X, Y, {
+    b: col, h: lighten(col, 0.45), d: shade(col, 0.72), k: '#26282d', g: '#6f8496', G: '#b4c7d6',
+    t: '#1b1c20', r: '#e3e6ea', c: '#5a5e66', l: '#eef6ff', T: '#c42a2a', a: '#2a2a2a',
   });
-  R(shade(col, 0.7), X + 15, Y + 7, 1, 5); R('#2a2a2a', X + 17, Y + 8, 2, 1); // drzwi i klamka
-  R('#fff6b0', X + 29, Y + 8, 2, 2); R('#c01818', X + 1, Y + 8, 1, 2);         // światła
-  R('#4a4a52', X, Y + 11, 3, 2); R('#4a4a52', X + 29, Y + 11, 3, 2);           // zderzaki
-  for (const wx of [X + 5, X + 21]) {                                          // koła
-    R('#1a1a1a', wx + 1, Y + 10, 4, 6); R('#1a1a1a', wx, Y + 11, 6, 4);
-    R('#c7ccd6', wx + 2, Y + 12, 2, 2);
-    R('#8a8f99', wx + (spin % 2 ? 2 : 3), Y + (spin % 2 ? 12 : 13), 1, 1);
+  const [back, front] = riders;
+  if (back) { R(back.h, X + 9, Y + 4, 3, 1); R(back.h, X + 8, Y + 5, 1, 2); R(back.s, X + 9, Y + 5, 3, 2); }
+  if (front) { R(front.h, X + 17, Y + 4, 4, 1); R(front.h, X + 17, Y + 5, 1, 2); R(front.s, X + 18, Y + 5, 3, 2); }
+  for (const wx of CAR_WHEELS) { // szprychy felg: raz na skos, raz na krzyż
+    const cells = spin % 2 ? [[0, -1], [0, 1], [-1, 0], [1, 0]] : [[-1, -1], [1, -1], [-1, 1], [1, 1]];
+    for (const [dx, dy] of cells) R('#9aa0a8', X + wx + dx, Y + 12 + dy, 1, 1);
   }
 }
 
