@@ -4,7 +4,8 @@
 // {shelved} – produkty odłożone na regały w Aldiku, {shelves} – ile jest regałów,
 // {gifts} – prezenty od dzieci, {kids} – ile jest dzieci,
 // {dept} i {item} – dział i produkt regału, przy którym stoi Helenka,
-// {stock} – towar w koszu albo lodówce, przy której stoi Helenka.
+// {stock} – towar w koszu albo lodówce, przy której stoi Helenka,
+// {color} i {owner} – kolor ręcznika, przy którym stoi Helenka, i czyj on jest.
 // Zmienne działają też w imieniu mówiącego, np. ['{name}', '…'] – mówi sama bohaterka.
 export const T = {
   intro: [
@@ -25,7 +26,8 @@ export const T = {
     ['MAMA', 'AHA… TATA ZGUBIŁ W SYPIALNI MAŁY ZŁOTY KLUCZ. MOŻE GO ZNAJDZIESZ?'],
     ['MAMA', 'TYLKO CICHUTKO. TATA JESZCZE ŚPI!'],
   ],
-  mamaAfter: [['MAMA', 'UWAŻAJ NA SIEBIE W PARKU, {name}!']],
+  mamaAfter: [['MAMA', 'DOBRANOC, CÓRECZKO!']],
+  mamaNight: [['MAMA', 'DOBRANOC, CÓRECZKO! ŁÓŻECZKO CZEKA NA CIEBIE W SYPIALNI.']],
 
   // Plecak na wieszaku w korytarzu: bez niego Helenka nie wyjdzie na dwór.
   packForgot: [
@@ -45,6 +47,18 @@ export const T = {
   mamaShopDone: [
     ['MAMA', 'BANANY I MLEKO! JESTEŚ WIELKĄ POMOCNICĄ.'],
     ['MAMA', 'ZA ZAKUPY DOSTAJESZ GWIAZDKĘ!'],
+  ],
+  // Wieczorna kąpiel (po zakupach): wanna albo prysznic, a potem własny żółty ręcznik.
+  mamaWash: [
+    ['MAMA', 'OJEJ, {name}! PO CAŁYM DNIU PRZYGÓD JESTEŚ CAŁA BRUDNA.'],
+    ['MAMA', 'CZAS NA KĄPIEL! WSKOCZ DO WANNY ALBO POD PRYSZNIC. ŁAZIENKA JEST TUŻ OBOK.'],
+    ['MAMA', 'A POTEM WYTRZYJ SIĘ SWOIM ŻÓŁTYM RĘCZNIKIEM.'],
+  ],
+  mamaWashWait: [['MAMA', 'MARSZ DO ŁAZIENKI! WANNA I PRYSZNIC JUŻ CZEKAJĄ.']],
+  mamaWashWet: [['MAMA', 'KAPIE Z CIEBIE WODA! WYTRZYJ SIĘ SWOIM ŻÓŁTYM RĘCZNIKIEM.']],
+  mamaWashDone: [
+    ['MAMA', 'JAKA CZYSTA I PACHNĄCA CÓRECZKA!'],
+    ['MAMA', 'ZA KĄPIEL DOSTAJESZ GWIAZDKĘ!'],
   ],
   kasaHello: [['PANI KASJERKA', 'DZIEŃ DOBRY! ZAPRASZAMY NA ZAKUPY.']],
   kasaNeed: [
@@ -190,6 +204,27 @@ export const T = {
     ['TATA', 'MMM… ZŁOTY KLUCZ… KOŁO KAPCI… CHRRR…'],
     ['', 'TATA JESZCZE ŚPI. CIII!'],
   ],
+  // Wanna i prysznic (WASH w maps.js)
+  bathDone: [
+    ['', 'CHLUP! SIEDZISZ W WANNIE PEŁNEJ PIANY.'],
+    ['', 'MYJESZ BUZIĘ, RĄCZKI I WŁOSY. CZYŚCIUTKO!'],
+  ],
+  showerDone: [
+    ['', 'SZSZSZ! Z PRYSZNICA LECI CIEPŁA WODA.'],
+    ['', 'MYJESZ BUZIĘ, RĄCZKI I WŁOSY. CZYŚCIUTKO!'],
+  ],
+  washWet: [['', 'JESTEŚ CAŁA MOKRA. WYTRZYJ SIĘ SWOIM ŻÓŁTYM RĘCZNIKIEM!']],
+  washAgain: [['', 'NAJPIERW SIĘ WYTRZYJ. TWÓJ ŻÓŁTY RĘCZNIK WISI NA ŚCIANIE.']],
+  // Ręczniki na wieszakach (TOWELS w js/data/items.js)
+  towelMine: [['', 'TWÓJ {color} RĘCZNIK. MIĘCIUTKI!']],
+  towelOther: [['', '{color} RĘCZNIK {owner}.']],
+  towelWrong: [
+    ['', 'TO {color} RĘCZNIK {owner}.'],
+    ['', 'TWÓJ RĘCZNIK JEST ŻÓŁTY!'],
+  ],
+  towelDry: [['', 'WYCIERASZ SIĘ SWOIM ŻÓŁTYM RĘCZNIKIEM. SUCHUTKO!']],
+  towelBack: [['', 'CZYSTA I SUCHA! POKAŻ SIĘ MAMIE.']],
+
   toilet: [['', 'SZUUU! WODA SPŁUKANA. TERAZ UMYJ RĄCZKI!']],
   sink: [['', 'MYJESZ RĄCZKI NIEBIESKIM MYDEŁKIEM. CZYŚCIUTKO!']],
   stove: [['', 'NA KUCHENCE GOTUJE SIĘ OBIAD. UWAGA, GORĄCE!']],
@@ -238,9 +273,24 @@ export const T = {
 
   win: [
     ['', 'MASZ WSZYSTKIE GWIAZDKI, TELESKOP ZE SZKIEŁKIEM I MAPĘ NIEBA. ROBI SIĘ CIEMNO…'],
-    ['', 'CZAS SPOJRZEĆ W NIEBO!'],
+    ['', 'PATRZYSZ PRZEZ TELESKOP W NIEBO. TWOJE GWIAZDKI ŚWIECĄ TAM WSZYSTKIE RAZEM!'],
+    ['', 'ZROBIŁO SIĘ PÓŹNO. CZAS WRACAĆ DO DOMU I POŁOŻYĆ SIĘ SPAĆ.'],
+    ['', 'TWOJE ŁÓŻECZKO STOI W SYPIALNI, TAM GDZIE RANO SIĘ OBUDZIŁAŚ.'],
   ],
-  ending: '{name} ZEBRAŁA WSZYSTKIE {total} GWIAZDEK, POMOGŁA MAMIE, GACKOWI, ZUZI I PANI Z ALDIKA, ZROBIŁA ZAKUPY, ZAPRZYJAŹNIŁA SIĘ Z GARGAMELEM, ZUZIĄ I MACIUSIEM I ZNALAZŁA TELESKOP. TERAZ KAŻDA ZEBRANA GWIAZDKA ŚWIECI NA NIEBIE I UKŁADA SIĘ W JEJ WŁASNY GWIAZDOZBIÓR.',
+  // Łóżeczko Helenki w sypialni
+  bedDay: [
+    ['', 'TWOJE ŁÓŻECZKO Z KOŁDERKĄ W GWIAZDKI.'],
+    ['', 'JESZCZE NIE CZAS SPAĆ. CZEKAJĄ NA CIEBIE PRZYGODY!'],
+  ],
+  bedBathFirst: [
+    ['MAMA WOŁA Z GÓRY', 'NAJPIERW KĄPIEL, CÓRECZKO!'],
+    ['', 'WANNA I PRYSZNIC SĄ W ŁAZIENCE NA GÓRZE.'],
+  ],
+  sleepStart: [
+    ['', 'KŁADZIESZ SIĘ DO SWOJEGO ŁÓŻECZKA I PRZYKRYWASZ SIĘ KOŁDERKĄ.'],
+    ['{name}', 'DOBRANOC! ALE TO BYŁ PIĘKNY DZIEŃ…'],
+  ],
+  ending: '{name} ZEBRAŁA WSZYSTKIE {total} GWIAZDEK, POMOGŁA MAMIE, GACKOWI, ZUZI I PANI Z ALDIKA, ZROBIŁA ZAKUPY, WYKĄPAŁA SIĘ, ZAPRZYJAŹNIŁA SIĘ Z GARGAMELEM, ZUZIĄ I MACIUSIEM I POPATRZYŁA PRZEZ TELESKOP W NIEBO. TERAZ ŚPI SŁODKO W SWOIM ŁÓŻECZKU I ŚNI O GWIAZDOZBIORZE, KTÓRY UŁOŻYŁ SIĘ Z JEJ GWIAZDEK. DOBRANOC, {name}!',
 };
 
 // Licznik gwiazdek: w panelu bocznym i w komunikacie po podniesieniu gwiazdki.
@@ -272,12 +322,18 @@ export const QUESTS = {
   zakupy1: 'KUP W ALDIKU BANANY I MLEKO',
   zakupy2: 'ZANIEŚ ZAKUPY MAMIE',
   zakupy3: 'ZAKUPY DLA MAMY',
+  mycie0: 'MAMA WOŁA CIĘ DO KUCHNI',
+  mycie1: 'WYKĄP SIĘ W WANNIE ALBO POD PRYSZNICEM',
+  mycie2: 'WYTRZYJ SIĘ SWOIM ŻÓŁTYM RĘCZNIKIEM',
+  mycie3: 'POKAŻ SIĘ MAMIE',
+  mycie4: 'WIECZORNA KĄPIEL',
   aldi0: 'POMÓŻ ULUBIONEJ SPRZEDAWCZYNI Z ALDIKA',
   aldi1: 'ODŁÓŻ TOWAR NA REGAŁY W ALDIKU ({shelved}/{shelves})',
   aldiBack: 'WRÓĆ DO PANI Z ALDIKA',
   aldi2: 'WYMIEŃ KUPON NA REOREO PRZY KASIE',
   aldi3: 'POMÓŻ ULUBIONEJ SPRZEDAWCZYNI Z ALDIKA',
   kids: 'ZAPRZYJAŹNIJ SIĘ Z DZIEĆMI ({gifts}/{kids})',
+  sleep: 'POŁÓŻ SIĘ SPAĆ W SWOIM ŁÓŻECZKU',
   kidsOreo: 'PODZIEL SIĘ REOREO Z DZIEĆMI ({gifts}/{kids})',
 };
 

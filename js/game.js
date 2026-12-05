@@ -1,12 +1,15 @@
 // Logika ruchu: chodzenie, zbieranie, drzwi, wpadanie na postacie i zabawki.
 import { SPEED, GET_TIME } from './config.js';
 import { G, tile, npcAt, walkable } from './state.js';
-import { DOORS, TOUCH } from './data/maps.js';
-import { NAMES, SHELVES, STOCK } from './data/items.js';
+import { DOORS, TOUCH, WASH } from './data/maps.js';
+import { NAMES, SHELVES, STOCK, TOWELS } from './data/items.js';
 import { COUNTER, fill } from './data/dialogs.js';
 import { RIDES } from './data/rides.js';
 import { startRide, tickRide } from './rides.js';
-import { talk, chest, look, played, checkWin, shelf, stock, tickHug, hanger, forgotPack, tickWear } from './story.js';
+import {
+  talk, chest, look, played, checkWin, shelf, stock, tickHug, hanger, forgotPack, tickWear,
+  wash, tickWash, towel, tickDry, bed, tickSleep,
+} from './story.js';
 import { hud, toast, modalOpen, vars } from './ui.js';
 import { beep, fanfare } from './audio.js';
 import { duckMusic } from './music.js';
@@ -79,8 +82,11 @@ export function update(dt) {
   if (done) played(done);
   tickHug(dt);                 // przytulanie z panią z Aldika też trwa podczas rozmowy
   tickWear(dt);                // zakładanie plecaka
+  tickWash(dt);                // kąpiel w wannie albo pod prysznicem
+  tickDry(dt);                 // wycieranie się ręcznikiem
+  tickSleep(dt);               // zasypianie w łóżeczku
   if (tickGet(dt)) checkWin(); // po gwiazdce: może to już była ostatnia?
-  if (S.ride || S.hug || S.get || S.wear || G.dialog || G.ended) return;
+  if (S.ride || S.hug || S.get || S.wear || S.bath || S.dry || S.sleep || G.dialog || G.ended) return;
 
   if (S.moving) {
     S.t += dt * SPEED; S.step += dt * SPEED;
@@ -104,8 +110,11 @@ export function update(dt) {
   if (RIDES[c]) { startRide(c, nx, ny); return beep(523, 0.12, 'triangle'); }
   if (c === 'C') return chest();
   if (c === 'G') return hanger(nx, ny);
+  if (c === 'ł') return bed(nx, tile(nx, ny - 1) === 'ł' ? ny - 1 : ny);
   if (SHELVES[c]) return shelf(c);
   if (STOCK[c]) return stock(c);
+  if (WASH[c]) return wash(WASH[c], tile(nx - 1, ny) === c ? nx - 1 : nx, ny); // wanna: lewy kafelek
+  if (TOWELS[c]) return towel(c, nx, ny);
   if (TOUCH[c]) return look(TOUCH[c]);
   if (doorAt(nx, ny)?.pack && !S.pack) return forgotPack();
   if (walkable(nx, ny)) {

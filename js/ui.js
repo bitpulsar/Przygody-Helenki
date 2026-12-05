@@ -53,6 +53,8 @@ export function hud() {
     [S.q.chest === 2, S.q.chest === 2 ? QUESTS.chest2 : S.inv.key ? QUESTS.chestKey : QUESTS.chest0],
   ];
   if (S.q.mama === 2) q.splice(2, 0, [S.q.zakupy === 3, QUESTS['zakupy' + S.q.zakupy]]);
+  if (S.q.zakupy === 3) q.splice(3, 0, [S.q.mycie === 4, QUESTS['mycie' + S.q.mycie]]);
+  if (S.night) q.unshift([false, QUESTS.sleep]);
   const ul = $('quests');
   ul.innerHTML = '';
   for (const [done, txt] of q) {
@@ -155,6 +157,42 @@ export const modalOpen = () => $('creator').classList.contains('on') || $('endin
 
 // ---------- zakończenie ----------
 let skyRaf = 0;
+
+// Sen Helenki: śpi w łóżeczku na dole ekranu, a bańki snu lecą do gwiazdozbioru.
+// Rysunek w pikselach 2× (ekran 160×120).
+function dream(c, t) {
+  const cfg = G.cfg, R = (col, x, y, w, h) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
+  c.save(); c.scale(2, 2);
+  R('#241a4a', 0, 112, 160, 8); R('#2f2460', 0, 112, 160, 1);                  // podłoga sypialni
+  R('#7a2e52', 24, 108, 2, 5); R('#7a2e52', 72, 108, 2, 5);                    // nóżki
+  R('#c0507e', 20, 90, 5, 20); R('#e06d9e', 20, 90, 5, 2);                     // wezgłowie
+  R('#c0507e', 70, 98, 5, 12); R('#e06d9e', 70, 98, 5, 2);                     // przy nóżkach
+  R('#a83e68', 24, 104, 47, 4); R('#ffffff', 25, 101, 45, 3);                 // rama i materac
+  R('#ffffff', 26, 96, 11, 5);                                                 // poduszka
+  R(cfg.hair, 28, 92, 9, 6); R(cfg.skin, 32, 95, 6, 5);                        // głowa
+  R('#2a1a2e', 34, 97, 2, 1); R('#c0507e', 36, 99, 1, 1);                      // zamknięte oczko, buzia
+  const br = Math.round(Math.sin(t * 1.6));                                    // kołderka unosi się przy oddechu
+  R('#ff9fc8', 37, 98 - br, 33, 5 + br); R('#ff9fc8', 44, 96 - br, 20, 2); R('#ffb6cf', 44, 96 - br, 20, 1);
+  for (const x of [42, 51, 60]) { R('#ffd23f', x, 99 - br, 1, 1); R('#ffd23f', x - 1, 100 - br, 3, 1); }
+  blit(c, ITEM.telescope, 80, 104, IPAL);                                      // teleskop stoi przy łóżeczku
+  // Z z z
+  c.fillStyle = '#c9b8ff';
+  for (let i = 0; i < 3; i++) {
+    const ph = (t * 0.5 + i / 3) % 1;
+    c.globalAlpha = 1 - ph;
+    const x = Math.round(40 + i * 3 + ph * 8), y = Math.round(86 - i * 5 - ph * 14), s = 4 + i;
+    c.fillRect(x, y, s, 1); c.fillRect(x, y + s - 1, s, 1);                     // literka Z
+    for (let j = 1; j < s - 1; j++) c.fillRect(x + s - 1 - j, y + j, 1, 1);
+  }
+  // bańki snu lecą do gwiazd
+  c.fillStyle = '#ffffff';
+  [[48, 80, 1.5], [56, 70, 2.5], [66, 60, 3.5]].forEach(([x, y, r], i) => {
+    c.globalAlpha = 0.35 + 0.35 * Math.abs(Math.sin(t * 1.5 + i));
+    c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+  });
+  c.globalAlpha = 1;
+  c.restore();
+}
 export function ending() {
   G.ended = true;
   $('endT').textContent = fill(T.ending, vars());
@@ -179,12 +217,7 @@ export function ending() {
     for (let i = 0; i < k; i++) { const [x, y] = con[i]; i ? c.lineTo(x, y) : c.moveTo(x, y); }
     c.stroke();
     for (let i = 0; i < k; i++) { const [x, y] = con[i]; blit(c, ITEM.star, x - 4, y - 4, IPAL); }
-    c.fillStyle = '#1b3a24'; c.fillRect(0, 200, 320, 40);
-    c.fillStyle = '#24502f'; c.fillRect(0, 200, 320, 4);
-    c.save(); c.scale(2, 2);
-    blit(c, person('up', 0, G.cfg, G.S.pack), 70, 84, personPal(G.cfg));
-    blit(c, ITEM.telescope, 80, 86, IPAL);
-    c.restore();
+    dream(c, t);
     skyRaf = requestAnimationFrame(frame);
   })(t0);
   jingle();

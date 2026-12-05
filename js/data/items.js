@@ -79,6 +79,15 @@ export const STOCK = {
   '~': { name: 'MLEKO',      icon: 'milk',   look: 'fridge', col: '#4aa3f0', item: 'milk' },
 };
 
+// RĘCZNIKI na wieszakach w łazience: kafelek mapy → kolor ręcznika i czyj jest.
+// mine – ręcznik Helenki: tylko nim wyciera się po kąpieli.
+// color – nazwa koloru w tekstach, col – kolor na rysunku, owner – czyj (dla ręczników innych osób).
+export const TOWELS = {
+  'ż': { color: 'ŻÓŁTY',     col: '#ffd23f', mine: true },
+  'ń': { color: 'NIEBIESKI', col: '#4aa3f0', owner: 'MAMY ANI' },
+  'ć': { color: 'CZERWONY',  col: '#e5484d', owner: 'TATY GRZESIA' },
+};
+
 // REGAŁY w sklepie Aldik (zadanie pani z Aldika): kafelek mapy → dział, produkt, który tam pasuje,
 // i kolor tabliczki. Każdy regał to 2 kafelki obok siebie na mapie `sklep`.
 export const SHELVES = {
@@ -103,6 +112,6 @@ export const OREO_PACK = Object.keys(KIDS).length * (LIKE_MAX - 1);
 
 export const FLOWERS_NEEDED = 3;
 // Gwiazdki dawane w nagrodę, nie leżące na mapie:
-// Gacek, Zuzia, Gargamel, wypróbowanie wszystkich zabawek na placu i zakupy dla mamy.
-export const REWARD_STARS = 5;
+// Gacek, Zuzia, Gargamel, wypróbowanie wszystkich zabawek na placu, zakupy dla mamy i wieczorna kąpiel.
+export const REWARD_STARS = 6;
 export const TOTAL_STARS = ITEMS.filter(i => i[3] === 'star').length + REWARD_STARS;

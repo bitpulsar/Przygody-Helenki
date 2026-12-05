@@ -40,14 +40,20 @@ export function fresh() {
       bread: 0, cheese: 0, carrot: 0, juice: 0, lollipop: 0, coupon: 0, oreo: 0, lens: 0, skymap: 0,
     },
     // zakupy: 0 brak, 1 lista, 2 zapłacone, 3 oddane
+    // mycie: 0 brak, 1 trzeba się wykąpać, 2 umyta, ale mokra, 3 wytarta, 4 pokazała się mamie
     // sprzedawczyni: 0 brak, 1 odkładanie towaru, 2 kupon w plecaku, 3 kupon wymieniony na Reoreo
-    q: { mama: 0, cat: 0, dog: 0, zuzia: 0, chest: 0, zakupy: 0, sprzedawczyni: 0 },
+    q: { mama: 0, cat: 0, dog: 0, zuzia: 0, chest: 0, zakupy: 0, mycie: 0, sprzedawczyni: 0 },
     shelf: {},         // produkty odłożone na regały w Aldiku
     like: Object.fromEntries(Object.keys(KIDS).map(k => [k, 0])), // sympatia dzieci: 0 nieznane, 1–3
     hug: null,         // pani z Aldika trzyma Helenkę na rękach
     get: null,         // Helenka trzyma nad głową znalezioną gwiazdkę
     pack: false,       // plecak na plecach; bez niego Helenka nie wyjdzie z domu
     wear: null,        // Helenka właśnie zakłada plecak (animacja)
+    bath: null,        // kąpiel w wannie albo pod prysznicem (animacja)
+    dry: null,         // Helenka wyciera się ręcznikiem (animacja)
+    wet: false,        // po kąpieli kapie z niej woda, dopóki się nie wytrze
+    night: false,      // Helenka popatrzyła przez teleskop: noc, czas iść spać
+    sleep: null,       // Helenka zasypia w swoim łóżeczku (na końcu gry)
     items: ITEMS.map(([m, x, y, t]) => ({ m, x, y, t, got: false })),
     open: false,
     ride: null,        // zabawka, na której właśnie jest Helenka
@@ -72,7 +78,8 @@ export function npcWaiting(n) {
     const l = S.like[n.id];
     if (!l || (S.inv.oreo && l < LIKE_MAX)) return true;
   }
-  if (n.id === 'mama' && q.mama === 2) return q.zakupy === 0 || q.zakupy === 2;
+  if (n.id === 'mama' && q.mama === 2)
+    return q.zakupy === 0 || q.zakupy === 2 || (q.zakupy === 3 && (q.mycie === 0 || q.mycie === 3));
   if (n.id === 'kasjerka') return q.zakupy === 1 || S.inv.coupon > 0;
   return n.id in q && q[n.id] < 2;
 }

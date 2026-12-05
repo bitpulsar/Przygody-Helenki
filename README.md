@@ -2,8 +2,8 @@
 
 Pikselowa gra przygodowa dla Helenki. Bohaterka zbiera gwiazdki w domu, w parku i na placu zabaw,
 pomaga mamie, kotu Gackowi, Zuzi i ulubionej pani z Aldika, zaprzyjaźnia się z pieskiem,
-częstuje dzieci ciastkami Reoreo, bawi się na huśtawce, zjeżdżalni i karuzeli, otwiera skrzynię skarbów
-i na koniec patrzy przez teleskop w gwiazdy.
+częstuje dzieci ciastkami Reoreo, kąpie się w wannie albo pod prysznicem, bawi się na huśtawce, zjeżdżalni i karuzeli, otwiera skrzynię skarbów
+patrzy przez teleskop w gwiazdy, a na koniec zasypia w swoim łóżeczku i śni o własnym gwiazdozbiorze.
 
 Gra to czysty HTML, CSS i JavaScript (moduły ES). Nie trzeba niczego budować ani instalować bibliotek.
 
@@ -73,6 +73,8 @@ js/
   2. Dodaj znak drzwi i dopisz dwa wpisy w `DOORS`: tam i z powrotem. Z `pack: true` przejście
      działa dopiero wtedy, gdy Helenka ma na plecach plecak z wieszaka w korytarzu.
   3. Jeśli używasz nowych kafelków, narysuj je w `js/tiles.js`. Te, przez które nie da się przejść, dopisz do `SOLID`.
+- **Ręcznik w łazience:** dopisz znak w `TOWELS` (`js/data/items.js`), postaw go w ścianie nad łazienką
+  i dopisz znak do `SOLID`. Tylko ręcznik z `mine: true` wyciera Helenkę po kąpieli.
 - **Rzecz, która coś „mówi” po dotknięciu** (np. sedes, lustro): dopisz jej kafelek w `TOUCH` (`js/data/maps.js`) i tekst w `js/data/dialogs.js`.
 - **Nowa postać:** wpis w `NPCS` (`items.js`), wygląd w `NPC_LOOK` / `ANIM` (`sprites.js`) i reakcja w `talk()` (`story.js`).
 - **Nowa zabawka na placu zabaw:**

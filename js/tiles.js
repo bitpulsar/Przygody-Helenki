@@ -2,7 +2,7 @@
 import { G, tile } from './state.js';
 import { shade, blit, ITEM, IPAL, PACK, PACK_PAL } from './sprites.js';
 import { blockCol, blockRow } from './rides.js';
-import { SHELVES, STOCK } from './data/items.js';
+import { SHELVES, STOCK, TOWELS } from './data/items.js';
 
 const hash = (x, y) => (x * 73 + y * 151 + x * y * 7) % 11;
 
@@ -19,9 +19,9 @@ const FL = {
 };
 // Na jakiej podłodze stoją meble i ozdoby.
 const ON = {
-  o: '1', u: '1', I: '1',
+  o: '1', u: '1', I: '1', 'ą': '1', 'ś': '1',
   k: '2', c: '2', y: '2', t: '2', h: '2',
-  b: '3', z: '3', l: '3', e: '3', J: '3',
+  b: '3', z: '3', l: '3', e: '3', J: '3', 'ł': '3',
   m: '4', n: '4', '7': '4',
   N: '5', Y: '5',
   U: '6',
@@ -30,7 +30,7 @@ const ON = {
 for (const k in { ...SHELVES, ...STOCK }) ON[k] = '8'; // regały, kosze i lodówka z tabliczkami stoją w sklepie
 const floorOf = c => (FL[c] ? c : ON[c]);
 // Kafelki, które wyglądają jak ściana (nad nimi rysujemy wierzch muru, a nie lico).
-const WALLISH = 'WGMOD#a';
+const WALLISH = 'WGMOD#a' + Object.keys(TOWELS).join(''); // ręczniki wiszą w ścianie
 
 // Napis ALDIK na szyldzie sklepu (piksele powiększone 2×, litery co 4 px).
 const LOGO = [
@@ -145,6 +145,24 @@ export function drawTile(cx, c, x, y, X, Y) {
       R('#cfe8f5', X + 4, Y + 3, 8, 3); R('#8a8f99', X + 7, Y, 2, 4); R('#3b5bd8', X + 12, Y + 3, 2, 2);
       R('#b8a648', X + 7, Y + 10, 2, 1);
       break;
+    case 'ą': { // biała wanna 2×1 z niebieską wodą; kran przy lewym brzegu
+      on();
+      const l = tile(x - 1, y) !== 'ą';
+      tub(cx, l ? X : X - 16, Y, X, 16);
+      if (l) { R('#8a8f99', X + 1, Y + 6, 3, 3); R('#c7ccd6', X + 1, Y + 6, 3, 1); R('#3b82f6', X + 1, Y + 4, 2, 2); }
+      break;
+    }
+    case 'ś': // prysznic: szary brodzik, zasłonka w kropki, słuchawka na ścianie
+      on(); R('#c7ccd6', X + 1, Y, 15, 16); R('#e9eef3', X + 2, Y, 13, 14);
+      R('#9aa1ad', X + 7, Y + 7, 3, 2); R('#6b7078', X + 8, Y + 7, 1, 2);    // odpływ
+      R('#9aa1ad', X + 13, Y - 10, 2, 9); R('#9aa1ad', X + 9, Y - 10, 5, 2); // rura
+      R('#c7ccd6', X + 6, Y - 9, 6, 3); R('#8a8f99', X + 7, Y - 7, 4, 1);   // słuchawka
+      if (!G.S.bath || G.S.bath.kind !== 'shower') { // zasłonka zsunięta w lewo
+        R('#8a5cf0', X, Y - 4, 4, 18); R('#a985f5', X + 1, Y - 4, 1, 18);
+        R('#fff', X + 2, Y, 1, 1); R('#fff', X + 1, Y + 5, 1, 1); R('#fff', X + 2, Y + 10, 1, 1);
+      }
+      R('#8a8f99', X, Y - 5, 16, 1); // drążek zasłonki
+      break;
     case 'k': on(); R('#c7ccd6', X, Y, 16, 11); R('#9aa1ad', X, Y + 11, 16, 3); R('#7a808a', X + 5, Y + 3, 6, 4); break;
     case 'c': { // kuchenka z patelnią
       on(); R('#3a3a44', X, Y, 16, 11); R('#24242c', X, Y + 11, 16, 3);
@@ -194,6 +212,26 @@ export function drawTile(cx, c, x, y, X, Y) {
       if (tile(x, y - 1) === 'z') { // pod kołdrą: tata przytula fioletowego misia
         R('#9c2a87', X + 3, Y, 10, 12);
         R('#6b4fc8', X + 9, Y + 1, 5, 5); R('#6b4fc8', X + 8, Y + 2, 7, 3); R('#2a1a2e', X + 10, Y + 2, 1, 1);
+      }
+      break;
+    }
+    case 'ł': { // łóżeczko Helenki 1×2: różowa rama, biała poduszka, kołdra w żółte gwiazdki
+      on();
+      const top = tile(x, y - 1) !== 'ł', sl = G.S.sleep; // sl – Helenka śpi w łóżeczku
+      R('#a83e68', X + 1, Y + (top ? 1 : 0), 14, top ? 15 : 16);
+      if (top) { R('#e06d9e', X + 1, Y + 1, 14, 2); R('#ffffff', X + 3, Y + 4, 10, 6); R('#e3e8f0', X + 3, Y + 9, 10, 1); }
+      const by = top ? (sl ? 8 : 11) : 0; // kołderka: śpiącą Helenkę przykrywa pod brodę
+      R('#ff9fc8', X + 2, Y + by, 12, (top ? 16 : 13) - by); R('#ffb6cf', X + 2, Y + by, 12, 1);
+      for (const [a, b] of top ? [[4, 13], [10, 14]] : [[5, 3], [10, 6], [4, 9], [9, 11]])
+        if (b > by) { R('#ffd23f', X + a, Y + b, 1, 1); R('#ffd23f', X + a - 1, Y + b + 1, 3, 1); }
+      if (!top) R('#c0507e', X + 1, Y + 13, 14, 3);
+      if (sl && top) { // głowa na poduszce, oczka zamknięte, nad nią Z z z
+        R(G.cfg.hair, X + 4, Y + 2, 8, 4); R(G.cfg.hair, X + 3, Y + 4, 1, 4); R(G.cfg.hair, X + 12, Y + 4, 1, 4);
+        R(G.cfg.skin, X + 5, Y + 4, 6, 4); R('#2a1a2e', X + 5, Y + 6, 2, 1); R('#2a1a2e', X + 9, Y + 6, 2, 1);
+        const k = Math.floor(G.clock * 1.5) % 3;
+        zz('#3b2a6e', X + 12, Y - 2);
+        if (k > 0) zz('#3b2a6e', X + 14, Y - 6);
+        if (k > 1) zz('#3b2a6e', X + 12, Y - 10);
       }
       break;
     }
@@ -394,6 +432,7 @@ export function drawTile(cx, c, x, y, X, Y) {
     default:
       if (SHELVES[c]) { on(); shelf(cx, R, c, x, y, X, Y); break; }
       if (STOCK[c]) { on(); stockTile(cx, R, c, x, y, X, Y); break; }
+      if (TOWELS[c]) { wallFace(); towelTile(R, c, X, Y); break; }
       R('#000', X, Y, 16, 16);
   }
 }
@@ -423,6 +462,35 @@ function sign(cx, R, X, Y, ox, top, icon, col, edge = '#ffffff') {
   R(edge, ox + 5, top, 22, 12); R(col, ox + 6, top + 1, 20, 10);
   R('#ffffff', ox + 11, top + 2, 10, 8);
   blit(cx, ITEM[icon], ox + 12, top + 2, IPAL);
+}
+
+// Ręcznik na wieszaku w ścianie łazienki. Znika z wieszaka, kiedy Helenka się nim wyciera.
+function towelTile(R, c, X, Y) {
+  const col = TOWELS[c].col;
+  R('#8a8f99', X + 3, Y + 3, 10, 1); R('#5a606b', X + 7, Y + 2, 2, 2); // drążek wieszaka
+  if (G.S.dry?.c === c) return;
+  R(col, X + 4, Y + 4, 8, 11); R(shade(col, 0.82), X + 4, Y + 4, 2, 11); // ręcznik i fałda
+  R(shade(col, 0.7), X + 4, Y + 11, 8, 1); R('#ffffff', X + 4, Y + 12, 8, 1); // paski
+  R(shade(col, 0.82), X + 4, Y + 15, 8, 1);
+}
+
+// Wanna 2×1 (ox – lewy kafelek). Rysuje tylko pas od X szerokości w (kafelek rysuje swoją połowę).
+// front – tylko woda z pianą i przedni brzeg: rysowane na Helence, kiedy siedzi w wannie.
+export function tub(cx, ox, Y, X, w, front = false, t = 0) {
+  const R = (col, a, b, ww, h) => { cx.fillStyle = col; cx.fillRect(a, b, ww, h); };
+  cx.save(); cx.beginPath(); cx.rect(X, Y - 8, w, 24); cx.clip();
+  if (!front) {
+    R('#c7ccd6', ox + 1, Y + 1, 30, 15); R('#f4f6f8', ox + 1, Y + 1, 30, 13); // brzeg
+    R('#8fd3ff', ox + 4, Y + 4, 25, 8); R('#c9ecff', ox + 6, Y + 5, 4, 1);    // woda
+  } else {
+    R('#8fd3ff', ox + 4, Y + 6, 25, 6);
+    for (let i = 0; i < 9; i++) { // piana: bąbelki kołyszą się na wodzie
+      const bx = ox + 4 + i * 3, by = Y + 5 + Math.round(Math.sin(t * 5 + i * 1.3));
+      R('#ffffff', bx, by, 3, 2); R('#e3f4ff', bx + 1, by + 2, 1, 1);
+    }
+    R('#f4f6f8', ox + 1, Y + 12, 30, 2); R('#c7ccd6', ox + 1, Y + 14, 30, 2);
+  }
+  cx.restore();
 }
 
 function fridge(R, X, Y) {

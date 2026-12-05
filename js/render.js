@@ -2,9 +2,9 @@
 import { TS, VW, VH, WEAR } from './config.js';
 import { G, map, tile, npcHidden, npcWaiting } from './state.js';
 import { NPCS, KIDS, LIKE_MAX } from './data/items.js';
-import { drawTile } from './tiles.js';
+import { drawTile, tub } from './tiles.js';
 import { drawToys, ridePose } from './rides.js';
-import { blit, person, personCheer, personReach, personPal, ANIM, ITEM, IPAL, NPC_LOOK, HEART, PACK, PACK_PAL } from './sprites.js';
+import { blit, shade, person, personCheer, personReach, personPal, ANIM, ITEM, IPAL, NPC_LOOK, HEART, PACK, PACK_PAL } from './sprites.js';
 
 const LOVE = { h: '#ff4f86' }, NOLOVE = { h: '#ffffff88' };
 
@@ -108,6 +108,59 @@ function drawWear(cx, hx, hy, camX, camY) {
   }
 }
 
+// KĄPIEL: Helenka wskakuje do wanny albo pod prysznic, a na końcu wyskakuje z powrotem.
+function washPose() {
+  const S = G.S, A = S.bath;
+  if (!A) return null;
+  const u = Math.min(1, A.t / A.dur), k = ease(Math.min(1, Math.min(u, 1 - u) / 0.15));
+  const bx = S.x * TS + 2, by = S.y * TS - 1;
+  const bath = A.kind === 'bath';
+  const tx = A.x * TS + (bath ? 10 : 2), ty = A.y * TS + (bath ? -4 : -1); // w wannie siedzi na środku
+  return { px: bx + (tx - bx) * k, py: by + (ty - by) * k - Math.sin(k * Math.PI) * 5, dir: 'down', k };
+}
+// Bańka mydlana 4×3.
+function bubble(cx, x, y) {
+  cx.fillRect(x + 1, y, 2, 1); cx.fillRect(x, y + 1, 1, 1); cx.fillRect(x + 3, y + 1, 1, 1); cx.fillRect(x + 1, y + 2, 2, 1);
+}
+// Na Helence: piana w wannie albo krople spod prysznica, a nad nią lecą bańki.
+function drawWash(cx, hx, hy, k, camX, camY) {
+  const A = G.S.bath, X = A.x * TS - camX, Y = A.y * TS - camY, t = A.t;
+  if (A.kind === 'bath') tub(cx, X, Y, X, 32, true, t);
+  else if (k > 0.8)
+    for (let i = 0; i < 12; i++) { // woda leci ze słuchawki prysznica
+      const ph = (t * 2.4 + i * 0.29) % 1;
+      cx.fillStyle = i % 3 ? '#8fd3ff' : '#c9ecff';
+      cx.fillRect(X + 4 + (i * 5) % 9, Y - 6 + Math.round(ph * 20), 1, 2);
+    }
+  if (k < 0.8) return;
+  cx.fillStyle = '#ffffff';
+  for (let i = 0; i < 4; i++) {
+    const ph = (t * 0.8 + i / 4) % 1;
+    cx.globalAlpha = 1 - ph;
+    bubble(cx, hx + 4 + Math.round(Math.sin(t * 3 + i * 2) * 8), hy + 4 - Math.round(ph * 16));
+  }
+  cx.globalAlpha = 1;
+}
+// Helenka wyciera głowę ręcznikiem: ręcznik jeździ w lewo i w prawo.
+function drawDry(cx, hx, hy) {
+  const A = G.S.dry, R = (col, a, b, w, h) => { cx.fillStyle = col; cx.fillRect(a, b, w, h); };
+  blit(cx, person('down', 0, G.cfg, G.S.pack), hx, hy, personPal(G.cfg));
+  const w = Math.round(Math.sin(A.t * 16) * 2);
+  R(A.col, hx + w, hy - 1, 12, 4); R(shade(A.col, 0.82), hx + w, hy + 3, 12, 1);
+  R(A.col, hx - 1 + w, hy + 2, 2, 7); R(A.col, hx + 11 + w, hy + 2, 2, 7); // końce ręcznika zwisają
+  sparkles(cx, hx + 6, hy + 4, A.t, Math.min(1, A.t / A.dur * 2), 11);
+}
+// Mokra Helenka: z włosów kapią krople.
+function drips(cx, hx, hy) {
+  cx.fillStyle = '#4aa3f0';
+  for (let i = 0; i < 3; i++) {
+    const ph = (G.clock * 1.4 + i / 3) % 1;
+    cx.globalAlpha = 1 - ph;
+    cx.fillRect(hx + [0, 11, 5][i], hy + 4 + Math.round(ph * 11), 1, 2);
+  }
+  cx.globalAlpha = 1;
+}
+
 export function draw(cv, cx) {
   const S = G.S, m = map();
   const W = m[0].length * TS, H = m.length * TS;
@@ -170,24 +223,29 @@ export function draw(cv, cx) {
   }
 
   // bohaterka (na zabawce i na rękach ma swoje miejsce i nie przebiera nóżkami)
-  const hug = hugPose();
-  const pose = ridePose() || hug;
+  const hug = hugPose(), wash = washPose();
+  const pose = ridePose() || hug || wash;
   const fr = !pose && S.moving ? Math.floor(S.step * 2) % 2 : 0;
   const dir = pose ? pose.dir : S.dir;
   const hx = Math.round(pose ? pose.px - camX : fx - camX + 2);
   const hy = Math.round(pose ? pose.py - camY : fy - camY - 1 - (fr ? 1 : 0));
-  if (!pose) {
+  if (S.sleep) { /* Helenka śpi w łóżeczku – rysuje ją kafelek łóżeczka w js/tiles.js */ }
+  else if (!pose) {
     cx.fillStyle = '#0003';
     cx.fillRect(Math.round(fx - camX) + 3, Math.round(fy - camY) + 14, 10, 2);
   }
-  if (S.wear) drawWear(cx, hx, hy, camX, camY);
+  if (S.sleep) { /* śpi */ }
+  else if (S.wear) drawWear(cx, hx, hy, camX, camY);
   else if (S.get) { // ręce w górze, dopóki gwiazdka nie odleci
     drawGetBack(cx, hx, hy);
     if (S.get.t / S.get.dur < 0.9) blit(cx, personCheer(G.cfg, S.pack), hx - 1, hy - 2, personPal(G.cfg));
     else blit(cx, person('down', 0, G.cfg, S.pack), hx, hy, personPal(G.cfg));
     drawGetFront(cx, hx, hy);
   }
-  else blit(cx, person(dir, fr, G.cfg, S.pack), hx, hy, personPal(G.cfg), dir === 'left');
+  else if (S.dry) drawDry(cx, hx, hy);
+  else blit(cx, person(dir, fr, G.cfg, S.pack && !wash), hx, hy, personPal(G.cfg), dir === 'left'); // do kąpieli bez plecaka
+  if (wash) drawWash(cx, hx, hy, wash.k, camX, camY);
+  else if (S.wet && !S.dry) drips(cx, hx, hy);
 
   if (hug && hug.k > 0.6) {
     const H = S.hug, pal = NPC_LOOK[H.n.id].pal;
@@ -202,6 +260,13 @@ export function draw(cv, cx) {
         Math.round(H.n.y * TS - 12 - ph * 20) - camY, LOVE);
     }
     cx.globalAlpha = 1;
+  }
+
+  // Noc po spojrzeniu przez teleskop; przy zasypianiu robi się całkiem ciemno.
+  if (S.night) {
+    const k = S.sleep ? Math.min(1, S.sleep.t / S.sleep.dur) : 0;
+    cx.fillStyle = 'rgba(16,12,48,' + (0.35 + 0.65 * k * k) + ')';
+    cx.fillRect(0, 0, cv.width, cv.height);
   }
 
   if (G.flash > 0) {

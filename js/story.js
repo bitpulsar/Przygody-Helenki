@@ -1,11 +1,12 @@
 // FABUŁA: co się dzieje przy rozmowie z postaciami, zabawie i otwieraniu skrzyni.
 import { G } from './state.js';
-import { WEAR_TIME, WEAR } from './config.js';
-import { TOTAL_STARS, FLOWERS_NEEDED, NAMES, SHELVES, STOCK, KIDS, LIKE_MAX, OREO_PACK } from './data/items.js';
+import { WEAR_TIME, WEAR, WASH_TIME, DRY_TIME, SLEEP_TIME } from './config.js';
+import { TOTAL_STARS, FLOWERS_NEEDED, NAMES, SHELVES, STOCK, TOWELS, KIDS, LIKE_MAX, OREO_PACK } from './data/items.js';
 import { TOYS } from './data/rides.js';
 import { lines } from './data/dialogs.js';
 import { say, hud, toast, ending, vars } from './ui.js';
 import { beep, jingle } from './audio.js';
+import { duckMusic } from './music.js';
 
 const L = key => lines(key, vars());
 const allGifts = () => Object.values(KIDS).every(k => G.S.inv[k.gift]);
@@ -45,7 +46,15 @@ export function talk(npc) {
         S.inv.bag = 0; S.q.zakupy = 3; S.stars++;
         jingle(); say(L('mamaShopDone'), () => { hud(); checkWin(); });
       }
-      else say(L('mamaAfter'));
+      // Po zakupach: wieczorna kąpiel
+      else if (S.q.mycie === 0) { S.q.mycie = 1; say(L('mamaWash'), hud); }
+      else if (S.q.mycie === 1) say(L('mamaWashWait'));
+      else if (S.q.mycie === 2) say(L('mamaWashWet'));
+      else if (S.q.mycie === 3) {
+        S.q.mycie = 4; S.stars++;
+        jingle(); say(L('mamaWashDone'), () => { hud(); checkWin(); });
+      }
+      else say(L(S.night ? 'mamaNight' : 'mamaAfter'));
       break;
 
     // Pani kasjerka w Aldiku: za monetę pakuje banany i mleko do siatki.
@@ -183,6 +192,56 @@ export function tickWear(dt) {
   say(L('packReady'));
 }
 
+// KĄPIEL: Helenka wchodzi do wanny albo pod prysznic (animacja w js/render.js).
+// kind – 'bath' albo 'shower' (WASH w maps.js); (x, y) – kafelek wanny lub prysznica.
+// Kąpać się można zawsze, ale do zadania mamy liczy się dopiero kąpiel po jej prośbie.
+export function wash(kind, x, y) {
+  const S = G.S;
+  if (S.wet) { beep(440, 0.08, 'triangle'); return say(L('washAgain')); }
+  S.bath = { t: 0, dur: WASH_TIME, kind, x, y };
+  beep(330, 0.08, 'triangle'); setTimeout(() => beep(220, 0.14, 'sine'), 90); // chlup!
+}
+
+// Zegar kąpieli: bąbelki pękają, a na końcu Helenka jest czysta, ale mokra.
+export function tickWash(dt) {
+  const S = G.S, A = S.bath;
+  if (!A) return;
+  const u0 = A.t / A.dur;
+  A.t += dt;
+  const u = A.t / A.dur;
+  for (const p of [0.3, 0.45, 0.6, 0.75]) if (u0 < p && u >= p) beep(900 + p * 600, 0.05, 'sine'); // plum!
+  if (u < 1) return;
+  S.bath = null; S.wet = true; S.dir = 'down';
+  if (S.q.mycie === 1) S.q.mycie = 2;
+  jingle();
+  say([...L(A.kind + 'Done'), ...L('washWet')], hud);
+}
+
+// Ręcznik na wieszaku: mokra Helenka wyciera się tylko swoim. (x, y) – kafelek ręcznika.
+export function towel(c, x, y) {
+  const S = G.S, tw = TOWELS[c];
+  const T = key => lines(key, { ...vars(), color: tw.color, owner: tw.owner });
+  beep(440, 0.08, 'triangle');
+  if (!S.wet) return say(T(tw.mine ? 'towelMine' : 'towelOther'));
+  if (!tw.mine) return say(T('towelWrong'));
+  S.dry = { t: 0, dur: DRY_TIME, c, col: tw.col, x, y };
+}
+
+// Zegar wycierania: szuru-buru, a na końcu Helenka jest sucha.
+export function tickDry(dt) {
+  const S = G.S, A = S.dry;
+  if (!A) return;
+  const n0 = Math.floor(A.t * 5);
+  A.t += dt;
+  if (Math.floor(A.t * 5) > n0 && A.t < A.dur) beep(200 + (n0 % 2) * 60, 0.04, 'triangle'); // szuru, szuru
+  if (A.t < A.dur) return;
+  S.dry = null; S.wet = false; S.dir = 'down';
+  const ls = L('towelDry');
+  if (S.q.mycie === 2) { S.q.mycie = 3; ls.push(...L('towelBack')); }
+  beep(784, 0.08); setTimeout(() => beep(1046, 0.12), 90);
+  say(ls, hud);
+}
+
 // Pani z Aldika trzyma Helenkę na rękach (zegar idzie także podczas rozmowy).
 export function tickHug(dt) {
   const H = G.S.hug;
@@ -221,7 +280,36 @@ export function chest() {
   say(ls, () => { hud(); checkWin(); });
 }
 
+// Wszystko zebrane: Helenka patrzy przez teleskop w niebo i zapada noc. Teraz trzeba iść spać.
 export function checkWin() {
+  const S = G.S;
   // Do teleskopu potrzebne są też prezenty od dzieci (szkiełko i mapa nieba).
-  if (G.S.inv.telescope && allGifts() && G.S.stars >= TOTAL_STARS && !G.ended) say(L('win'), ending);
+  if (!S.inv.telescope || !allGifts() || S.stars < TOTAL_STARS || S.night) return;
+  S.night = true;
+  jingle();
+  say(L('win'), hud);
+}
+
+// ŁÓŻECZKO Helenki: w dzień tylko je oglądamy, w nocy Helenka kładzie się spać i gra się kończy.
+// Spać można dopiero po wieczornej kąpieli (zadanie mamy).
+// (x, y) – górny kafelek łóżeczka (z poduszką).
+export function bed(x, y) {
+  const S = G.S;
+  beep(440, 0.08, 'triangle');
+  if (!S.night) return say(L('bedDay'));
+  if (S.q.mycie < 3) return say(L('bedBathFirst')); // przed snem trzeba się wykąpać i wytrzeć
+  if (S.wet) return say(L('washAgain'));
+  S.sleep = { t: 0, dur: SLEEP_TIME, x, y, go: false };
+  say(L('sleepStart'), () => { S.sleep.go = true; duckMusic(SLEEP_TIME + 0.5); });
+}
+
+// Zegar zasypiania: kołysanka, ekran ciemnieje, a na końcu sen, czyli ekran końcowy.
+export function tickSleep(dt) {
+  const A = G.S.sleep;
+  if (!A || !A.go || G.ended) return;
+  const u0 = A.t / A.dur;
+  A.t += dt;
+  const u = A.t / A.dur;
+  [[0.05, 784], [0.22, 659], [0.39, 587], [0.56, 523]].forEach(([p, f]) => { if (u0 < p && u >= p) beep(f, 0.5, 'triangle'); });
+  if (u >= 1) ending();
 }

@@ -6,8 +6,11 @@
 //                  5 piwnica różowa  6 piwnica szara  7 różowy chodnik
 //         I fioletowe drzwi  J brązowo-pomarańczowe drzwi  D drzwi na podwórko
 //         ^ schody na górę   v schody w dół
-//         o sedes  u umywalka  k blat  c kuchenka  y kwiatek w doniczce  t stół  h krzesło
-//         b łóżko  z poduszka ze śpiącym tatą  l szafka z lampką  e kapcie
+//         o sedes  u umywalka  ą wanna (2 kafelki)  ś prysznic
+//         ręczniki na wieszakach w ścianie łazienki (opis w TOWELS w js/data/items.js):
+//         ż żółty Helenki  ń niebieski mamy Ani  ć czerwony taty Grzesia
+//         k blat  c kuchenka  y kwiatek w doniczce  t stół  h krzesło
+//         b łóżko  z poduszka ze śpiącym tatą  ł łóżeczko Helenki (2 kafelki w pionie, tu zasypia na koniec gry)  l szafka z lampką  e kapcie
 //         m wycieraczka  n buty  N mikrofon  Y stolik z zamkiem z klocków  U pudło z misiem
 //         (stare: . podłoga  r dywan  s kanapa  P roślina  L skrzynia z zabawkami)
 //  Dwór:  g trawa   F kwiatki (ozdoba)  T drzewo  H dom  d drzwi do domu
@@ -28,22 +31,22 @@ export const MAPS = {
   // Piętro: łazienka | kuchnia
   pietro: [
     'WWWWWWWWWWWWWWWWWWWWWW',
-    'WWWWWWWWWWWWWWWWWMMWWW',
-    'Wo1111u1W2222222kckykW',
+    'WWWżńćWWWWWWWWWWWMMWWW',
+    'Wo1111uśW2222222kckykW',
     'W1111111W222222222222W',
     'W1111111W222222222222W',
     'W1111111I22htth222222W',
     'W1111111W222222222222W',
     'W1111111W222222222222W',
-    'W1111111Wvv2222222222W',
+    'Wąą11111Wvv2222222222W',
     'WWWWWWWWWWWWWWWWWWWWWW',
   ],
   // Parter: sypialnia | korytarz „do wychodzenia”
   house: [
     'WWWWWWWWWWWWWWWWWWWWWW',
     'WWWWWWWWWWWWWWGWWWWWWW',
-    'Wzbl333333W^^44444444W',
-    'Wbb3333333W4444444444W',
+    'Wzbl33333łW^^44444444W',
+    'Wbb333333łW4444444444W',
     'Wbb3333333W4444444444W',
     'We33333333W4444444444W',
     'W333333333J777777777mD',
@@ -133,7 +136,10 @@ export const MAPS = {
 };
 
 // Kafelki, przez które nie da się przejść.
-export const SOLID = 'WktsbLPHTfwBCcZXKMGOouyhzlNYURVAQ|jqi0+%$&@*()[]~';
+export const SOLID = 'WktsbLPHTfwBCcZXKMGOouyhzlNYURVAQ|jqi0+%$&@*()[]~ąśżńćł';
+
+// Wanna i prysznic: wejście w nie to kąpiel (teksty bathDone / showerDone w dialogs.js).
+export const WASH = { 'ą': 'bath', 'ś': 'shower' };
 
 // Rzeczy w domu, które coś „mówią”, gdy się w nie wejdzie: kafelek → tekst w dialogs.js
 export const TOUCH = {
