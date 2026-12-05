@@ -1,6 +1,6 @@
 // Interfejs: panel boczny, okno dialogowe, kreator postaci, ekran końcowy.
 import { G, fresh, saveCfg } from './state.js';
-import { NAMES, TOTAL_STARS, FLOWERS_NEEDED, SHELVES, KIDS, LIKE_MAX } from './data/items.js';
+import { NAMES, TOTAL_STARS, FLOWERS_NEEDED, SHELVES, KIDS, LIKE_MAX, FORT_NEED } from './data/items.js';
 import { TOYS } from './data/rides.js';
 import { T, QUESTS, COUNTER, MUSIC_BTN, fill, lines } from './data/dialogs.js';
 import { musicOn, startMusic, toggleMusic } from './music.js';
@@ -14,6 +14,7 @@ export const vars = () => ({
   toys: Object.keys(G.S.toys).length, alltoys: TOYS,
   shelved: Object.keys(G.S.shelf).length, shelves: Object.keys(SHELVES).length,
   gifts: Object.values(KIDS).filter(k => G.S.inv[k.gift]).length, kids: Object.keys(KIDS).length,
+  fort: G.S.fort, fortneed: FORT_NEED,
 });
 
 function icon(c, t) {
@@ -55,7 +56,8 @@ export function hud() {
   if (S.q.mama === 2) q.splice(2, 0, [S.q.zakupy === 3, QUESTS['zakupy' + S.q.zakupy]]);
   const packFirst = S.q.mycie === 1 && S.pack && S.q.tata === 2; // tata kazał najpierw zawiesić plecak
   if (S.q.zakupy === 3) q.splice(3, 0, [S.q.mycie === 4, packFirst ? QUESTS.myciePack : QUESTS['mycie' + S.q.mycie]]);
-  if (S.night) q.unshift([false, QUESTS.sleep]);
+  q.splice(1, 0, [S.q.babcia === 6, QUESTS['babcia' + S.q.babcia]]); // wyprawa do babci Dorotki
+  if (S.night) q.unshift([false, S.pack ? QUESTS.sleepPack : QUESTS.sleep]);
   const ul = $('quests');
   ul.innerHTML = '';
   for (const [done, txt] of q) {

@@ -42,3 +42,18 @@ export function fanfare() {
   tone(698, 0.26, 0.75, 'triangle', 0.08);
   [2093, 1760, 2637, 2093].forEach((f, i) => tone(f, 0.95 + i * 0.07, 0.12, 'triangle', 0.035));
 }
+
+// Telefon w korytarzu: drrryń, drrryń – dwa krótkie dzwonki.
+export function ring() {
+  for (let i = 0; i < 16; i++) tone(i % 2 ? 1568 : 1318, (i < 8 ? 0 : 0.55) + (i % 8) * 0.05, 0.05, 'square', 0.025);
+}
+
+// Silnik Opelka: brum, brum.
+export function engine() {
+  [0, 0.22, 0.44].forEach((t, i) => tone(98 + i * 14, t, 0.2, 'sawtooth', 0.04));
+}
+
+// Klakson Opelka na miejscu: tit, tit!
+export function honk() {
+  [0, 0.2].forEach(t => { tone(392, t, 0.13, 'square', 0.05); tone(494, t, 0.13, 'square', 0.04); });
+}

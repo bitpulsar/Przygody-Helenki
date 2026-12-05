@@ -122,6 +122,8 @@ export const ANIM = {
   cat: ['..o.....o...', '..oo...oo...', '..osoooso...', '..oeoooeo...', '..ooopooo..o', '...ooooo...o', '..osooooo.o.', '..oooossooo.', '..osooooo...', '..o.o.o.o...'],
   dog: ['.kk....kk...', 'kkkkkkkkkk..', 'kbewbbewbk..', '.bbbbbbbbb..', '..bknnkb....', '...bkkb.....', '..bbbbbbbb.k', '..bbbbbbbbbk', '..bbbbbbbb..', '..k.k..k.k..'],
 };
+// Wiciu – rudy kotek babci Dorotki: ten sam kształt co Gacek, inne kolory ('s' = ciemniejsze paski).
+ANIM.wiciu = ANIM.cat;
 export const NPC_LOOK = {
   mama: { cfg: { style: 'dlugie', gl: false }, pal: { h: '#6b3f22', s: '#f3cfb3', e: '#2a1a2e', p: '#f39ab0', o: '#e5484d', d: '#b8323a', k: '#4a2e3a' } },
   cat:  { pal: { o: '#9aa0a8', s: '#2f2f36', e: '#f2e14c', p: '#ff9fb5' } },
@@ -134,7 +136,14 @@ export const NPC_LOOK = {
   macius: { cfg: { style: 'krotkie', gl: false }, pal: { h: '#e8c060', s: '#f3cfb3', e: '#2f6fd8', p: '#f39ab0', o: '#3fae5a', d: '#2b8a45', k: '#3a3a5a' } },
   // tata Grześ: ciemne włosy (jak na poduszce w sypialni), niebieska piżama, kapcie
   tata: { cfg: { style: 'krotkie', gl: false }, pal: { h: '#3a2418', s: '#f3cfb3', e: '#2a1a2e', p: '#f39ab0', o: '#3f7fd0', d: '#2a5aa0', k: '#4a2e3a' } },
+  // babcia Dorotka: krótkie siwe włosy, okulary, fioletowa sukienka (jak postacie na rysunku Helenki)
+  babcia: { cfg: { style: 'krotkie', gl: true }, pal: { h: '#d8d2dc', s: '#f3cfb3', e: '#2a1a2e', p: '#f39ab0', o: '#8a5cf0', d: '#6b3fc8', k: '#4a2e3a', g: '#3a2a4a' } },
+  // rudy kotek Wiciu
+  wiciu: { pal: { o: '#f0923a', s: '#b8561c', e: '#3fae5a', p: '#ff9fb5' } },
 };
+// Mama i tata u babci wyglądają tak samo jak w domu.
+NPC_LOOK.mamaB = NPC_LOOK.mama;
+NPC_LOOK.tataB = NPC_LOOK.tata;
 
 // Serduszko sympatii (nad dziećmi i przy przytulaniu)
 export const HEART = ['.h.h.', 'hhhhh', '.hhh.', '..h..'];
@@ -166,10 +175,12 @@ export const ITEM = {
   oreo:      ['..kkkk..', '.kxkkxk.', '.kkkkkk.', '.wwwwww.', '.kkkkkk.', '.kxkkxk.', '..kkkk..', '........'],
   lens:      ['..tttt..', '.teeeet.', 'tewweeet', 'teweeeet', 'teeeeeet', 'teeeeeet', '.teeeet.', '..tttt..'],
   skymap:    ['wddddddw', 'wdyddddw', 'wddddydw', 'wdddyddw', 'wdyddddw', 'wddddydw', 'wdyddddw', 'wddddddw'],
+  // u babci: poduszka na domek z poduszek
+  pillow:    ['........', '.pppppp.', 'pwwppppp', 'pwpppppp', 'pppppppp', 'ppppppvp', '.pppppp.', '........'],
 };
 export const IPAL = {
   y: '#ffd23f', p: '#ff7eb6', g: '#3fae5a', r: '#e5484d', w: '#ffffff', b: '#d39a5a', c: '#6b3f1f', t: '#6b7cf0', l: '#8a6a4a', m: '#4aa3f0', o: '#c9961a',
-  n: '#f28c28', k: '#2b2226', x: '#5a4a50', e: '#9fd8ff', d: '#1f3f9a', a: '#a8d64a',
+  n: '#f28c28', k: '#2b2226', x: '#5a4a50', e: '#9fd8ff', d: '#1f3f9a', a: '#a8d64a', v: '#e05a9a',
 };
 
 // Opcje w kreatorze postaci

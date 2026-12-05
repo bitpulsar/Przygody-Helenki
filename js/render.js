@@ -1,8 +1,9 @@
 // Rysowanie klatki: mapa, zabawki, przedmioty, postacie, bohaterka.
 import { TS, VW, VH, WEAR, HANG } from './config.js';
 import { G, map, tile, npcHidden, npcWaiting } from './state.js';
-import { NPCS, KIDS, LIKE_MAX } from './data/items.js';
-import { drawTile, tub } from './tiles.js';
+import { NPCS, KIDS, LIKE_MAX, FORT_NEED } from './data/items.js';
+import { OPELEK } from './data/maps.js';
+import { drawTile, tub, car, fortPic } from './tiles.js';
 import { drawToys, ridePose } from './rides.js';
 import { blit, shade, person, personCheer, personReach, personPal, ANIM, ITEM, IPAL, NPC_LOOK, HEART, PACK, PACK_PAL } from './sprites.js';
 
@@ -194,6 +195,63 @@ function drips(cx, hx, hy) {
   cx.globalAlpha = 1;
 }
 
+// OPELEK: stoi na swoim miejscu, a kiedy jedzie (S.drive, zegar w js/story.js),
+// najpierw zjeżdża z chodnika na jezdnię i odjeżdża w prawo (out),
+// a na nowej mapie przyjeżdża z lewej i parkuje na chodniku (in). W oknach widać Helenkę i tatę.
+function driveOffset(A) {
+  const u = Math.min(1, A.t / A.dur), far = 18 * TS;
+  if (A.phase === 'out') return u < 0.2 ? [0, TS * ease(u / 0.2)] : [((u - 0.2) / 0.8) ** 2 * far, TS];
+  return u < 0.8 ? [-((1 - u / 0.8) ** 2) * far, TS] : [0, TS * (1 - ease((u - 0.8) / 0.2))];
+}
+function drawCar(cx, camX, camY) {
+  const S = G.S, sp = OPELEK.spots[S.map], A = S.drive;
+  if (!sp) return;
+  const [dx, dy] = A ? driveOffset(A) : [0, 0];
+  const riders = A ? [{ h: G.cfg.hair, s: G.cfg.skin }, { h: NPC_LOOK.tata.pal.h, s: NPC_LOOK.tata.pal.s }] : [];
+  car(cx, Math.round(sp.x * TS + dx) - camX, Math.round(sp.y * TS + dy) - camY, OPELEK.col, riders,
+    A ? Math.floor(G.clock * 12) : 0);
+}
+
+// DOMEK Z PODUSZEK na dywanie u babci (kafelki ź). Kiedy Helenka siedzi w środku, wygląda z wejścia,
+// a nad domkiem lecą serduszka.
+function drawFort(cx, camX, camY) {
+  const S = G.S, m = map();
+  for (let y = 0; y < m.length; y++)
+    for (let x = 0; x < m[y].length; x++) {
+      if (m[y][x] !== 'ź' || tile(x - 1, y) === 'ź' || tile(x, y - 1) === 'ź') continue;
+      const X = x * TS - camX, Y = y * TS - camY, A = S.inFort;
+      fortPic(cx, X, Y, S.fort, FORT_NEED, G.clock, A ? { hair: G.cfg.hair, skin: G.cfg.skin } : null);
+      if (!A) continue;
+      for (let i = 0; i < 3; i++) {
+        const ph = (A.t * 0.9 + i / 3) % 1;
+        cx.globalAlpha = 1 - ph;
+        blit(cx, HEART, Math.round(X + 13 + Math.sin((A.t + i) * 3) * 8), Math.round(Y - 2 - ph * 18), LOVE);
+      }
+      cx.globalAlpha = 1;
+    }
+}
+
+// OBIAD u babci: na stole talerz zupy pomidorowej, której ubywa; łyżka jeździ do Helenki i z powrotem.
+function drawLunch(cx, camX, camY) {
+  const A = G.S.lunch;
+  if (!A) return;
+  const R = (c, a, b, w, h) => { cx.fillStyle = c; cx.fillRect(a, b, w, h); };
+  const X = A.x * TS - camX, Y = A.y * TS - camY, u = Math.min(1, A.t / A.dur);
+  R('#ffffff', X + 3, Y + 5, 10, 6); R('#e3e8f0', X + 4, Y + 10, 8, 1);   // talerz
+  const w = Math.round(8 * (1 - u));
+  if (w > 0) { R('#e5603a', X + 4 + Math.floor((8 - w) / 2), Y + 6, w, 4); if (w > 3) R('#ffe08a', X + 7, Y + 7, 2, 1); }
+  if (u < 0.8) // para nad gorącą zupą
+    for (let i = 0; i < 3; i++) {
+      const ph = (G.clock * 1.2 + i / 3) % 1;
+      cx.globalAlpha = 1 - ph;
+      R('#ffffff', X + 5 + i * 3 + Math.round(Math.sin(G.clock * 4 + i)), Math.round(Y + 3 - ph * 8), 1, 2);
+    }
+  cx.globalAlpha = 1;
+  const sy = Math.round(Y + 7 + Math.sin(((A.t * 1.5) % 1) * Math.PI) * 11); // łyżka
+  R('#c7ccd6', X + 10, sy, 3, 2); R('#8a8f99', X + 11, sy + 2, 1, 4);
+  if (u > 0.8) blit(cx, HEART, X + 6, Math.round(Y - 4 - (u - 0.8) * 40), LOVE); // mniam!
+}
+
 export function draw(cv, cx) {
   const S = G.S, m = map();
   const W = m[0].length * TS, H = m.length * TS;
@@ -214,6 +272,8 @@ export function draw(cv, cx) {
 
   // ruchome części zabawek na placu (siedziska, tarcza karuzeli, deska ważki)
   drawToys(cx, camX, camY);
+  drawFort(cx, camX, camY); // domek z poduszek u babci
+  drawCar(cx, camX, camY);  // Opelek
 
   // przedmioty (lekko podskakują)
   for (const it of S.items) {
@@ -244,8 +304,8 @@ export function draw(cv, cx) {
     }
   }
 
-  // Gargamel, kiedy już chodzi za Helenką
-  if (S.pet) {
+  // Gargamel, kiedy już chodzi za Helenką (w czasie jazdy siedzi w Opelku)
+  if (S.pet && !S.drive) {
     const p = S.pet;
     const px = Math.round((p.moving ? p.x + (p.tx - p.x) * S.t : p.x) * TS) - camX;
     const py = Math.round((p.moving ? p.y + (p.ty - p.y) * S.t : p.y) * TS) - camY;
@@ -265,12 +325,15 @@ export function draw(cv, cx) {
   const dir = pose ? pose.dir : S.dir;
   const hx = Math.round(pose ? pose.px - camX : fx - camX + 2);
   const hy = Math.round(pose ? pose.py - camY : fy - camY - 1 - (fr ? 1 : 0));
-  if (S.sleep) { /* Helenka śpi w łóżeczku – rysuje ją kafelek łóżeczka w js/tiles.js */ }
+  // Helenki nie widać, kiedy śpi w łóżeczku (rysuje ją kafelek łóżeczka w js/tiles.js),
+  // jedzie Opelkiem albo siedzi w domku z poduszek (rysuje ją domek).
+  const hidden = S.sleep || S.drive || S.inFort;
+  if (hidden) { /* nie rysujemy */ }
   else if (!pose) {
     cx.fillStyle = '#0003';
     cx.fillRect(Math.round(fx - camX) + 3, Math.round(fy - camY) + 14, 10, 2);
   }
-  if (S.sleep) { /* śpi */ }
+  if (hidden) { /* śpi, jedzie albo siedzi w domku */ }
   else if (S.wear) (S.wear.off ? drawHang : drawWear)(cx, hx, hy, camX, camY);
   else if (S.get) { // ręce w górze, dopóki gwiazdka nie odleci
     drawGetBack(cx, hx, hy);
@@ -282,6 +345,7 @@ export function draw(cv, cx) {
   else blit(cx, person(dir, fr, G.cfg, S.pack), hx, hy, personPal(G.cfg), dir === 'left');
   if (wash) drawWash(cx, hx, hy, wash.k, camX, camY);
   else if (S.wet && !S.dry) drips(cx, hx, hy);
+  drawLunch(cx, camX, camY); // talerz i łyżka nad Helenką przy stole
 
   if (hug && hug.k > 0.6) {
     const H = S.hug, pal = NPC_LOOK[H.n.id].pal;

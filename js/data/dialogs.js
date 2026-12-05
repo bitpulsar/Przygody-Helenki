@@ -5,7 +5,8 @@
 // {gifts} – prezenty od dzieci, {kids} – ile jest dzieci,
 // {dept} i {item} – dział i produkt regału, przy którym stoi Helenka,
 // {stock} – towar w koszu albo lodówce, przy której stoi Helenka,
-// {color} i {owner} – kolor ręcznika, przy którym stoi Helenka, i czyj on jest.
+// {color} i {owner} – kolor ręcznika, przy którym stoi Helenka, i czyj on jest,
+// {fort} – poduszki ułożone na dywanie u babci, {fortneed} – ile ich trzeba na domek z poduszek.
 // Zmienne działają też w imieniu mówiącego, np. ['{name}', '…'] – mówi sama bohaterka.
 export const T = {
   intro: [
@@ -13,6 +14,7 @@ export const T = {
     ['', 'BUDZISZ SIĘ W SYPIALNI. SCHODY PROWADZĄ NA GÓRĘ DO KUCHNI I NA DÓŁ DO PIWNICY.'],
     ['', 'ROZEJRZYJ SIĘ PO DOMU. MOŻE KTOŚ POTRZEBUJE POMOCY? WYKRZYKNIK POKAZUJE, Z KIM WARTO POROZMAWIAĆ.'],
     ['', 'PODEJDŹ TEŻ DO RÓŻNYCH RZECZY W DOMU I DO ZABAWEK NA PLACU. ZOBACZYSZ, CO SIĘ STANIE!'],
+    ['', 'SŁYSZYSZ? W KORYTARZU DZWONI TELEFON. KTO TO MOŻE BYĆ?'],
   ],
   reset: [['', 'NOWA PRZYGODA! WSZYSTKIE GWIAZDKI WRÓCIŁY NA SWOJE MIEJSCA.']],
 
@@ -28,6 +30,8 @@ export const T = {
   ],
   mamaAfter: [['MAMA', 'DOBRANOC, CÓRECZKO!']],
   mamaNight: [['MAMA', 'DOBRANOC, CÓRECZKO! ŁÓŻECZKO CZEKA NA CIEBIE W SYPIALNI.']],
+  // W nocy nie wychodzi się z domu.
+  nightStay: [['MAMA WOŁA Z GÓRY', 'JEST JUŻ CIEMNO, CÓRECZKO. CZAS SPAĆ!']],
 
   // Plecak na wieszaku w korytarzu: bez niego Helenka nie wyjdzie na dwór.
   packForgot: [
@@ -50,6 +54,99 @@ export const T = {
     ['', 'WIESZAK JEST NA DOLE, W KORYTARZU.'],
   ],
   packHung: [['', 'PLECAK WISI NA WIESZAKU. TERAZ MOŻESZ SIĘ WYKĄPAĆ!']],
+  packHungNight: [['', 'PLECAK WISI NA WIESZAKU. TERAZ DO ŁÓŻECZKA!']],
+  packBed: [
+    ['TATA', 'CHRRR… NIE ŚPI SIĘ W PLECAKU… CHRRR…'],
+    ['', 'ZAWIEŚ PLECAK NA WIESZAKU W KORYTARZU.'],
+  ],
+
+  // WYPRAWA DO BABCI DOROTKI: telefon w korytarzu, Opelek, domek z poduszek i obiad.
+  phoneCall: [
+    ['', 'DRYŃ, DRYŃ! PODNOSISZ SŁUCHAWKĘ.'],
+    ['{name}', 'HALO?'],
+    ['BABCIA DOROTKA', 'CZEŚĆ, {name}! TU BABCIA DOROTKA.'],
+    ['BABCIA DOROTKA', 'ZAPRASZAM WAS DZIŚ DO SIEBIE NA OBIAD!'],
+    ['BABCIA DOROTKA', 'RUDY KOTEK WICIU JUŻ NA CIEBIE CZEKA. MIAU!'],
+    ['{name}', 'HURA! ZARAZ PRZYJEDZIEMY!'],
+    ['', 'DO BABCI JEDZIE SIĘ OPELKIEM. STOI PRZED DOMEM, NA CHODNIKU PRZY ULICY.'],
+  ],
+  phoneQuiet: [['', 'TELEFON NA STOLIKU. CIII… TERAZ NIE DZWONI.']],
+  carHome: [['', 'TO NASZ OPELEK. CZEKA NA WYCIECZKĘ!']],
+  carGo: [
+    ['', 'MAMA I TATA JUŻ SĄ! WSIADASZ DO OPELKA I ZAPINASZ PASY. KLIK!'],
+    ['TATA', 'JEDZIEMY DO BABCI DOROTKI! BRUM, BRUM!'],
+  ],
+  carRest: [['', 'NASZ OPELEK ODPOCZYWA PO PODRÓŻY.']],
+  carWait: [['', 'TO NASZ OPELEK. JESZCZE NIE CZAS WRACAĆ. BABCIA CZEKA!']],
+  carBack: [
+    ['', 'ROBI SIĘ CIEMNO. WSIADASZ DO OPELKA I ZAPINASZ PASY. KLIK!'],
+    ['BABCIA DOROTKA', 'PA, PA! PRZYJEDŹCIE ZNOWU!'],
+  ],
+  arriveBabcia: [
+    ['', 'JESTEŚCIE U BABCI DOROTKI!'],
+    ['', 'BABCIA MIESZKA W POMARAŃCZOWYM DOMU Z DWOMA KOMINAMI. OBOK STOI ZIELONY DOMEK ULI.'],
+    ['', 'NIEBIESKIE DRZWI SĄ OTWARTE. WEJDŹ DO ŚRODKA!'],
+  ],
+  babciaHello: [
+    ['BABCIA DOROTKA', 'CZEŚĆ, {name}! JAK DOBRZE, ŻE JESTEŚ! DAJ BUZIAKA!'],
+    ['BABCIA DOROTKA', 'OBIAD JESZCZE SIĘ GOTUJE.'],
+    ['BABCIA DOROTKA', 'MOŻE W TYM CZASIE ZBUDUJESZ DOMEK Z PODUSZEK NA DYWANIE W SALONIE?'],
+    ['BABCIA DOROTKA', 'POZBIERAJ {fortneed} PODUSZKI. SĄ W RÓŻNYCH POKOJACH.'],
+  ],
+  babciaFort: [['BABCIA DOROTKA', 'NA DYWANIE LEŻY JUŻ {fort} Z {fortneed} PODUSZEK. SZUKAJ DALEJ!']],
+  babciaLunch: [['BABCIA DOROTKA', 'OBIAD NA STOLE! PODEJDŹ DO STOŁU, KOCHANIE.']],
+  babciaBye: [['BABCIA DOROTKA', 'ROBI SIĘ CIEMNO. OPELEK CZEKA PRZED DOMEM. PA, PA!']],
+  fortEmpty: [
+    ['', 'MIĘCIUTKI DYWAN. TU MOŻNA ZBUDOWAĆ DOMEK Z PODUSZEK!'],
+    ['', 'POTRZEBNE SĄ PODUSZKI ({fort}/{fortneed}). POSZUKAJ ICH W DOMU BABCI.'],
+  ],
+  fortPut: [['', 'UKŁADASZ PODUSZKI NA DYWANIE. DOMEK ROŚNIE! ({fort}/{fortneed})']],
+  fortDone: [
+    ['', 'OSTATNIA PODUSZKA I KOCYK NA DACH…'],
+    ['', 'DOMEK Z PODUSZEK GOTOWY! WCHODZISZ DO ŚRODKA. ALE TU PRZYTULNIE!'],
+  ],
+  fortStar: [
+    ['', 'ZA PIĘKNY DOMEK Z PODUSZEK DOSTAJESZ GWIAZDKĘ!'],
+    ['BABCIA WOŁA Z KUCHNI', 'OBIAD GOTOWY! CHODŹ DO STOŁU, {name}!'],
+  ],
+  lunchWait: [['', 'STÓŁ JEST JUŻ NAKRYTY. OBIAD JESZCZE SIĘ GOTUJE.']],
+  lunchDone: [
+    ['', 'MNIAM! ZUPA POMIDOROWA Z MAKARONEM. PYSZNA!'],
+    ['', 'NA DESER BABCIA DAJE NALEŚNIKI Z DŻEMEM.'],
+    ['BABCIA DOROTKA', 'ALE ŁADNIE ZJADŁAŚ! ZA TO DOSTAJESZ GWIAZDKĘ.'],
+    ['BABCIA DOROTKA', 'ROBI SIĘ JUŻ CIEMNO. CZAS WRACAĆ DO DOMU.'],
+    ['MAMA', 'DZIĘKUJEMY ZA OBIAD! IDZIEMY DO OPELKA.'],
+  ],
+  lunchAfter: [['', 'PUSTE TALERZE. BYŁO PYSZNIE!']],
+  wiciu: [
+    ['WICIU', 'MIAU!'],
+    ['', 'RUDY KOTEK WICIU OCIERA SIĘ O TWOJE NOGI. GŁASZCZESZ GO. MRRR…'],
+  ],
+  mamaBabcia: [['MAMA', 'ALE TU PIĘKNIE PACHNIE! BABCIA GOTUJE OBIAD.']],
+  mamaBabciaBye: [['MAMA', 'JUŻ CIEMNO. WRACAMY OPELKIEM DO DOMU!']],
+  tataBabcia: [['TATA', 'UWIELBIAM OBIADY U BABCI DOROTKI!']],
+  tataBabciaBye: [['TATA', 'NAJADŁEM SIĘ JAK BĄK! CZAS WRACAĆ OPELKIEM.']],
+  homeNight: [
+    ['', 'WRÓCILIŚCIE OPELKIEM DO DOMU. JEST JUŻ CIEMNO.'],
+    ['TATA', 'ALE TO BYŁ DZIEŃ! CZAS SPAĆ, {name}.'],
+    ['', 'ZAWIEŚ PLECAK NA WIESZAKU I POŁÓŻ SIĘ W SWOIM ŁÓŻECZKU. JUTRO DOKOŃCZYSZ PRZYGODY!'],
+  ],
+  winHome: [
+    ['', 'WRÓCILIŚCIE OPELKIEM DO DOMU. ROBI SIĘ CIEMNO…'],
+    ['', 'MASZ WSZYSTKIE GWIAZDKI, TELESKOP ZE SZKIEŁKIEM I MAPĘ NIEBA.'],
+    ['', 'PATRZYSZ PRZEZ TELESKOP W NIEBO. TWOJE GWIAZDKI ŚWIECĄ TAM WSZYSTKIE RAZEM!'],
+    ['', 'CZAS SPAĆ. ZAWIEŚ PLECAK NA WIESZAKU I POŁÓŻ SIĘ W SWOIM ŁÓŻECZKU.'],
+  ],
+  sleepNight: [
+    ['', 'KŁADZIESZ SIĘ DO SWOJEGO ŁÓŻECZKA I PRZYKRYWASZ SIĘ KOŁDERKĄ.'],
+    ['{name}', 'DOBRANOC! JUTRO DOKOŃCZĘ PRZYGODY…'],
+  ],
+  newDay: [
+    ['', 'KUKURYKU! NASTAŁ NOWY DZIEŃ.'],
+    ['', 'DZIEŃ DOBRY, {name}! WYSPAŁAŚ SIĘ?'],
+    ['', 'DOKOŃCZ PRZYGODY: ZBIERZ WSZYSTKIE GWIAZDKI I SPÓJRZ PRZEZ TELESKOP W NIEBO.'],
+    ['', 'PLECAK CZEKA NA WIESZAKU W KORYTARZU.'],
+  ],
 
   // Zakupy w Aldiku (po kwiatkach)
   mamaShop: [
@@ -137,7 +234,7 @@ export const T = {
     ['GARGAMEL', 'HAU HAU! CZEŚĆ, {name}! JESTEM GARGAMEL.'],
     ['GARGAMEL', 'WIDZIAŁEM, ŻE W PIASKOWNICY COŚ BŁYSZCZY!'],
     ['GARGAMEL', 'A TA STARA SKRZYNIA POD DRZEWEM OTWIERA SIĘ MAŁYM ZŁOTYM KLUCZEM. HAU!'],
-    ['GARGAMEL', 'IDŹ ULICĄ W PRAWO, TO DOJDZIESZ NA PLAC ZABAW!'],
+    ['GARGAMEL', 'IDŹ CHODNIKIEM W PRAWO, TO DOJDZIESZ NA PLAC ZABAW!'],
     ['GARGAMEL', 'JESTEM TROCHĘ GŁODNY… MASZ MOŻE CIASTECZKO? HAU!'],
   ],
   dogWait: [
@@ -258,6 +355,21 @@ export const T = {
     ['', 'PRZYTULASZ GO MOCNO. MIŚ SIĘ CIESZY!'],
   ],
 
+  // U babci Dorotki (kafelki z TOUCH w maps.js)
+  blueFlowers: [['', 'NIEBIESKIE KWIATKI BABCI. ALE PIĘKNIE PACHNĄ!']],
+  ulaDoor: [
+    ['', 'TO DOMEK ULI. PUK, PUK!'],
+    ['', 'NIKT NIE OTWIERA. ULI CHYBA NIE MA W DOMU.'],
+  ],
+  sofa: [['', 'MIĘKKA KANAPA BABCI. HOP! ALE SIĘ BUJA!']],
+  tv: [['', 'TELEWIZOR. LECI BAJKA O RUDYM KOTKU!']],
+  wardrobe: [['', 'SZAFA Z UBRANIAMI. WISZĄ TU SUKIENKI I SWETRY BABCI.']],
+  babciaBed: [['', 'ZIELONE ŁÓŻKO Z MIĘCIUTKĄ KOŁDRĄ.']],
+  jacket: [['', 'KURTKA WISI NA WIESZAKU.']],
+  toybox: [['', 'SKRZYNIA Z ZABAWKAMI. SĄ TU KLOCKI I PIŁKI!']],
+  plant: [['', 'ZIELONY KWIATEK W DONICZCE. BABCIA PODLEWA GO CODZIENNIE.']],
+  bathAway: [['', 'WANNA BABCI DOROTKI. KĄPIEL BĘDZIE WIECZOREM, W DOMU.']],
+
   // Aldik i sklep (kafelki z TOUCH w maps.js)
   carts: [['', 'WÓZKI NA ZAKUPY. STOJĄ GRZECZNIE W RZĘDZIE.']],
   car: [['', 'SAMOCHÓD NA PARKINGU. KTOŚ ROBI ZAKUPY.']],
@@ -304,13 +416,19 @@ export const T = {
     ['', 'KŁADZIESZ SIĘ DO SWOJEGO ŁÓŻECZKA I PRZYKRYWASZ SIĘ KOŁDERKĄ.'],
     ['{name}', 'DOBRANOC! ALE TO BYŁ PIĘKNY DZIEŃ…'],
   ],
-  ending: '{name} ZEBRAŁA WSZYSTKIE {total} GWIAZDEK, POMOGŁA MAMIE, GACKOWI, ZUZI I PANI Z ALDIKA, ZROBIŁA ZAKUPY, WYKĄPAŁA SIĘ, ZAPRZYJAŹNIŁA SIĘ Z GARGAMELEM, ZUZIĄ I MACIUSIEM I POPATRZYŁA PRZEZ TELESKOP W NIEBO. TERAZ ŚPI SŁODKO W SWOIM ŁÓŻECZKU I ŚNI O GWIAZDOZBIORZE, KTÓRY UŁOŻYŁ SIĘ Z JEJ GWIAZDEK. DOBRANOC, {name}!',
+  ending: '{name} ZEBRAŁA WSZYSTKIE {total} GWIAZDEK, POMOGŁA MAMIE, GACKOWI, ZUZI I PANI Z ALDIKA, ZROBIŁA ZAKUPY, POJECHAŁA OPELKIEM DO BABCI DOROTKI, ZBUDOWAŁA DOMEK Z PODUSZEK, ZJADŁA PYSZNY OBIAD, WYKĄPAŁA SIĘ, ZAPRZYJAŹNIŁA SIĘ Z GARGAMELEM, ZUZIĄ I MACIUSIEM I POPATRZYŁA PRZEZ TELESKOP W NIEBO. TERAZ ŚPI SŁODKO W SWOIM ŁÓŻECZKU I ŚNI O GWIAZDOZBIORZE, KTÓRY UŁOŻYŁ SIĘ Z JEJ GWIAZDEK. DOBRANOC, {name}!',
 };
 
 // Licznik gwiazdek: w panelu bocznym i w komunikacie po podniesieniu gwiazdki.
 export const COUNTER = {
   stars: 'ZEBRANE: {stars} Z {total}',
   starToast: 'GWIAZDKA! ZEBRANE: {stars} Z {total}',
+};
+
+// Krótkie komunikaty na ekranie (znikają same).
+export const TOAST = {
+  road: 'UWAGA, ULICA! PRZECHODŹ TYLKO PO PASACH.',
+  fort: 'W DOMKU Z PODUSZEK JEST NAJLEPIEJ!',
 };
 
 // Napis na przycisku muzyki: mówi, co się stanie po kliknięciu.
@@ -349,6 +467,14 @@ export const QUESTS = {
   aldi3: 'POMÓŻ ULUBIONEJ SPRZEDAWCZYNI Z ALDIKA',
   kids: 'ZAPRZYJAŹNIJ SIĘ Z DZIEĆMI ({gifts}/{kids})',
   sleep: 'POŁÓŻ SIĘ SPAĆ W SWOIM ŁÓŻECZKU',
+  sleepPack: 'ZAWIEŚ PLECAK NA WIESZAKU I IDŹ SPAĆ',
+  babcia0: 'ODBIERZ TELEFON W KORYTARZU',
+  babcia1: 'JEDŹ OPELKIEM DO BABCI DOROTKI',
+  babcia2: 'PRZYWITAJ SIĘ Z BABCIĄ DOROTKĄ',
+  babcia3: 'ZBUDUJ DOMEK Z PODUSZEK ({fort}/{fortneed})',
+  babcia4: 'ZJEDZ OBIAD U BABCI DOROTKI',
+  babcia5: 'WRÓĆ OPELKIEM DO DOMU',
+  babcia6: 'OBIAD U BABCI DOROTKI',
   kidsOreo: 'PODZIEL SIĘ REOREO Z DZIEĆMI ({gifts}/{kids})',
 };
 

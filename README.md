@@ -2,7 +2,8 @@
 
 Pikselowa gra przygodowa dla Helenki. Bohaterka zbiera gwiazdki w domu, w parku i na placu zabaw,
 pomaga mamie, kotu Gackowi, Zuzi i ulubionej pani z Aldika, zaprzyjaźnia się z pieskiem,
-częstuje dzieci ciastkami Reoreo, na prośbę taty odwiesza plecak na wieszak i kąpie się w wannie albo pod prysznicem, bawi się na huśtawce, zjeżdżalni i karuzeli, otwiera skrzynię skarbów
+częstuje dzieci ciastkami Reoreo, odbiera telefon od babci Dorotki i jedzie z rodzicami Opelkiem
+na obiad do jej domu (tam buduje domek z poduszek i głaszcze rudego kotka Wicia), na prośbę taty odwiesza plecak na wieszak i kąpie się w wannie albo pod prysznicem, bawi się na huśtawce, zjeżdżalni i karuzeli, otwiera skrzynię skarbów
 patrzy przez teleskop w gwiazdy, a na koniec zasypia w swoim łóżeczku i śni o własnym gwiazdozbiorze.
 
 Gra to czysty HTML, CSS i JavaScript (moduły ES). Nie trzeba niczego budować ani instalować bibliotek.
@@ -73,6 +74,14 @@ js/
   2. Dodaj znak drzwi i dopisz dwa wpisy w `DOORS`: tam i z powrotem. Z `pack: true` przejście
      działa dopiero wtedy, gdy Helenka ma na plecach plecak z wieszaka w korytarzu.
   3. Jeśli używasz nowych kafelków, narysuj je w `js/tiles.js`. Te, przez które nie da się przejść, dopisz do `SOLID`.
+- **Wyprawa do babci Dorotki:** telefon `!` stoi w korytarzu i dzwoni, dopóki Helenka go nie odbierze
+  (co ile sekund: `RING_EVERY` w `config.js`). Do babci jedzie się Opelkiem: gdzie parkuje na każdej
+  mapie, gdzie wysiada Helenka i dokąd jedzie – `OPELEK` w `js/data/maps.js` (tam też kolor auta).
+  U babci trzeba zbudować domek z poduszek na dywanie (`FORT_NEED` i poduszki `pillow` w `items.js`)
+  i zjeść obiad przy stole (`LUNCH` w `maps.js`). Po powrocie zapada noc: jeśli Helenka ma już wszystko,
+  sen w łóżeczku kończy grę, a jeśli nie – zaczyna się nowy dzień i można dokończyć resztę zadań.
+- **Ulica:** chodnik `ę`, jezdnia `-` i pasy `:`. Przez jezdnię przechodzi się tylko po pasach.
+- **Zabawki w domu** (jak u babci): w `GROUND` (`js/data/maps.js`) wpisz podłogę, która ma być pod nimi zamiast trawy.
 - **Ręcznik w łazience:** dopisz znak w `TOWELS` (`js/data/items.js`), postaw go w ścianie nad łazienką
   i dopisz znak do `SOLID`. Tylko ręcznik z `mine: true` wyciera Helenkę po kąpieli.
 - **Rzecz, która coś „mówi” po dotknięciu** (np. sedes, lustro): dopisz jej kafelek w `TOUCH` (`js/data/maps.js`) i tekst w `js/data/dialogs.js`.

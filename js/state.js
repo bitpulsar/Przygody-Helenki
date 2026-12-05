@@ -37,13 +37,15 @@ export function fresh() {
     t: 0, moving: false, dir: START.dir, step: 0, stars: 0,
     inv: {
       flower: 0, ball: 0, key: 0, cookie: 0, shovel: 0, telescope: 0, banana: 0, milk: 0, coin: 0, bag: 0,
-      bread: 0, cheese: 0, carrot: 0, juice: 0, lollipop: 0, coupon: 0, oreo: 0, lens: 0, skymap: 0,
+      bread: 0, cheese: 0, carrot: 0, juice: 0, lollipop: 0, coupon: 0, oreo: 0, lens: 0, skymap: 0, pillow: 0,
     },
     // zakupy: 0 brak, 1 lista, 2 zapłacone, 3 oddane
     // mycie: 0 brak, 1 trzeba się wykąpać, 2 umyta, ale mokra, 3 wytarta, 4 pokazała się mamie
     // sprzedawczyni: 0 brak, 1 odkładanie towaru, 2 kupon w plecaku, 3 kupon wymieniony na Reoreo
     // tata: 0 śpi, 1 woła Helenkę do korytarza, 2 powiedział, żeby przed kąpielą zawiesiła plecak
-    q: { mama: 0, cat: 0, dog: 0, zuzia: 0, chest: 0, zakupy: 0, mycie: 0, sprzedawczyni: 0, tata: 0 },
+    // babcia: 0 dzwoni telefon, 1 zaproszenie (jedź Opelkiem), 2 u babci (przywitaj się),
+    //         3 domek z poduszek, 4 obiad, 5 wracamy Opelkiem, 6 po powrocie do domu
+    q: { mama: 0, cat: 0, dog: 0, zuzia: 0, chest: 0, zakupy: 0, mycie: 0, sprzedawczyni: 0, tata: 0, babcia: 0 },
     shelf: {},         // produkty odłożone na regały w Aldiku
     like: Object.fromEntries(Object.keys(KIDS).map(k => [k, 0])), // sympatia dzieci: 0 nieznane, 1–3
     hug: null,         // pani z Aldika trzyma Helenkę na rękach
@@ -54,8 +56,13 @@ export function fresh() {
     bath: null,        // kąpiel w wannie albo pod prysznicem (animacja)
     dry: null,         // Helenka wyciera się ręcznikiem (animacja)
     wet: false,        // po kąpieli kapie z niej woda, dopóki się nie wytrze
-    night: false,      // Helenka popatrzyła przez teleskop: noc, czas iść spać
-    sleep: null,       // Helenka zasypia w swoim łóżeczku (na końcu gry)
+    night: false,      // noc: czas iść spać (po teleskopie albo po powrocie od babci)
+    won: false,        // Helenka popatrzyła przez teleskop: sen w łóżeczku kończy grę
+    sleep: null,       // Helenka zasypia w swoim łóżeczku (koniec gry albo nowy dzień)
+    drive: null,       // Opelek właśnie jedzie (do babci albo do domu) – animacja
+    fort: 0,           // ile poduszek leży już na dywanie u babci (domek z poduszek)
+    inFort: null,      // Helenka siedzi w domku z poduszek (animacja)
+    lunch: null,       // Helenka je obiad u babci (animacja)
     items: ITEMS.map(([m, x, y, t]) => ({ m, x, y, t, got: false })),
     open: false,
     ride: null,        // zabawka, na której właśnie jest Helenka
@@ -73,6 +80,8 @@ export function tile(x, y) {
 }
 // Gargamela nie ma już w parku, kiedy chodzi za Helenką.
 export const npcHidden = n => n.id === 'dog' && G.S.q.dog === 2;
+// W nocy mama nie daje zadań, z którymi trzeba wyjść z domu (kwiatki, zakupy).
+export const mamaSleeps = () => G.S.q.mama === 0 || (G.S.q.mama === 2 && G.S.q.zakupy === 0);
 // Wykrzyknik nad postacią: czeka na nią jakieś zadanie.
 export function npcWaiting(n) {
   const S = G.S, q = S.q;
@@ -80,6 +89,8 @@ export function npcWaiting(n) {
     const l = S.like[n.id];
     if (!l || (S.inv.oreo && l < LIKE_MAX)) return true;
   }
+  if (n.id === 'babcia') return q.babcia === 2; // babcia czeka na przywitanie
+  if (n.id === 'mama' && S.night && mamaSleeps()) return false;
   if (n.id === 'mama' && q.mama === 2)
     return q.zakupy === 0 || q.zakupy === 2 || (q.zakupy === 3 && (q.mycie === 0 || q.mycie === 3));
   if (n.id === 'kasjerka') return q.zakupy === 1 || S.inv.coupon > 0;

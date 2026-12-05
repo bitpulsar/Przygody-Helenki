@@ -1,6 +1,6 @@
 // PRZEDMIOTY do zebrania: [mapa, x, y, typ]
 // Typy: star, flower, ball, key, cookie, shovel, milk, banana,
-//       bread, cheese, carrot, juice, lollipop (grafika w js/sprites.js → ITEM)
+//       bread, cheese, carrot, juice, lollipop, pillow (grafika w js/sprites.js → ITEM)
 export const ITEMS = [
   ['pietro', 3, 6, 'star'],
   ['pietro', 19, 7, 'star'],
@@ -12,12 +12,12 @@ export const ITEMS = [
   ['piwnica', 15, 6, 'ball'],
   ['out', 12, 1, 'star'],
   ['out', 21, 3, 'star'],
-  ['out', 3, 11, 'star'],
-  ['out', 20, 9, 'star'],
+  ['out', 3, 15, 'star'],
+  ['out', 20, 13, 'star'],
   ['out', 8, 2, 'flower'],
   ['out', 16, 5, 'flower'],
-  ['out', 14, 13, 'flower'],
-  ['out', 4, 10, 'shovel'],
+  ['out', 14, 17, 'flower'],
+  ['out', 4, 14, 'shovel'],
   ['plac', 4, 1, 'star'],
   ['plac', 18, 4, 'star'],
   ['plac', 3, 8, 'star'],
@@ -30,17 +30,29 @@ export const ITEMS = [
   ['sklep', 18, 3, 'carrot'],
   ['sklep', 10, 8, 'juice'],
   ['sklep', 16, 10, 'lollipop'],
+  // u babci Dorotki: gwiazdki i poduszki na domek z poduszek (tyle, ile FORT_NEED)
+  ['babcia', 18, 13, 'star'],
+  ['babciaDom', 18, 4, 'star'],
+  ['babciaDom', 11, 9, 'pillow'],
+  ['babciaDom', 12, 3, 'pillow'],
+  ['babciaDom', 21, 10, 'pillow'],
+  ['babciaDom', 9, 13, 'pillow'],
 ];
 
 // POSTACIE: id musi pasować do obsługi w js/story.js
 export const NPCS = [
   { map: 'pietro', x: 17, y: 3, id: 'mama' },
   { map: 'house',  x: 6, y: 3, id: 'cat' },
-  { map: 'out',   x: 6, y: 12, id: 'dog' },
+  { map: 'out',   x: 6, y: 16, id: 'dog' },
   { map: 'plac',  x: 11, y: 8, id: 'zuzia' },
   { map: 'sklep', x: 14, y: 9, id: 'kasjerka' },
   { map: 'sklep', x: 17, y: 7, id: 'sprzedawczyni' },
-  { map: 'out',   x: 13, y: 12, id: 'macius' },
+  { map: 'out',   x: 13, y: 16, id: 'macius' },
+  // u babci Dorotki: babcia, rudy kotek Wiciu, a mama i tata przyjechali razem z Helenką
+  { map: 'babciaDom', x: 2, y: 3, id: 'babcia' },
+  { map: 'babciaDom', x: 2, y: 11, id: 'wiciu' },
+  { map: 'babciaDom', x: 7, y: 4, id: 'mamaB' },
+  { map: 'babciaDom', x: 17, y: 10, id: 'tataB' },
 ];
 
 // Nazwy przedmiotów wyświetlane w plecaku i komunikatach.
@@ -64,6 +76,7 @@ export const NAMES = {
   oreo: 'CIASTKA REOREO',
   lens: 'SZKIEŁKO DO TELESKOPU',
   skymap: 'MAPA NIEBA',
+  pillow: 'PODUSZKA',
 };
 
 // KOSZE Z OWOCAMI I LODÓWKA Z MLEKIEM w sklepie Aldik: kafelek mapy → towar.
@@ -86,6 +99,7 @@ export const TOWELS = {
   'ż': { color: 'ŻÓŁTY',     col: '#ffd23f', mine: true },
   'ń': { color: 'NIEBIESKI', col: '#4aa3f0', owner: 'MAMY ANI' },
   'ć': { color: 'CZERWONY',  col: '#e5484d', owner: 'TATY GRZESIA' },
+  '}': { color: 'RÓŻOWY',    col: '#ff7eb6', owner: 'BABCI DOROTKI' }, // w łazience babci
 };
 
 // REGAŁY w sklepie Aldik (zadanie pani z Aldika): kafelek mapy → dział, produkt, który tam pasuje,
@@ -111,7 +125,10 @@ export const LIKE_MAX = 3;
 export const OREO_PACK = Object.keys(KIDS).length * (LIKE_MAX - 1);
 
 export const FLOWERS_NEEDED = 3;
+// Ile poduszek trzeba ułożyć na dywanie u babci, żeby powstał domek z poduszek.
+export const FORT_NEED = 4;
 // Gwiazdki dawane w nagrodę, nie leżące na mapie:
-// Gacek, Zuzia, Gargamel, wypróbowanie wszystkich zabawek na placu, zakupy dla mamy i wieczorna kąpiel.
-export const REWARD_STARS = 6;
+// Gacek, Zuzia, Gargamel, wypróbowanie wszystkich zabawek na placu, zakupy dla mamy, wieczorna kąpiel,
+// domek z poduszek i obiad u babci Dorotki.
+export const REWARD_STARS = 8;
 export const TOTAL_STARS = ITEMS.filter(i => i[3] === 'star').length + REWARD_STARS;

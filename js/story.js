@@ -1,12 +1,15 @@
 // FABUŁA: co się dzieje przy rozmowie z postaciami, zabawie i otwieraniu skrzyni.
-import { G, tile, walkable } from './state.js';
-import { WEAR_TIME, WEAR, HANG_TIME, HANG, DAD_SPEED, WASH_TIME, DRY_TIME, SLEEP_TIME } from './config.js';
-import { TOTAL_STARS, FLOWERS_NEEDED, NAMES, SHELVES, STOCK, TOWELS, KIDS, LIKE_MAX, OREO_PACK } from './data/items.js';
-import { DOORS, TATA } from './data/maps.js';
+import { G, tile, walkable, map, mamaSleeps } from './state.js';
+import {
+  WEAR_TIME, WEAR, HANG_TIME, HANG, DAD_SPEED, WASH_TIME, DRY_TIME, SLEEP_TIME,
+  RING_EVERY, DRIVE_TIME, FORT_TIME, LUNCH_TIME,
+} from './config.js';
+import { TOTAL_STARS, FLOWERS_NEEDED, NAMES, SHELVES, STOCK, TOWELS, KIDS, LIKE_MAX, OREO_PACK, FORT_NEED } from './data/items.js';
+import { DOORS, TATA, OPELEK, WASH_MAP } from './data/maps.js';
 import { TOYS } from './data/rides.js';
-import { lines } from './data/dialogs.js';
+import { lines, TOAST } from './data/dialogs.js';
 import { say, hud, toast, ending, vars } from './ui.js';
-import { beep, jingle } from './audio.js';
+import { beep, jingle, ring, honk, engine } from './audio.js';
 import { duckMusic } from './music.js';
 
 const L = key => lines(key, vars());
@@ -34,7 +37,8 @@ export function talk(npc) {
   const S = G.S;
   switch (npc.id) {
     case 'mama':
-      if (S.q.mama === 0) { S.q.mama = 1; say(L('mamaStart'), hud); }
+      if (S.night && mamaSleeps()) say(L('mamaNight')); // w nocy mama nie wysyła już z domu
+      else if (S.q.mama === 0) { S.q.mama = 1; say(L('mamaStart'), hud); }
       else if (S.q.mama === 1 && S.inv.flower >= FLOWERS_NEEDED) {
         S.inv.flower -= FLOWERS_NEEDED; S.q.mama = 2; S.inv.cookie++;
         jingle(); say(L('mamaDone'), hud);
@@ -114,6 +118,24 @@ export function talk(npc) {
       else say(L(S.like.macius >= LIKE_MAX ? 'maciusFriend' : 'maciusWant'));
       break;
 
+    // Babcia Dorotka: najpierw domek z poduszek, potem obiad, a na koniec pora wracać.
+    case 'babcia':
+      if (S.q.babcia === 2) { S.q.babcia = 3; jingle(); say(L('babciaHello'), hud); }
+      else if (S.q.babcia === 3) say(L('babciaFort'));
+      else if (S.q.babcia === 4) say(L('babciaLunch'));
+      else say(L('babciaBye'));
+      break;
+
+    // Rudy kotek babci: można go pogłaskać.
+    case 'wiciu':
+      beep(880, 0.06, 'triangle'); setTimeout(() => beep(660, 0.1, 'triangle'), 90);
+      say(L('wiciu'));
+      break;
+
+    // Mama i tata przyjechali z Helenką do babci.
+    case 'mamaB': say(L(S.q.babcia >= 5 ? 'mamaBabciaBye' : 'mamaBabcia')); break;
+    case 'tataB': say(L(S.q.babcia >= 5 ? 'tataBabciaBye' : 'tataBabcia')); break;
+
     // Ulubiona pani z Aldika: towar na regały. W nagrodę bierze Helenkę na ręce i daje kupon na Reoreo.
     case 'sprzedawczyni':
       if (S.q.sprzedawczyni === 0) { S.q.sprzedawczyni = 1; say(L('aldiStart'), hud); }
@@ -165,7 +187,8 @@ export function stock(c) {
 // PLECAK: wisi na wieszaku w korytarzu. Helenka zdejmuje go i zakłada (animacja w js/render.js).
 // Wieczorem, kiedy czas na kąpiel, może go też odwiesić (off: true).
 // (x, y) – kafelek wieszaka.
-const bathTime = () => G.S.q.mycie > 0 || G.S.q.tata > 0;
+// Wieczorem (kąpiel) i w nocy (przed snem) plecak można odwiesić.
+const bathTime = () => G.S.q.mycie > 0 || G.S.q.tata > 0 || G.S.night;
 export function hanger(x, y) {
   const S = G.S;
   if (S.pack && !bathTime()) { beep(440, 0.08, 'triangle'); return say(L('packEmpty')); }
@@ -178,6 +201,12 @@ export function hanger(x, y) {
 export function forgotPack() {
   beep(660, 0.1, 'triangle'); setTimeout(() => beep(880, 0.14, 'triangle'), 120);
   say(L('packForgot'));
+}
+
+// W nocy Helenka nie wychodzi z domu: mama woła z góry, że czas spać.
+export function nightStay() {
+  beep(660, 0.1, 'triangle'); setTimeout(() => beep(523, 0.14, 'triangle'), 120);
+  say(L('nightStay'));
 }
 
 // Zegar zakładania (i odwieszania) plecaka: dźwięki na początku kolejnych części,
@@ -199,7 +228,7 @@ export function tickWear(dt) {
   S.wear = null; S.pack = !A.off; S.dir = 'down';
   hud(); // plecak w panelu pojawia się albo znika
   if (A.off) { beep(784, 0.08); setTimeout(() => beep(1046, 0.12), 90); }
-  say(L(A.off ? 'packHung' : 'packReady'));
+  say(L(A.off ? (S.night && S.q.mycie !== 1 ? 'packHungNight' : 'packHung') : 'packReady'));
 }
 
 // TATA: kiedy Helenka ma się wykąpać, a ma jeszcze plecak na plecach, tata wychodzi z sypialni
@@ -264,6 +293,7 @@ export function tickDad(dt) {
 // Plecak trzeba najpierw odwiesić na wieszak: za pierwszym razem tata woła Helenkę do korytarza.
 export function wash(kind, x, y) {
   const S = G.S;
+  if (S.map !== WASH_MAP) { beep(440, 0.08, 'triangle'); return say(L('bathAway')); } // u babci się nie kąpiemy
   if (S.wet) { beep(440, 0.08, 'triangle'); return say(L('washAgain')); }
   if (S.pack) {
     beep(660, 0.1, 'triangle'); setTimeout(() => beep(880, 0.14, 'triangle'), 120);
@@ -352,27 +382,43 @@ export function chest() {
   say(ls, () => { hud(); checkWin(); });
 }
 
-// Wszystko zebrane: Helenka patrzy przez teleskop w niebo i zapada noc. Teraz trzeba iść spać.
+// Wszystko zebrane: teleskop, prezenty od dzieci (szkiełko i mapa nieba) i wszystkie gwiazdki.
+const ready = () => G.S.inv.telescope && allGifts() && G.S.stars >= TOTAL_STARS;
+// Helenka jest u babci albo w drodze: na teleskop poczekamy do powrotu do domu.
+const away = () => G.S.q.babcia >= 2 && G.S.q.babcia <= 5;
+
+// Helenka patrzy przez teleskop w niebo i zapada noc. Teraz trzeba iść spać – sen kończy grę.
 export function checkWin() {
   const S = G.S;
-  // Do teleskopu potrzebne są też prezenty od dzieci (szkiełko i mapa nieba).
-  if (!S.inv.telescope || !allGifts() || S.stars < TOTAL_STARS || S.night) return;
-  S.night = true;
+  if (S.won || away() || !ready()) return;
+  S.won = true; S.night = true;
   jingle();
   say(L('win'), hud);
 }
 
-// ŁÓŻECZKO Helenki: w dzień tylko je oglądamy, w nocy Helenka kładzie się spać i gra się kończy.
-// Spać można dopiero po wieczornej kąpieli (zadanie mamy).
+// ŁÓŻECZKO Helenki: w dzień tylko je oglądamy, w nocy Helenka kładzie się spać.
+// Po teleskopie sen kończy grę, a po powrocie od babci (gdy czegoś jeszcze brakuje) zaczyna się nowy dzień.
+// Jeśli mama kazała się wykąpać, najpierw kąpiel. Plecak trzeba zawiesić na wieszaku.
 // (x, y) – górny kafelek łóżeczka (z poduszką).
 export function bed(x, y) {
   const S = G.S;
   beep(440, 0.08, 'triangle');
   if (!S.night) return say(L('bedDay'));
-  if (S.q.mycie < 3) return say(L('bedBathFirst')); // przed snem trzeba się wykąpać i wytrzeć
   if (S.wet) return say(L('washAgain'));
-  S.sleep = { t: 0, dur: SLEEP_TIME, x, y, go: false };
-  say(L('sleepStart'), () => { S.sleep.go = true; duckMusic(SLEEP_TIME + 0.5); });
+  if (S.q.mycie === 1 || S.q.mycie === 2) return say(L('bedBathFirst')); // przed snem kąpiel
+  if (S.pack) return say(L('packBed'));
+  const wake = !S.won;
+  S.sleep = { t: 0, dur: SLEEP_TIME, x, y, go: false, wake };
+  say(L(wake ? 'sleepNight' : 'sleepStart'), () => { S.sleep.go = true; duckMusic(SLEEP_TIME + 0.5); });
+}
+
+// Rano: Helenka budzi się w łóżeczku i może dokończyć przygody.
+function newDay() {
+  const S = G.S;
+  S.sleep = null; S.night = false; S.dir = 'down';
+  G.flash = 1.2; G.needRelease = true;
+  [523, 659, 784, 1046, 784, 1318].forEach((f, i) => setTimeout(() => beep(f, 0.12, 'triangle'), i * 120)); // kukuryku!
+  say(L('newDay'), hud);
 }
 
 // Zegar zasypiania: kołysanka, ekran ciemnieje, a na końcu sen, czyli ekran końcowy.
@@ -383,5 +429,123 @@ export function tickSleep(dt) {
   A.t += dt;
   const u = A.t / A.dur;
   [[0.05, 784], [0.22, 659], [0.39, 587], [0.56, 523]].forEach(([p, f]) => { if (u0 < p && u >= p) beep(f, 0.5, 'triangle'); });
-  if (u >= 1) ending();
+  if (u >= 1) { if (A.wake) newDay(); else ending(); }
+}
+
+// ---------- WYPRAWA DO BABCI DOROTKI ----------
+
+// TELEFON na stoliku w korytarzu dzwoni, dopóki Helenka go nie odbierze.
+export const phoneRings = () => G.S.q.babcia === 0;
+let ringN = -1;
+export function tickPhone() {
+  if (!phoneRings() || G.dialog || !map().some(r => r.includes('!'))) return;
+  const n = Math.floor(G.clock / RING_EVERY);
+  if (n !== ringN) { ringN = n; ring(); }
+}
+export function phone() {
+  const S = G.S;
+  if (!phoneRings()) { beep(440, 0.08, 'triangle'); return say(L('phoneQuiet')); }
+  S.q.babcia = 1;
+  beep(880, 0.06); setTimeout(() => beep(660, 0.08), 80); // klik – słuchawka podniesiona
+  say(L('phoneCall'), hud);
+}
+
+// JEZDNIA: przez ulicę przechodzi się tylko po pasach.
+export function road() {
+  beep(330, 0.1, 'triangle');
+  toast(TOAST.road);
+  G.needRelease = true;
+}
+
+// OPELEK: do babci jedzie się po telefonie, a do domu po obiedzie (wtedy zapada noc).
+export function car() {
+  const S = G.S, sp = OPELEK.spots[S.map], q = S.q.babcia;
+  if (!sp) return;
+  beep(440, 0.08, 'triangle');
+  if (q < 2 || q > 5) { // w domu
+    if (q === 1) return say(L('carGo'), () => startDrive(sp));
+    return say(L(q === 0 ? 'carHome' : 'carRest'));
+  }
+  if (q < 5) return say(L('carWait'));
+  say(L('carBack'), () => { S.night = true; startDrive(sp); });
+}
+
+function startDrive(sp) {
+  G.S.drive = { t: 0, dur: DRIVE_TIME, phase: 'out', sp };
+  engine();
+}
+
+// Zegar jazdy: Opelek odjeżdża (out), potem na nowej mapie przyjeżdża i parkuje (in).
+// Rysunek auta i jego ruch: js/render.js.
+export function tickDrive(dt) {
+  const S = G.S, A = S.drive;
+  if (!A) return;
+  A.t += dt;
+  if (A.t < A.dur) return;
+  if (A.phase === 'out') {
+    const sp = OPELEK.spots[A.sp.to];
+    S.map = A.sp.to; [S.x, S.y] = sp.exit; S.tx = S.x; S.ty = S.y; S.moving = false; S.dir = 'down';
+    if (S.pet) { S.pet.x = S.pet.tx = S.x; S.pet.y = S.pet.ty = S.y; S.pet.moving = false; } // Gargamel jedzie z nami
+    S.drive = { t: 0, dur: DRIVE_TIME, phase: 'in', sp };
+    G.flash = 0.5;
+    return engine();
+  }
+  S.drive = null; G.needRelease = true;
+  honk();
+  if (S.q.babcia === 1) { S.q.babcia = 2; return say(L('arriveBabcia'), hud); }
+  // powrót do domu: noc. Może to już koniec przygód?
+  S.q.babcia = 6; S.night = true;
+  if (ready()) { S.won = true; jingle(); say(L('winHome'), hud); }
+  else say(L('homeNight'), hud);
+}
+
+// DOMEK Z PODUSZEK na dywanie u babci: Helenka układa przyniesione poduszki.
+// Kiedy jest ich FORT_NEED, domek gotowy – Helenka wchodzi do środka i dostaje gwiazdkę.
+export function fort() {
+  const S = G.S;
+  if (S.fort >= FORT_NEED) { S.inFort = { t: 0, dur: FORT_TIME }; return beep(523, 0.1, 'triangle'); }
+  if (!S.inv.pillow) { beep(440, 0.08, 'triangle'); return say(L('fortEmpty')); }
+  S.fort = Math.min(FORT_NEED, S.fort + S.inv.pillow); S.inv.pillow = 0;
+  beep(392, 0.08, 'triangle'); setTimeout(() => beep(523, 0.1, 'triangle'), 100); // puf, puf
+  if (S.fort < FORT_NEED) return say(L('fortPut'), hud);
+  jingle();
+  say(L('fortDone'), () => { S.inFort = { t: 0, dur: FORT_TIME, first: true }; hud(); });
+}
+
+// Zegar siedzenia w domku: Helenka chichocze, a za pierwszym razem dostaje gwiazdkę.
+export function tickFort(dt) {
+  const S = G.S, A = S.inFort;
+  if (!A) return;
+  const n0 = Math.floor(A.t * 3);
+  A.t += dt;
+  if (Math.floor(A.t * 3) > n0 && n0 % 3 === 1) beep(1046 + (n0 % 2) * 200, 0.05, 'triangle'); // hi, hi!
+  if (A.t < A.dur) return;
+  S.inFort = null; G.needRelease = true;
+  if (!A.first) { toast(TOAST.fort); return beep(760, 0.08, 'triangle'); }
+  S.stars++;
+  if (S.q.babcia < 4) S.q.babcia = 4;
+  jingle();
+  say(L('fortStar'), () => { hud(); checkWin(); });
+}
+
+// OBIAD u babci: przy stole (LUNCH w maps.js), dopiero gdy domek z poduszek jest gotowy.
+export function lunch(x, y) {
+  const S = G.S, q = S.q.babcia;
+  beep(440, 0.08, 'triangle');
+  if (q >= 5) return say(L('lunchAfter'));
+  if (q < 4) return say(L('lunchWait'));
+  S.lunch = { t: 0, dur: LUNCH_TIME, x, y };
+}
+
+// Zegar obiadu: łyżka stuka o talerz, a na końcu gwiazdka i pora wracać do domu.
+export function tickLunch(dt) {
+  const S = G.S, A = S.lunch;
+  if (!A) return;
+  const n0 = Math.floor(A.t * 1.5);
+  A.t += dt;
+  if (Math.floor(A.t * 1.5) > n0 && A.t < A.dur) beep(1568, 0.04, 'triangle'); // dzyń – łyżka
+  if (A.t < A.dur) return;
+  S.lunch = null; S.q.babcia = 5; S.stars++;
+  jingle();
+  say(L('lunchDone'), () => { hud(); checkWin(); });
 }

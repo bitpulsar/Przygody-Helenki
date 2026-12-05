@@ -3,6 +3,8 @@ import { G, tile } from './state.js';
 import { shade, blit, ITEM, IPAL, PACK, PACK_PAL } from './sprites.js';
 import { blockCol, blockRow } from './rides.js';
 import { SHELVES, STOCK, TOWELS } from './data/items.js';
+import { GROUND } from './data/maps.js';
+import { RING_EVERY } from './config.js';
 
 const hash = (x, y) => (x * 73 + y * 151 + x * y * 7) % 11;
 
@@ -16,6 +18,9 @@ const FL = {
   '5': ['#ffc6da', '#f7aac4', '#f28bb0', 'dywan'],  // piwnica – różowa
   '6': ['#bcc0c8', '#a5a9b2', '#878c97', 'beton'],  // piwnica – szara
   '8': ['#eef1f4', '#d9dee5', '#6fa8dc', 'plytki'], // sklep – jasne płytki, niebieskie ściany
+  '9': ['#f2b8a0', '#e39a80', '#c8664a', 'plytki'], // kuchnia babci – ceglaste płytki
+  ';': ['#c2d0e0', '#a3b6cc', '#6f86a3', 'deski'],  // korytarz babci – niebieskie deski (jak na rysunku)
+  ',': ['#f3d7a8', '#e2bd85', '#f28bb0', 'deski'],  // salon babci – jasne deski, różowe ściany
 };
 // Na jakiej podłodze stoją meble i ozdoby.
 const ON = {
@@ -26,11 +31,17 @@ const ON = {
   N: '5', Y: '5',
   U: '6',
   '0': '8', i: '8', '+': '8',
+  '!': '4',
+  s: ',', '<': ',', L: ',', P: ',', '?': '3', '>': '3',
 };
+// Meble stoją na podłodze pokoju obok (np. kuchenka u babci na płytkach babci);
+// gdy obok nie ma podłogi, na podłodze z ON.
 for (const k in { ...SHELVES, ...STOCK }) ON[k] = '8'; // regały, kosze i lodówka z tabliczkami stoją w sklepie
 const floorOf = c => (FL[c] ? c : ON[c]);
 // Kafelki, które wyglądają jak ściana (nad nimi rysujemy wierzch muru, a nie lico).
-const WALLISH = 'WGMOD#a' + Object.keys(TOWELS).join(''); // ręczniki wiszą w ścianie
+const WALLISH = 'WGMOD#a{' + Object.keys(TOWELS).join(''); // ręczniki i kurtka wiszą w ścianie
+const BH = 'ĄĘÓŁ';  // kafelki domu babci Dorotki (z zewnątrz)
+const RUG = 'rź';   // dywan u babci (z miejscem na domek z poduszek)
 
 // Napis ALDIK na szyldzie sklepu (piksele powiększone 2×, litery co 4 px).
 const LOGO = [
@@ -59,16 +70,28 @@ export function drawTile(cx, c, x, y, X, Y) {
     if (kind === 'plytki') {
       R(b, X, Y + 15, 16, 1); R(b, X + 15, Y, 1, 16);
       if ((x + y) % 2) { R(b, X + 3, Y + 3, 9, 9); R(a, X + 4, Y + 4, 7, 7); }
+    } else if (kind === 'deski') {
+      const h = hash(x, y);
+      for (let i = 3; i < 16; i += 4) R(b, X, Y + i, 16, 1);
+      R(b, X + (h % 7) + 2, Y, 1, 3); R(b, X + ((h * 3) % 9) + 5, Y + 4, 1, 3);
+      R(b, X + ((h * 5) % 11) + 1, Y + 8, 1, 3); R(b, X + ((h * 7) % 8) + 6, Y + 12, 1, 3);
     } else {
       const h = hash(x, y);
       R(b, X + h + 2, Y + ((h * 3) % 12) + 2, kind === 'beton' ? 2 : 3, 1);
       R(b, X + ((h * 5) % 12) + 2, Y + ((h * 7) % 12) + 2, 1, kind === 'beton' ? 1 : 2);
     }
   };
-  const on = () => room(ON[c]);
+  const under = () => {
+    const found = [[0, 1], [-1, 0], [1, 0], [0, -1]].map(([dx, dy]) => tile(x + dx, y + dy)).filter(t => FL[t]);
+    return found.includes(ON[c]) || !found.length ? ON[c] : found[0];
+  };
+  const on = () => room(under());
+  // Pod zabawkami: podłoga (w domu, GROUND w maps.js) albo trawa.
+  const ground = () => (GROUND[G.S.map] ? room(GROUND[G.S.map]) : grass());
   // Lico ściany w kolorze pokoju, który jest pod nią.
   const wallFace = () => {
     let k = null;
+    for (let i = 1; i <= 5 && !k; i++) if (FL[tile(x, y + i)]) k = tile(x, y + i);
     for (let i = 1; i <= 5 && !k; i++) k = floorOf(tile(x, y + i)) || null;
     const col = k ? FL[k][2] : '#f1dcc0';
     R(col, X, Y, 16, 16); R(shade(col, 0.86), X, Y + 12, 16, 4); R('#5b3a5e', X, Y, 16, 3);
@@ -81,6 +104,47 @@ export function drawTile(cx, c, x, y, X, Y) {
     R('#62676f', X + ((h * 5) % 14), Y + ((h * 7) % 14), 1, 1);
     if (lines) { R('#f4f4f4', X, Y + 1, 1, 15); R('#f4f4f4', X + 15, Y + 1, 1, 15); }
   };
+  // chodnik z płytek; przy jezdni krawężnik
+  const pave = () => {
+    R('#cfd0d6', X, Y, 16, 16);
+    R('#b4b6bf', X, Y + 7, 16, 1); R('#b4b6bf', X, Y + 15, 16, 1);
+    const o = y % 2 ? 4 : 11;
+    R('#b4b6bf', X + o, Y, 1, 7); R('#b4b6bf', X + (o + 8) % 16, Y + 8, 1, 7);
+    if ('-:'.includes(tile(x, y + 1))) { R('#9a9ca6', X, Y + 13, 16, 3); R('#e4e5ea', X, Y + 13, 16, 1); }
+    if ('-:'.includes(tile(x, y - 1))) R('#9a9ca6', X, Y, 16, 2);
+  };
+  const street = () => {
+    const h = hash(x, y);
+    R('#5d626c', X, Y, 16, 16);
+    R('#6a707a', X + h + 2, Y + ((h * 3) % 13), 2, 1); R('#535860', X + ((h * 5) % 14), Y + ((h * 7) % 14), 1, 1);
+  };
+  // ściana domu babci: brzoskwiniowa z brokatem i pomarańczowym obrysem (jak na rysunku)
+  const babciaWall = () => {
+    const h = hash(x, y);
+    R('#ffc98a', X, Y, 16, 16);
+    R('#f7b26a', X + ((h * 3) % 12) + 2, Y + ((h * 5) % 10) + 3, 1, 3);
+    R('#fff1d6', X + h + 2, Y + ((h * 3) % 12) + 2, 1, 1); R('#fff1d6', X + ((h * 5) % 13) + 1, Y + ((h * 7) % 13) + 1, 1, 1);
+    if (!BH.includes(tile(x, y - 1))) R('#f28c28', X, Y, 16, 2);
+    if (!BH.includes(tile(x - 1, y))) R('#f28c28', X, Y, 2, 16);
+    if (!BH.includes(tile(x + 1, y))) R('#f28c28', X + 14, Y, 2, 16);
+  };
+  // ściana domku Uli: zielone ukośne kreski i brokat
+  const uliWall = () => {
+    R('#d6efc6', X, Y, 16, 16);
+    for (const o of [0, 6, 11]) for (let k = 0; k < 16; k++) R('#6aa86a', X + (k + o + x * 3) % 16, Y + 15 - k, 1, 1);
+    const h = hash(x, y);
+    R('#ffffff', X + h + 2, Y + ((h * 3) % 12) + 2, 1, 1);
+  };
+  // dywan u babci: ciemny w żółte kreski, z żółtym brzegiem
+  const rug = () => {
+    R('#33283f', X, Y, 16, 16);
+    for (let i = 0; i < 4; i++) R('#f2b632', X + ((i * 5 + y * 3 + x * 7) % 11) + 1, Y + i * 4 + 1, 4, 1);
+    const edge = (dx, dy) => !RUG.includes(tile(x + dx, y + dy));
+    if (edge(0, -1)) R('#f2b632', X, Y, 16, 2);
+    if (edge(0, 1)) R('#f2b632', X, Y + 14, 16, 2);
+    if (edge(-1, 0)) R('#f2b632', X, Y, 2, 16);
+    if (edge(1, 0)) R('#f2b632', X + 14, Y, 2, 16);
+  };
   const zz = (col, a, b) => { R(col, a, b, 3, 1); R(col, a + 1, b + 1, 1, 1); R(col, a, b + 2, 3, 1); };
   const below = tile(x, y + 1);
 
@@ -89,10 +153,10 @@ export function drawTile(cx, c, x, y, X, Y) {
       floor(); R('#c08752', X, Y + (y % 2 ? 5 : 11), 16, 1); R('#c08752', X + ((x * 5) % 16), Y, 1, 16);
       break;
     case '1': case '2': case '3': case '4': case '5': case '6': room(c); break;
+    case '9': case ';': case ',': room(c); break; // podłogi u babci Dorotki
     case '7': // różowy chodnik w korytarzu
       on(); R('#f28bb0', X, Y + 3, 16, 10); R('#ffb6cf', X, Y + 4, 16, 1); R('#d9709a', X, Y + 12, 16, 1);
       break;
-    case 'r': floor(); R('#9b5de5', X + 1, Y, 14, 16); R('#c39bf2', X + 3, Y + (y % 2 ? 2 : 6), 10, 2); break;
     case 'W':
       if (WALLISH.includes(below)) { R('#5b3a5e', X, Y, 16, 16); R('#6c4870', X, Y, 16, 2); }
       else wallFace();
@@ -269,8 +333,6 @@ export function drawTile(cx, c, x, y, X, Y) {
       R('#2a1a2e', X + 6, Y + 3, 1, 1); R('#2a1a2e', X + 9, Y + 3, 1, 1); R('#c0506a', X + 7, Y + 4, 2, 1);
       R('#c9a06a', X + 1, Y + 7, 14, 8); R('#e0bd86', X + 1, Y + 7, 14, 2);
       break;
-    case 'P': floor(); R('#b5653a', X + 4, Y + 10, 8, 6); R('#3fae5a', X + 2, Y + 1, 12, 10); R('#5fd07a', X + 4, Y + 2, 4, 4); break;
-    case 'L': floor(); R('#e5484d', X + 1, Y + 3, 14, 12); R('#ffd23f', X + 1, Y + 3, 14, 3); R('#3b82f6', X + 5, Y + 8, 6, 4); break;
     case 'g': grass(); break;
     case 'F': grass(); R('#fff6', X + 4, Y + 5, 2, 2); R('#ffd23f', X + 10, Y + 9, 2, 2); R('#ff7eb6', X + 6, Y + 11, 2, 2); break;
     case 'T': grass(); R('#7a4a2a', X + 6, Y + 10, 4, 6); R('#2f7d43', X + 1, Y + 1, 14, 11); R('#3f9a53', X + 3, Y + 2, 8, 5); R('#256836', X + 1, Y + 9, 14, 3); break;
@@ -299,7 +361,7 @@ export function drawTile(cx, c, x, y, X, Y) {
       if (x === 0) { R('#c9a86a', X + 5, Y + 5, 2, 6); } else { R('#c9a86a', X + 9, Y + 5, 2, 6); }
       break;
     case 'Z': { // zjeżdżalnia 2×3: lewa kolumna to drabinka, prawa to ślizg
-      grass();
+      ground();
       const c0 = blockCol('Z', x, y), r0 = blockRow('Z', x, y);
       if (r0 === 0) { // podest na górze, z czerwoną poręczą
         R('#8b5a34', X, Y + 9, 16, 7); R('#b5793f', X, Y + 4, 16, 5); R('#d9995a', X, Y + 4, 16, 2);
@@ -316,7 +378,7 @@ export function drawTile(cx, c, x, y, X, Y) {
       break;
     }
     case 'X': { // huśtawki 3×2: belka i słupki (siedziska rysuje js/rides.js)
-      grass();
+      ground();
       const c0 = blockCol('X', x, y), r0 = blockRow('X', x, y);
       if (c0 === 0) R('#6b4226', X, r0 ? Y : Y + 4, 3, r0 ? 14 : 12);
       if (c0 === 2) R('#6b4226', X + 13, r0 ? Y : Y + 4, 3, r0 ? 14 : 12);
@@ -324,7 +386,7 @@ export function drawTile(cx, c, x, y, X, Y) {
       break;
     }
     case 'K': { // karuzela 2×2: piaskowe kółko pod spodem (tarcza w js/rides.js)
-      grass();
+      ground();
       const ox = X - blockCol('K', x, y) * 16, oy = Y - blockRow('K', x, y) * 16;
       cx.save(); cx.beginPath(); cx.rect(X, Y, 16, 16); cx.clip();
       cx.fillStyle = '#c9a86a'; cx.beginPath(); cx.arc(ox + 16, oy + 18, 15, 0, Math.PI * 2); cx.fill();
@@ -333,12 +395,12 @@ export function drawTile(cx, c, x, y, X, Y) {
       break;
     }
     case 'R': // bujak na sprężynie (konika rysuje js/rides.js)
-      grass(); R('#0002', X + 3, Y + 14, 10, 2);
+      ground(); R('#0002', X + 3, Y + 14, 10, 2);
       R('#6b6f78', X + 5, Y + 13, 6, 3); R('#9aa1ad', X + 7, Y + 8, 2, 6);
       for (let i = 8; i < 14; i += 2) R('#c7ccd6', X + 6, Y + i, 4, 1);
       break;
     case 'V': // ważka: czop w środku bloku (deskę rysuje js/rides.js)
-      grass();
+      ground();
       if (blockCol('V', x, y) === 1) {
         R('#0002', X - 5, Y + 14, 10, 2);
         R('#6b6f78', X - 4, Y + 11, 8, 4); R('#9aa1ad', X - 1, Y + 6, 2, 6);
@@ -429,6 +491,132 @@ export function drawTile(cx, c, x, y, X, Y) {
       else { R('#5a606b', X + 8, Y, 7, 7); R('#8fd3ff', X + 9, Y + 1, 5, 3); R('#e5484d', X + 9, Y + 5, 2, 1); }
       break;
 
+    // ---------- ulica ----------
+    case 'ę': pave(); break;
+    case 'ó': pave(); break; // tu parkuje Opelek (auto rysuje js/render.js)
+    case '-': // jezdnia; między pasami ruchu przerywana linia
+      street();
+      if (tile(x, y + 1) === '-') R('#f4f4f4', X + 4, Y + 15, 8, 1);
+      if (tile(x, y - 1) === '-') R('#f4f4f4', X + 4, Y, 8, 1);
+      break;
+    case ':': // pasy
+      street();
+      for (let i = 1; i < 16; i += 5) R('#f4f4f4', X + i, Y, 3, 16);
+      break;
+    case '!': { // stolik z czerwonym telefonem; kiedy dzwoni, telefon się trzęsie, a słuchawka podskakuje
+      on();
+      R('#8b5a34', X + 1, Y + 8, 14, 3); R('#a46c40', X + 1, Y + 8, 14, 1);
+      R('#5a3a22', X + 2, Y + 11, 2, 5); R('#5a3a22', X + 12, Y + 11, 2, 5);
+      const ringing = G.S.q.babcia === 0 && G.clock % RING_EVERY < 1.1;
+      const j = ringing ? (Math.floor(G.clock * 24) % 2 ? 1 : -1) : 0, up = ringing ? 1 : 0;
+      R('#e5484d', X + 4 + j, Y + 3, 8, 5); R('#b8323a', X + 4 + j, Y + 7, 8, 1); R('#fff', X + 7 + j, Y + 4, 2, 2);
+      R('#b8323a', X + 3 - j, Y + 1 - up, 10, 2); R('#b8323a', X + 3 - j, Y + 2 - up, 2, 2); R('#b8323a', X + 11 - j, Y + 2 - up, 2, 2);
+      if (ringing) { // drrryń: kreseczki po bokach
+        R('#ffd23f', X, Y + 1, 1, 3); R('#ffd23f', X + 1, Y - 2, 1, 2);
+        R('#ffd23f', X + 15, Y + 1, 1, 3); R('#ffd23f', X + 14, Y - 2, 1, 2);
+      }
+      break;
+    }
+
+    // ---------- dom babci Dorotki z zewnątrz ----------
+    case 'Ą': babciaWall(); break;
+    case 'Ę': // niebieskie okno na piętrze
+      babciaWall();
+      R('#2f4fd8', X + 2, Y + 4, 12, 9); R('#2f4fd8', X + 3, Y + 3, 10, 11);
+      R('#4a7af0', X + 3, Y + 5, 4, 3); R('#9fd8ff', X + 4, Y + 5, 1, 1);
+      R('#1a2a7a', X + 7, Y + 3, 2, 11); R('#1a2a7a', X + 2, Y + 8, 12, 1);
+      break;
+    case 'Ó': // białe okno z łukiem na parterze
+      babciaWall();
+      R('#4a3a8a', X + 3, Y + 5, 10, 10); R('#4a3a8a', X + 4, Y + 3, 8, 2); R('#4a3a8a', X + 6, Y + 2, 4, 1);
+      R('#fff6ec', X + 4, Y + 5, 8, 9); R('#fff6ec', X + 5, Y + 4, 6, 1); R('#fff6ec', X + 7, Y + 3, 2, 1);
+      R('#4a3a8a', X + 7, Y + 3, 2, 11); R('#4a3a8a', X + 4, Y + 9, 8, 1);
+      break;
+    case 'Ł': // niebieskie drzwi z zieloną klamką
+      babciaWall();
+      R('#1f4fa8', X + 3, Y + 2, 10, 14); R('#3b82f6', X + 4, Y + 3, 8, 13);
+      R('#5f9cf8', X + 5, Y + 3, 1, 13); R('#5f9cf8', X + 9, Y + 3, 1, 13);
+      R('#3fae5a', X + 10, Y + 8, 2, 3);
+      break;
+    case 'Ś': // komin z pomarańczowym daszkiem
+      grass();
+      R('#f28c28', X + 3, Y, 10, 16); R('#ffc98a', X + 4, Y, 8, 16);
+      if (tile(x, y - 1) !== 'Ś') {
+        R('#c0441f', X + 2, Y, 12, 5); R('#e5603a', X + 3, Y + 1, 10, 3);
+        for (let i = 4; i < 13; i += 2) R('#c0441f', X + i, Y + 1, 1, 3);
+      }
+      break;
+    case '"': // niebieskie kwiatki babci
+      grass();
+      for (let i = 0; i < 4; i++) {
+        const a = X + 1 + i * 4, b = Y + 2 + (i % 2) * 3;
+        R('#3b5bd8', a, b, 2, 13 - (i % 2) * 3); R('#9fb8ff', a, b, 2, 2); R('#3fae5a', a + 1, Y + 12, 2, 4);
+      }
+      break;
+    // domek Uli
+    case 'Ż': uliWall(); break;
+    case 'Ź': uliWall(); R('#3f7d3f', X + 3, Y + 3, 10, 10); R('#c8e05a', X + 4, Y + 4, 8, 8); R('#3f7d3f', X + 7, Y + 4, 2, 8); R('#3f7d3f', X + 4, Y + 7, 8, 1); break;
+    case 'Ń': uliWall(); R('#3f7d3f', X + 3, Y + 2, 10, 14); R('#9ab83a', X + 4, Y + 3, 8, 13); R('#2f5f2f', X + 10, Y + 9, 2, 2); break;
+    case 'Ć': // różowy dach domku Uli
+      grass();
+      R('#f7a6d6', X, Y + 4, 16, 12); R('#ffc4e6', X, Y + 4, 16, 2); R('#e57fbf', X, Y + 13, 16, 3);
+      R('#ffffff', X + hash(x, y) + 2, Y + 8, 1, 1);
+      break;
+
+    // ---------- dom babci Dorotki w środku ----------
+    case 'r': case 'ź': rug(); break; // na ź stoi domek z poduszek (rysuje go js/render.js)
+    case 's': { // fioletowa kanapa, stoi przodem do telewizora (widać oparcie)
+      on();
+      const l = tile(x - 1, y) !== 's', r = tile(x + 1, y) !== 's';
+      R('#7a3fc0', X, Y + 3, 16, 11); R('#9b5de5', X, Y + 3, 16, 7);
+      R('#5a2a9a', X, Y + 10, 16, 5); R('#6b3fc8', X, Y + 10, 16, 1);
+      if (l) R('#5a2a9a', X, Y + 2, 3, 13);
+      if (r) R('#5a2a9a', X + 13, Y + 2, 3, 13);
+      if (!l) R('#7a3fc0', X, Y + 4, 1, 6);
+      break;
+    }
+    case '<': { // telewizor na fioletowej szafce: leci bajka o rudym kotku
+      on();
+      R('#7a3fc0', X + 1, Y + 9, 14, 6); R('#9b5de5', X + 1, Y + 9, 14, 2); R('#5a2a9a', X + 7, Y + 11, 2, 2);
+      R('#2a2a34', X + 1, Y - 3, 14, 12);
+      const k = Math.floor(G.clock * 2) % 3, d = k === 1 ? 1 : 0;
+      R(['#8fd3ff', '#ffd27a', '#b5f0a0'][k], X + 2, Y - 2, 12, 9);
+      R('#f0923a', X + 5 + d, Y + 1, 6, 4); R('#f0923a', X + 5 + d, Y, 1, 1); R('#f0923a', X + 10 + d, Y, 1, 1);
+      R('#2a1a2e', X + 6 + d, Y + 2, 1, 1); R('#2a1a2e', X + 9 + d, Y + 2, 1, 1);
+      break;
+    }
+    case '?': // szafa z ubraniami (drzwi otwarte)
+      on();
+      R('#7a4a2a', X + 1, Y - 5, 14, 20); R('#a46c40', X + 1, Y - 5, 14, 2);
+      R('#3a2420', X + 3, Y - 2, 10, 14); R('#c7ccd6', X + 3, Y - 2, 10, 1);
+      R('#2a2a34', X + 3, Y - 1, 3, 9); R('#e5484d', X + 6, Y - 1, 3, 10); R('#3b82f6', X + 9, Y - 1, 3, 8);
+      R('#5a3a22', X + 1, Y + 13, 14, 2);
+      break;
+    case '>': { // zielone łóżko 1×2: żółta rama, zielona kołdra w żółte kwiatki
+      on();
+      const top = tile(x, y - 1) !== '>';
+      R('#d9a520', X + 1, Y + (top ? 1 : 0), 14, top ? 15 : 14);
+      if (top) { R('#f2b632', X + 1, Y + 1, 14, 2); R('#ffffff', X + 3, Y + 4, 10, 6); }
+      const by = top ? 11 : 0;
+      R('#5aa84a', X + 2, Y + by, 12, (top ? 16 : 12) - by); R('#7ac06a', X + 2, Y + by, 12, 1);
+      for (const [a, b] of top ? [[5, 13]] : [[4, 3], [10, 6], [6, 9]]) R('#ffd23f', X + a, Y + b, 2, 2);
+      if (!top) R('#b8861a', X + 1, Y + 13, 14, 3);
+      break;
+    }
+    case '{': // kurtka na wieszaku w ścianie
+      wallFace();
+      R('#5a3a22', X + 6, Y + 2, 4, 1); R('#5a3a22', X + 7, Y + 1, 2, 3);
+      R('#2a2a34', X + 4, Y + 4, 8, 10); R('#2a2a34', X + 2, Y + 5, 2, 8); R('#2a2a34', X + 12, Y + 5, 2, 8);
+      R('#3a3a48', X + 5, Y + 3, 6, 2); R('#8a8f99', X + 8, Y + 5, 1, 9);
+      break;
+    case 'L': // czerwona skrzynia z zabawkami
+      on(); R('#e5484d', X + 1, Y + 5, 14, 10); R('#ffd23f', X + 1, Y + 5, 14, 2); R('#3b82f6', X + 5, Y + 9, 6, 3);
+      R('#3fae5a', X + 3, Y + 1, 4, 4); R('#ff9fc8', X + 9, Y + 2, 4, 3);
+      break;
+    case 'P': // zielony kwiatek w doniczce
+      on(); R('#b5653a', X + 4, Y + 10, 8, 6); R('#3fae5a', X + 2, Y + 1, 12, 10); R('#5fd07a', X + 4, Y + 2, 4, 4);
+      break;
+
     default:
       if (SHELVES[c]) { on(); shelf(cx, R, c, x, y, X, Y); break; }
       if (STOCK[c]) { on(); stockTile(cx, R, c, x, y, X, Y); break; }
@@ -513,4 +701,60 @@ function stockTile(cx, R, c, x, y, X, Y) {
   const wanted = st.item && G.S.q.zakupy === 1 && !G.S.inv[st.item];
   sign(cx, R, X, Y, ox, Y - 14, st.icon, st.col, wanted && Math.floor(G.clock * 3) % 2 ? '#ffd23f' : '#ffffff');
   cx.restore();
+}
+
+// OPELEK z boku (32×16, przodem w prawo); (X, Y) – lewy górny róg.
+// riders – głowy w oknach [tył, przód]: { h: włosy, s: skóra } albo null. spin – obrót kół.
+export function car(cx, X, Y, col, riders = [], spin = 0) {
+  const R = (c, a, b, w, h) => { cx.fillStyle = c; cx.fillRect(a, b, w, h); };
+  R('#0003', X + 2, Y + 14, 28, 2);
+  R(shade(col, 0.75), X + 7, Y + 1, 17, 1);                          // dach
+  R(col, X + 6, Y + 2, 19, 6); R(col, X + 1, Y + 7, 30, 6);          // kabina i karoseria
+  R('#ffffff55', X + 2, Y + 8, 28, 1); R(shade(col, 0.7), X + 1, Y + 12, 30, 1);
+  R('#bfe6f5', X + 8, Y + 3, 7, 4); R('#bfe6f5', X + 16, Y + 3, 7, 4); // szyby
+  riders.forEach((r, i) => {
+    if (!r) return;
+    const wx = X + (i ? 18 : 10);
+    R(r.h, wx, Y + 3, 4, 2); R(r.s, wx, Y + 5, 4, 2); R(r.h, wx + (i ? 3 : 0), Y + 5, 1, 2);
+  });
+  R(shade(col, 0.7), X + 15, Y + 7, 1, 5); R('#2a2a2a', X + 17, Y + 8, 2, 1); // drzwi i klamka
+  R('#fff6b0', X + 29, Y + 8, 2, 2); R('#c01818', X + 1, Y + 8, 1, 2);         // światła
+  R('#4a4a52', X, Y + 11, 3, 2); R('#4a4a52', X + 29, Y + 11, 3, 2);           // zderzaki
+  for (const wx of [X + 5, X + 21]) {                                          // koła
+    R('#1a1a1a', wx + 1, Y + 10, 4, 6); R('#1a1a1a', wx, Y + 11, 6, 4);
+    R('#c7ccd6', wx + 2, Y + 12, 2, 2);
+    R('#8a8f99', wx + (spin % 2 ? 2 : 3), Y + (spin % 2 ? 12 : 13), 1, 1);
+  }
+}
+
+// DOMEK Z PODUSZEK na dywanie (2×2 kafelki, ox, oy – lewy górny róg).
+// n – ile poduszek już leży, need – ile trzeba; gotowy domek ma kocyk na dachu i wejście.
+// peek – Helenka wygląda z domku: { hair, skin } albo null. t – zegar animacji.
+export function fortPic(cx, ox, oy, n, need, t, peek) {
+  const R = (c, a, b, w, h) => { cx.fillStyle = c; cx.fillRect(a, b, w, h); };
+  if (!n) { // puste miejsce: przerywana ramka (mruga na żółto, gdy Helenka niesie poduszki)
+    cx.fillStyle = G.S.inv.pillow && Math.floor(t * 3) % 2 ? '#ffd23f' : '#ffffff88';
+    for (let i = 2; i < 30; i += 4) { cx.fillRect(ox + i, oy + 3, 2, 1); cx.fillRect(ox + i, oy + 28, 2, 1); }
+    for (let i = 3; i < 28; i += 4) { cx.fillRect(ox + 2, oy + i, 1, 2); cx.fillRect(ox + 29, oy + i, 1, 2); }
+    return;
+  }
+  const done = n >= need;
+  // poduszka: kolor, cień na dole i jasny brzeg
+  const P = (col, a, b, w, h) => { R(shade(col, 0.78), a, b, w, h); R(col, a, b, w, h - 2); R('#ffffff66', a + 1, b + 1, w - 2, 1); };
+  if (n >= 1) P('#ffd23f', ox + 5, oy + 6, 22, 10);  // tylna ściana – żółta poduszka
+  if (done) { // ciemne wejście, a w nim może buzia Helenki
+    R('#2a1a3a', ox + 10, oy + 14, 12, 16);
+    if (peek) {
+      const b = Math.round(Math.sin(t * 6));
+      R(peek.hair, ox + 12, oy + 19 + b, 8, 4); R(peek.skin, ox + 13, oy + 22 + b, 6, 5);
+      R('#2a1a2e', ox + 14, oy + 24 + b, 1, 1); R('#2a1a2e', ox + 17, oy + 24 + b, 1, 1); R('#c0506a', ox + 15, oy + 26 + b, 2, 1);
+    }
+  }
+  if (n >= 2) P('#ff7eb6', ox + 1, oy + 10, 9, 20);  // lewa ściana – różowa
+  if (n >= 3) P('#4aa3f0', ox + 22, oy + 10, 9, 20); // prawa ściana – niebieska
+  if (done) { // fioletowy kocyk w gwiazdki na dachu
+    R('#8a5cf0', ox, oy + 1, 32, 12); R('#a985f5', ox, oy + 1, 32, 2);
+    for (let i = 0; i < 32; i += 4) R('#8a5cf0', ox + i, oy + 13, 2, 2);
+    for (const [a, b] of [[4, 5], [12, 8], [20, 4], [27, 9]]) R('#ffd23f', ox + a, oy + b, 2, 2);
+  }
 }
