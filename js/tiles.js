@@ -498,10 +498,12 @@ export function drawTile(cx, c, x, y, X, Y) {
       if (tile(x, y + 1) === '-') R('#f4f4f4', X + 4, Y + 15, 8, 1);
       if (tile(x, y - 1) === '-') R('#f4f4f4', X + 4, Y, 8, 1);
       break;
-    case ':': // pasy
+    case ':': { // pasy: poziome białe paski w poprzek przejścia, ciągłe przez sąsiednie kafelki pasów
       street();
-      for (let i = 1; i < 16; i += 5) R('#f4f4f4', X + i, Y, 3, 16);
+      const l = tile(x - 1, y) === ':' ? 0 : 2, r = tile(x + 1, y) === ':' ? 0 : 2;
+      for (let i = 2; i < 16; i += 8) R('#f4f4f4', X + l, Y + i, 16 - l - r, 4);
       break;
+    }
     case '!': { // stolik z czerwonym telefonem; kiedy dzwoni, telefon się trzęsie, a słuchawka podskakuje
       on();
       R('#8b5a34', X + 1, Y + 8, 14, 3); R('#a46c40', X + 1, Y + 8, 14, 1);
