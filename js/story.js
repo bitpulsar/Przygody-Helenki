@@ -7,7 +7,7 @@ import {
 import { TOTAL_STARS, FLOWERS_NEEDED, NAMES, SHELVES, STOCK, TOWELS, KIDS, LIKE_MAX, OREO_PACK, FORT_NEED } from './data/items.js';
 import { DOORS, TATA, OPELEK, WASH_MAP, SCHOOL } from './data/maps.js';
 import { TOYS } from './data/rides.js';
-import { lines, TOAST } from './data/dialogs.js';
+import { lines, TOAST, STAR_HINT } from './data/dialogs.js';
 import { say, hud, toast, ending, vars } from './ui.js';
 import { beep, jingle, ring, honk, engine } from './audio.js';
 import { duckMusic } from './music.js';
@@ -134,7 +134,10 @@ export function talk(npc) {
 
     // Mama i tata przyjechali z Helenką do babci.
     case 'mamaB': say(L(S.q.babcia >= 5 ? 'mamaBabciaBye' : 'mamaBabcia')); break;
-    case 'tataB': say(L(S.q.babcia >= 5 ? 'tataBabciaBye' : 'tataBabcia')); break;
+    case 'tataB':
+      if (S.q.babcia >= 5 && waitForStars('starsLeftTata')) break;
+      say(L(S.q.babcia >= 5 ? 'tataBabciaBye' : 'tataBabcia'));
+      break;
 
     // PRZEDSZKOLE NR 14
     // Pani Joanna: kredki → rysunek malinki przy stoliku. Rysunek przypina na tablicy pani Agnieszka.
@@ -178,7 +181,7 @@ export function talk(npc) {
     case 'mamaP':
       if (S.q.przedszkole === 3) { S.q.przedszkole = 4; jingle(); say(L('mamaPickup'), hud); }
       break;
-    case 'mamaA': say(L('mamaCar')); break;
+    case 'mamaA': if (!waitForStars('starsLeftMama')) say(L('mamaCar')); break;
 
     // Ulubiona pani z Aldika: towar na regały. W nagrodę bierze Helenkę na ręce i daje kupon na Reoreo.
     case 'sprzedawczyni':
@@ -519,7 +522,10 @@ export function car() {
   if (!sp) return;
   beep(440, 0.08, 'triangle');
   if (S.map === SCHOOL.map) { // pod przedszkolem
-    if (p === 4) return say(L('carPickup'), () => startDrive(sp, sp.to, 'mama'));
+    if (p === 4) {
+      if (waitForStars('starsLeftMama')) return;
+      return say(L('carPickup'), () => startDrive(sp, sp.to, 'mama'));
+    }
     if (p === 3) return say(L('carMama'));
     return say(L(tataLeaving() ? 'carLeave' : 'carGone'));
   }
@@ -529,10 +535,29 @@ export function car() {
     return say(L(q === 0 ? 'carHome' : 'carRest'));
   }
   if (q < 5) return say(L('carWait'));
+  if (waitForStars('starsLeftTata')) return;
   say(L('carBack'), () => { S.night = true; startDrive(sp, sp.to, 'tata'); });
 }
 // Tata jeszcze nie odjechał spod przedszkola (wraca do Opelka albo właśnie odjeżdża).
 const tataLeaving = () => !!G.S.escort || !!G.S.drive;
+
+// Mapy, na których leżą jeszcze gwiazdki tu, skąd Opelek ma odjechać: na tej mapie i na mapach
+// połączonych z nią drzwiami (przedszkole z parterem i piętrem, ogródek babci z jej domem).
+function starMapsLeft() {
+  const S = G.S, maps = new Set([S.map]);
+  for (const m of maps) for (const d of DOORS) if (d.map === m) maps.add(d.to); // Set dopisuje w trakcie pętli
+  return [...new Set(S.items.filter(i => !i.got && i.t === 'star' && maps.has(i.m)).map(i => i.m))];
+}
+
+// Do przedszkola i do babci już się nie wraca, więc Opelek nie odjedzie bez wszystkich gwiazdek.
+// Mama albo tata (rozmowa key) mówią wtedy, gdzie jeszcze szukać. Zwraca true, kiedy trzeba poczekać.
+function waitForStars(key) {
+  const left = starMapsLeft();
+  if (!left.length) return false;
+  const [first, ...rest] = L(key);
+  say([first, ...left.map(m => [first[0], STAR_HINT[m]]), ...rest]);
+  return true;
+}
 
 // Opelek odjeżdża z miejsca sp na mapę `to`; driver – kto prowadzi (tata albo mama).
 function startDrive(sp, to, driver) {

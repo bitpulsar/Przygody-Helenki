@@ -92,6 +92,10 @@ js/
   dla maluszków na leżaczkach `ù` w sali babci Dorotki (leżaczków musi być tyle, ile przytulanek).
   Po obu zadaniach do szatni przychodzi mama i razem wracają Opelkiem do domu. Postać z `school: [etapy]`
   w `NPCS` widać tylko na tych etapach wyprawy (`q.przedszkole`).
+- **Gwiazdki w przedszkolu i u babci:** tam się nie wraca, więc Opelek nie odjedzie, dopóki leży tam
+  gwiazdka (na mapie z autem albo połączonej z nią drzwiami). Mama albo tata podpowiadają wtedy, gdzie szukać:
+  tekst dla każdej takiej mapy jest w `STAR_HINT` (`js/data/dialogs.js`). Nowa gwiazdka na nowej mapie
+  przedszkola albo babci potrzebuje tam wpisu.
 - **Ulica:** chodnik `ę`, jezdnia `-` i pasy `:`. Przez jezdnię przechodzi się tylko po pasach.
 - **Ręcznik w łazience:** dopisz znak w `TOWELS` (`js/data/items.js`), postaw go w ścianie nad łazienką
   i dopisz znak do `SOLID`. Tylko ręcznik z `mine: true` wyciera Helenkę po kąpieli.

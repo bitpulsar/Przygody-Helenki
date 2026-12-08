@@ -185,6 +185,16 @@ export const T = {
     ['MAMA', 'BRAWO! TO CHODŹMY. OPELEK CZEKA PRZED PRZEDSZKOLEM.'],
   ],
   mamaCar: [['MAMA', 'WSIADAJ DO OPELKA, KOCHANIE. WRACAMY DO DOMU!']],
+  // Opelek nie odjeżdża, dopóki leży tu jeszcze gwiazdka: do przedszkola i do babci już się nie wraca.
+  // Między pierwszy a drugi wiersz gra wstawia podpowiedzi z STAR_HINT (niżej), gdzie szukać.
+  starsLeftMama: [
+    ['MAMA', 'POCZEKAJ, {name}! NIE ZEBRAŁAŚ JESZCZE WSZYSTKICH GWIAZDEK W PRZEDSZKOLU.'],
+    ['MAMA', 'POSZUKAJ ICH. JA POCZEKAM PRZY OPELKU.'],
+  ],
+  starsLeftTata: [
+    ['TATA', 'POCZEKAJ, {name}! NIE ZEBRAŁAŚ JESZCZE WSZYSTKICH GWIAZDEK U BABCI.'],
+    ['TATA', 'POSZUKAJ ICH. MY POCZEKAMY PRZY OPELKU.'],
+  ],
   homeSchool: [
     ['', 'WRÓCIŁAŚ Z MAMĄ Z PRZEDSZKOLA.'],
     ['MAMA', 'ALE BYŁ DZIEŃ! TERAZ CZAS NA NOWE PRZYGODY.'],
@@ -254,10 +264,10 @@ export const T = {
   ],
   napAsleep: [['', 'CIII… MALUSZEK ŚPI I PRZYTULA SWOJĄ PRZYTULANKĘ.']],
   kolezanka: [
-    ['KOLEŻANKA Z MALINEK', 'CZEŚĆ, {name}! DZIŚ RYSUJEMY MALINKI.'],
-    ['KOLEŻANKA Z MALINEK', 'BO NASZA GRUPA TO PRZECIEŻ MALINKI!'],
+    ['KORNELIA', 'CZEŚĆ, {name}! DZIŚ RYSUJEMY MALINKI.'],
+    ['KORNELIA', 'BO NASZA GRUPA TO PRZECIEŻ MALINKI!'],
   ],
-  kolega: [['KOLEGA Z MALINEK', 'ZA PRZEDSZKOLEM JEST PLAC ZABAW. MA ZJEŻDŻALNIĘ I HUŚTAWKI!']],
+  kolega: [['NATAN', 'ZA PRZEDSZKOLEM JEST PLAC ZABAW. MA ZJEŻDŻALNIĘ I HUŚTAWKI!']],
   swietlik: [
     ['KOLEŻANKA ZE ŚWIETLIKÓW', 'CZEŚĆ! JESTEM ZE ŚWIETLIKÓW. NASZA SALA JEST OBOK WASZEJ.'],
     ['KOLEŻANKA ZE ŚWIETLIKÓW', 'ŚWIETLIKI ŚWIECĄ W NOCY JAK MAŁE LATARKI!'],
@@ -559,6 +569,15 @@ export const T = {
 export const COUNTER = {
   stars: 'ZEBRANE: {stars} Z {total}',
   starToast: 'GWIAZDKA! ZEBRANE: {stars} Z {total}',
+};
+
+// Podpowiedź, gdzie leży jeszcze gwiazdka (mapa → tekst); do rozmów starsLeftMama i starsLeftTata.
+export const STAR_HINT = {
+  przedszkole: 'ZAJRZYJ JESZCZE NA PLAC ZABAW ZA PRZEDSZKOLEM.',
+  przedszkoleParter: 'ZAJRZYJ JESZCZE NA PARTER, KOŁO SZATNI I SCHODÓW.',
+  przedszkolePietro: 'ZAJRZYJ JESZCZE NA PIĘTRO, DO WSZYSTKICH SAL.',
+  babcia: 'ZAJRZYJ JESZCZE DO OGRÓDKA I NA DRUGĄ STRONĘ ULICY.',
+  babciaDom: 'ZAJRZYJ JESZCZE DO WSZYSTKICH POKOI W DOMU BABCI.',
 };
 
 // Krótkie komunikaty na ekranie (znikają same).
