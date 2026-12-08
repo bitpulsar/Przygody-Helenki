@@ -1,6 +1,6 @@
 // PRZEDMIOTY do zebrania: [mapa, x, y, typ]
 // Typy: star, flower, ball, key, cookie, shovel, milk, banana,
-//       bread, cheese, carrot, juice, lollipop, pillow (grafika w js/sprites.js → ITEM)
+//       bread, cheese, carrot, juice, lollipop, pillow, crayon, plush (grafika w js/sprites.js → ITEM)
 export const ITEMS = [
   ['pietro', 3, 6, 'star'],
   ['pietro', 19, 7, 'star'],
@@ -37,9 +37,22 @@ export const ITEMS = [
   ['babciaDom', 12, 3, 'pillow'],
   ['babciaDom', 21, 10, 'pillow'],
   ['babciaDom', 9, 13, 'pillow'],
+  // przedszkole nr 14: gwiazdki, kredki dla pani Joanny (tyle, ile CRAYON_NEED)
+  // i przytulanki maluszków babci Dorotki (tyle, ile PLUSH_NEED – i tyle leżaczków ù na piętrze)
+  ['przedszkole', 22, 3, 'star'],
+  ['przedszkoleParter', 1, 3, 'star'],
+  ['przedszkolePietro', 5, 2, 'star'],
+  ['przedszkoleParter', 16, 3, 'crayon'],
+  ['przedszkolePietro', 2, 4, 'crayon'],
+  ['przedszkolePietro', 16, 6, 'crayon'],
+  ['przedszkolePietro', 14, 8, 'crayon'],
+  ['przedszkole', 6, 6, 'plush'],
+  ['przedszkole', 18, 4, 'plush'],
+  ['przedszkoleParter', 1, 9, 'plush'],
 ];
 
 // POSTACIE: id musi pasować do obsługi w js/story.js
+// school: [etapy] – postać jest widoczna tylko na tych etapach wyprawy do przedszkola (q.przedszkole).
 export const NPCS = [
   { map: 'pietro', x: 17, y: 3, id: 'mama' },
   { map: 'house',  x: 6, y: 3, id: 'cat' },
@@ -53,6 +66,17 @@ export const NPCS = [
   { map: 'babciaDom', x: 2, y: 11, id: 'wiciu' },
   { map: 'babciaDom', x: 7, y: 4, id: 'mamaB' },
   { map: 'babciaDom', x: 17, y: 10, id: 'tataB' },
+  // przedszkole nr 14: pani dyrektor, panie z Malinek, dzieci, babcia Dorotka w pracy,
+  // a po południu mama – najpierw w szatni, potem przy Opelku
+  { map: 'przedszkoleParter', x: 5, y: 8, id: 'dyrektor' },
+  { map: 'przedszkoleParter', x: 11, y: 3, id: 'mamaP', school: [3] },
+  { map: 'przedszkole', x: 7, y: 16, id: 'mamaA', school: [4] },
+  { map: 'przedszkolePietro', x: 8, y: 3, id: 'joanna' },
+  { map: 'przedszkolePietro', x: 15, y: 5, id: 'agnieszka' },
+  { map: 'przedszkolePietro', x: 13, y: 3, id: 'kolezanka' },
+  { map: 'przedszkolePietro', x: 7, y: 5, id: 'kolega' },
+  { map: 'przedszkolePietro', x: 4, y: 3, id: 'swietlik' },
+  { map: 'przedszkolePietro', x: 23, y: 2, id: 'babciaP' },
 ];
 
 // Nazwy przedmiotów wyświetlane w plecaku i komunikatach.
@@ -77,6 +101,9 @@ export const NAMES = {
   lens: 'SZKIEŁKO DO TELESKOPU',
   skymap: 'MAPA NIEBA',
   pillow: 'PODUSZKA',
+  crayon: 'KREDKA',
+  plush: 'PRZYTULANKA',
+  drawing: 'RYSUNEK MALINKI',
 };
 
 // KOSZE Z OWOCAMI I LODÓWKA Z MLEKIEM w sklepie Aldik: kafelek mapy → towar.
@@ -127,8 +154,12 @@ export const OREO_PACK = Object.keys(KIDS).length * (LIKE_MAX - 1);
 export const FLOWERS_NEEDED = 3;
 // Ile poduszek trzeba ułożyć na dywanie u babci, żeby powstał domek z poduszek.
 export const FORT_NEED = 4;
+// Przedszkole: ile kredek trzeba znaleźć dla pani Joanny i ile przytulanek dla maluszków
+// babci Dorotki – tyle, ile leży ich w ITEMS.
+export const CRAYON_NEED = ITEMS.filter(i => i[3] === 'crayon').length;
+export const PLUSH_NEED = ITEMS.filter(i => i[3] === 'plush').length;
 // Gwiazdki dawane w nagrodę, nie leżące na mapie:
 // Gacek, Zuzia, Gargamel, wypróbowanie wszystkich zabawek na placu, zakupy dla mamy, wieczorna kąpiel,
-// domek z poduszek i obiad u babci Dorotki.
-export const REWARD_STARS = 8;
+// domek z poduszek, obiad u babci Dorotki, rysunek malinki w przedszkolu i uśpione maluszki.
+export const REWARD_STARS = 10;
 export const TOTAL_STARS = ITEMS.filter(i => i[3] === 'star').length + REWARD_STARS;

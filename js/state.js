@@ -1,6 +1,6 @@
 // Stan gry współdzielony przez wszystkie moduły.
-import { MAPS, SOLID, START } from './data/maps.js';
-import { ITEMS, NPCS, KIDS, LIKE_MAX } from './data/items.js';
+import { MAPS, SOLID, START, SCHOOL } from './data/maps.js';
+import { ITEMS, NPCS, KIDS, LIKE_MAX, CRAYON_NEED, PLUSH_NEED } from './data/items.js';
 import { OPT } from './sprites.js';
 import { SAVE_KEY, DEFAULT_NAME } from './config.js';
 
@@ -38,6 +38,7 @@ export function fresh() {
     inv: {
       flower: 0, ball: 0, key: 0, cookie: 0, shovel: 0, telescope: 0, banana: 0, milk: 0, coin: 0, bag: 0,
       bread: 0, cheese: 0, carrot: 0, juice: 0, lollipop: 0, coupon: 0, oreo: 0, lens: 0, skymap: 0, pillow: 0,
+      crayon: 0, plush: 0, drawing: 0,
     },
     // zakupy: 0 brak, 1 lista, 2 zapłacone, 3 oddane
     // mycie: 0 brak, 1 trzeba się wykąpać, 2 umyta, ale mokra, 3 wytarta, 4 pokazała się mamie
@@ -45,7 +46,14 @@ export function fresh() {
     // tata: 0 śpi, 1 woła Helenkę do korytarza, 2 powiedział, żeby przed kąpielą zawiesiła plecak
     // babcia: 0 dzwoni telefon, 1 zaproszenie (jedź Opelkiem), 2 u babci (przywitaj się),
     //         3 domek z poduszek, 4 obiad, 5 wracamy Opelkiem, 6 po powrocie do domu
-    q: { mama: 0, cat: 0, dog: 0, zuzia: 0, chest: 0, zakupy: 0, mycie: 0, sprzedawczyni: 0, tata: 0, babcia: 0 },
+    // przedszkole: 0 jedź z tatą Opelkiem, 1 tata odprowadza pod drzwi, 2 w przedszkolu,
+    //              3 mama czeka w szatni, 4 mama czeka przy Opelku, 5 po powrocie do domu
+    // malinki (pani Joanna i pani Agnieszka): 0 brak, 1 kredki, 2 rysowanie, 3 rysunek w plecaku, 4 na tablicy
+    // maluszki (babcia Dorotka w przedszkolu): 0 brak, 1 przytulanki dla maluszków, 2 wszystkie śpią
+    q: {
+      mama: 0, cat: 0, dog: 0, zuzia: 0, chest: 0, zakupy: 0, mycie: 0, sprzedawczyni: 0, tata: 0, babcia: 0,
+      przedszkole: 0, malinki: 0, maluszki: 0,
+    },
     shelf: {},         // produkty odłożone na regały w Aldiku
     like: Object.fromEntries(Object.keys(KIDS).map(k => [k, 0])), // sympatia dzieci: 0 nieznane, 1–3
     hug: null,         // pani z Aldika trzyma Helenkę na rękach
@@ -63,6 +71,9 @@ export function fresh() {
     fort: 0,           // ile poduszek leży już na dywanie u babci (domek z poduszek)
     inFort: null,      // Helenka siedzi w domku z poduszek (animacja)
     lunch: null,       // Helenka je obiad u babci (animacja)
+    escort: null,      // tata odprowadza Helenkę spod Opelka pod drzwi przedszkola (i wraca do auta)
+    draw: null,        // Helenka rysuje malinkę przy stoliku w przedszkolu (animacja)
+    naps: {},          // leżaczki maluszków, które dostały przytulankę i śpią ("x,y" → true)
     items: ITEMS.map(([m, x, y, t]) => ({ m, x, y, t, got: false })),
     open: false,
     ride: null,        // zabawka, na której właśnie jest Helenka
@@ -79,7 +90,18 @@ export function tile(x, y) {
   return y < 0 || y >= m.length || x < 0 || x >= m[0].length ? '#' : m[y][x];
 }
 // Gargamela nie ma już w parku, kiedy chodzi za Helenką.
-export const npcHidden = n => n.id === 'dog' && G.S.q.dog === 2;
+// Postać z `school` jest widoczna tylko na tych etapach wyprawy do przedszkola.
+export const npcHidden = n => (n.id === 'dog' && G.S.q.dog === 2)
+  || (n.school && !n.school.includes(G.S.q.przedszkole));
+// Przedszkole: wszystkie kredki zebrane, wszystkie maluszki śpią.
+export const allCrayons = () => G.S.inv.crayon >= CRAYON_NEED;
+export const allNaps = () => Object.keys(G.S.naps).length >= PLUSH_NEED;
+// Opelek stoi na swoim miejscu. Pod przedszkolem tylko wtedy, gdy przywiózł Helenkę (zanim tata odjedzie)
+// albo przyjechała nim mama.
+export function carParked(m) {
+  const S = G.S, p = S.q.przedszkole;
+  return m !== SCHOOL.map || !!S.drive || !!S.escort || p === 1 || p === 3 || p === 4;
+}
 // W nocy mama nie daje zadań, z którymi trzeba wyjść z domu (kwiatki, zakupy).
 export const mamaSleeps = () => G.S.q.mama === 0 || (G.S.q.mama === 2 && G.S.q.zakupy === 0);
 // Wykrzyknik nad postacią: czeka na nią jakieś zadanie.
@@ -94,6 +116,11 @@ export function npcWaiting(n) {
   if (n.id === 'mama' && q.mama === 2)
     return q.zakupy === 0 || q.zakupy === 2 || (q.zakupy === 3 && (q.mycie === 0 || q.mycie === 3));
   if (n.id === 'kasjerka') return q.zakupy === 1 || S.inv.coupon > 0;
+  // przedszkole
+  if (n.id === 'joanna') return q.malinki === 0 || (q.malinki === 1 && allCrayons());
+  if (n.id === 'agnieszka') return q.malinki === 3;
+  if (n.id === 'babciaP') return q.maluszki === 0 || (q.maluszki === 1 && allNaps());
+  if (n.id === 'mamaP') return q.przedszkole === 3;
   return n.id in q && q[n.id] < 2;
 }
 export const npcAt = (x, y) =>

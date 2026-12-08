@@ -6,13 +6,16 @@
 // {dept} i {item} – dział i produkt regału, przy którym stoi Helenka,
 // {stock} – towar w koszu albo lodówce, przy której stoi Helenka,
 // {color} i {owner} – kolor ręcznika, przy którym stoi Helenka, i czyj on jest,
-// {fort} – poduszki ułożone na dywanie u babci, {fortneed} – ile ich trzeba na domek z poduszek.
+// {fort} – poduszki ułożone na dywanie u babci, {fortneed} – ile ich trzeba na domek z poduszek,
+// {crayons} i {crayonneed} – kredki dla pani Joanny w przedszkolu (zebrane i potrzebne),
+// {naps} i {plushneed} – maluszki, które już śpią, i ile jest przytulanek (i maluszków).
 // Zmienne działają też w imieniu mówiącego, np. ['{name}', '…'] – mówi sama bohaterka.
 export const T = {
   intro: [
     ['', 'CZEŚĆ, {name}! DZIŚ JEST DZIEŃ WIELKICH PRZYGÓD.'],
     ['', 'BUDZISZ SIĘ W SYPIALNI. SCHODY PROWADZĄ NA GÓRĘ DO KUCHNI I NA DÓŁ DO PIWNICY.'],
     ['', 'ROZEJRZYJ SIĘ PO DOMU. MOŻE KTOŚ POTRZEBUJE POMOCY? WYKRZYKNIK POKAZUJE, Z KIM WARTO POROZMAWIAĆ.'],
+    ['', 'DZIŚ TATA ZAWIEZIE CIĘ OPELKIEM DO PRZEDSZKOLA. OPELEK STOI PRZED DOMEM.'],
     ['', 'PODEJDŹ TEŻ DO RÓŻNYCH RZECZY W DOMU I DO ZABAWEK NA PLACU. ZOBACZYSZ, CO SIĘ STANIE!'],
     ['', 'SŁYSZYSZ? W KORYTARZU DZWONI TELEFON. KTO TO MOŻE BYĆ?'],
   ],
@@ -146,6 +149,118 @@ export const T = {
     ['', 'DZIEŃ DOBRY, {name}! WYSPAŁAŚ SIĘ?'],
     ['', 'DOKOŃCZ PRZYGODY: ZBIERZ WSZYSTKIE GWIAZDKI I SPÓJRZ PRZEZ TELESKOP W NIEBO.'],
     ['', 'PLECAK CZEKA NA WIESZAKU W KORYTARZU.'],
+  ],
+
+  // PRZEDSZKOLE NR 14: tata przywozi Opelkiem i odprowadza pod drzwi, odbiera mama.
+  carSchool: [
+    ['', 'TATA JUŻ CZEKA PRZY OPELKU. WSIADASZ I ZAPINASZ PASY. KLIK!'],
+    ['TATA', 'JEDZIEMY DO PRZEDSZKOLA! BRUM, BRUM!'],
+  ],
+  carSchoolFirst: [['TATA', 'DO BABCI DOROTKI POJEDZIEMY PO PRZEDSZKOLU.']],
+  arriveSchool: [
+    ['', 'JESTEŚCIE POD PRZEDSZKOLEM NR 14!'],
+    ['', 'TATA BIERZE CIĘ ZA RĄCZKĘ I ODPROWADZA POD DRZWI.'],
+  ],
+  tataBye: [
+    ['TATA', 'MIŁEGO DNIA, CÓRECZKO! BAW SIĘ DOBRZE.'],
+    ['TATA', 'PO POŁUDNIU ODBIERZE CIĘ MAMA. PA, PA!'],
+    ['{name}', 'PA, PA, TATUSIU!'],
+    ['', 'SALA MALINEK JEST NA PIĘTRZE. WEJDŹ DO ŚRODKA!'],
+  ],
+  carLeave: [['', 'TATA JEDZIE DO PRACY. PA, PA!']],
+  carGone: [['', 'TU STAŁ OPELEK. PO POŁUDNIU PRZYJEDZIE NIM MAMA.']],
+  carMama: [['', 'TO NASZ OPELEK! MAMA JUŻ PRZYJECHAŁA. CZEKA NA CIEBIE W SZATNI.']],
+  carPickup: [
+    ['', 'WSIADASZ Z MAMĄ DO OPELKA I ZAPINASZ PASY. KLIK!'],
+    ['MAMA', 'WRACAMY DO DOMU! BRUM, BRUM!'],
+  ],
+  mamaCame: [
+    ['', 'DZYŃ, DZYŃ! KTOŚ DZWONI DO DRZWI PRZEDSZKOLA…'],
+    ['PANI DYREKTOR WOŁA', '{name}! PRZYSZŁA PO CIEBIE MAMA. CZEKA W SZATNI NA DOLE!'],
+  ],
+  mamaPickup: [
+    ['MAMA', 'CZEŚĆ, CÓRECZKO! PRZYJECHAŁAM PO CIEBIE.'],
+    ['MAMA', 'JAK BYŁO W PRZEDSZKOLU?'],
+    ['{name}', 'SUPER! NARYSOWAŁAM MALINKĘ I UŚPIŁAM MALUSZKI BABCI DOROTKI!'],
+    ['MAMA', 'BRAWO! TO CHODŹMY. OPELEK CZEKA PRZED PRZEDSZKOLEM.'],
+  ],
+  mamaCar: [['MAMA', 'WSIADAJ DO OPELKA, KOCHANIE. WRACAMY DO DOMU!']],
+  homeSchool: [
+    ['', 'WRÓCIŁAŚ Z MAMĄ Z PRZEDSZKOLA.'],
+    ['MAMA', 'ALE BYŁ DZIEŃ! TERAZ CZAS NA NOWE PRZYGODY.'],
+  ],
+  dyrektor: [
+    ['PANI DYREKTOR', 'DZIEŃ DOBRY, {name}! WITAJ W PRZEDSZKOLU NR 14.'],
+    ['PANI DYREKTOR', 'SALA MALINEK JEST NA PIĘTRZE. PROWADZĄ DO NIEJ SCHODY PO LEWEJ STRONIE SZATNI.'],
+    ['PANI DYREKTOR', 'A BABCIA DOROTKA PRACUJE W SALI W GŁĘBI HOLU NA PIĘTRZE. TAM IDZIE SIĘ SCHODAMI PO PRAWEJ.'],
+  ],
+  dyrektorMama: [['PANI DYREKTOR', 'TWOJA MAMA CZEKA W SZATNI, {name}!']],
+  // Pani Joanna i pani Agnieszka z grupy Malinki: kredki, rysunek malinki i tablica.
+  joannaStart: [
+    ['PANI JOANNA', 'DZIEŃ DOBRY, {name}! WITAJ W SALI MALINEK.'],
+    ['PANI JOANNA', 'DZIŚ KAŻDA MALINKA NARYSUJE… MALINKĘ!'],
+    ['PANI JOANNA', 'ALE KTOŚ ROZSYPAŁ NASZE KREDKI. POSZUKASZ {crayonneed} KREDEK?'],
+    ['PANI JOANNA', 'ZAJRZYJ DO SAL NA PIĘTRZE, NA KORYTARZ I DO SZATNI NA DOLE.'],
+  ],
+  joannaProgress: [['PANI JOANNA', 'MASZ JUŻ {crayons} Z {crayonneed} KREDEK. SZUKAJ DALEJ!']],
+  joannaCrayons: [
+    ['PANI JOANNA', 'WSZYSTKIE NASZE KREDKI! DZIĘKUJĘ, {name}.'],
+    ['PANI JOANNA', 'TERAZ USIĄDŹ PRZY STOLIKU I NARYSUJ MALINKĘ.'],
+  ],
+  joannaDraw: [['PANI JOANNA', 'KARTKA CZEKA NA STOLIKU. NARYSUJ MALINKĘ!']],
+  joannaShow: [['PANI JOANNA', 'PIĘKNA MALINKA! POKAŻ JĄ PANI AGNIESZCE.']],
+  joannaAfter: [['PANI JOANNA', 'TWOJA MALINKA JEST NAJPIĘKNIEJSZA NA TABLICY!']],
+  agnieszkaHello: [['PANI AGNIESZKA', 'CZEŚĆ, {name}! PANI JOANNA MA DLA CIEBIE ZADANIE.']],
+  agnieszkaWait: [['PANI AGNIESZKA', 'JUŻ NIE MOGĘ SIĘ DOCZEKAĆ TWOJEGO RYSUNKU!']],
+  agnieszkaHang: [
+    ['PANI AGNIESZKA', 'OJEJ, JAKA PIĘKNA MALINKA!'],
+    ['', 'PANI AGNIESZKA PRZYPINA TWÓJ RYSUNEK NA TABLICY.'],
+    ['PANI AGNIESZKA', 'BRAWO, {name}! ZA PIĘKNY RYSUNEK DOSTAJESZ GWIAZDKĘ!'],
+  ],
+  agnieszkaAfter: [['PANI AGNIESZKA', 'PO ZAJĘCIACH IDZIEMY NA PLAC ZABAW ZA PRZEDSZKOLEM!']],
+  table: [['', 'MAŁY STOLIK I KOLOROWE KRZESEŁKA. TU MALINKI RYSUJĄ I JEDZĄ ŚNIADANIE.']],
+  tableDone: [['', 'TWÓJ RYSUNEK MALINKI JEST JUŻ GOTOWY!']],
+  drawDone: [
+    ['', 'RYSUJESZ CZERWONĄ KREDKĄ: KÓŁECZKO, KÓŁECZKO, KÓŁECZKO…'],
+    ['', 'GOTOWE! NARYSOWAŁAŚ PIĘKNĄ MALINKĘ.'],
+    ['', 'ZANIEŚ RYSUNEK PANI AGNIESZCE.'],
+  ],
+  // Babcia Dorotka w przedszkolu: maluszki (trzylatki) nie mogą zasnąć bez przytulanek.
+  babciaPHello: [
+    ['BABCIA DOROTKA', 'CZEŚĆ, {name}! TO MOJA SALA. PRACUJĘ TU Z MALUSZKAMI – TRZYLATKAMI.'],
+    ['BABCIA DOROTKA', 'CZAS NA LEŻAKOWANIE, ALE MALUSZKI NIE MOGĄ ZASNĄĆ.'],
+    ['BABCIA DOROTKA', 'ZGUBIŁY SWOJE PRZYTULANKI! CHYBA NA PLACU ZABAW I U PANI DYREKTOR.'],
+    ['BABCIA DOROTKA', 'ZNAJDŹ {plushneed} PRZYTULANKI I DAJ JE MALUSZKOM NA LEŻACZKACH.'],
+  ],
+  babciaPProgress: [['BABCIA DOROTKA', 'ŚPI JUŻ {naps} Z {plushneed} MALUSZKÓW. CIII…']],
+  babciaPDone: [
+    ['BABCIA DOROTKA', 'WSZYSTKIE MALUSZKI ŚPIĄ. DZIĘKUJĘ, KOCHANIE!'],
+    ['', 'BABCIA DOROTKA MOCNO CIĘ PRZYTULA.'],
+    ['BABCIA DOROTKA', 'ZA POMOC DOSTAJESZ GWIAZDKĘ!'],
+  ],
+  babciaPAfter: [['BABCIA DOROTKA', 'CIII… MALUSZKI ŚPIĄ.']],
+  babciaPLunch: [
+    ['BABCIA DOROTKA', 'CIII… MALUSZKI ŚPIĄ.'],
+    ['BABCIA DOROTKA', 'PO PRACY CZEKAM NA WAS Z OBIADEM!'],
+  ],
+  napGive: [
+    ['', 'DAJESZ MALUSZKOWI PRZYTULANKĘ. MALUSZEK JĄ PRZYTULA I ZAMYKA OCZKA…'],
+    ['', 'ZASNĄŁ! CIII… ({naps}/{plushneed})'],
+  ],
+  napAll: [['', 'WSZYSTKIE MALUSZKI ŚPIĄ! WRÓĆ PO CICHU DO BABCI DOROTKI.']],
+  napWant: [
+    ['MALUSZEK', 'CHCĘ MOJĄ PRZYTULANKĘ…'],
+    ['', 'MALUSZEK NIE MOŻE ZASNĄĆ BEZ PRZYTULANKI.'],
+  ],
+  napAsleep: [['', 'CIII… MALUSZEK ŚPI I PRZYTULA SWOJĄ PRZYTULANKĘ.']],
+  kolezanka: [
+    ['KOLEŻANKA Z MALINEK', 'CZEŚĆ, {name}! DZIŚ RYSUJEMY MALINKI.'],
+    ['KOLEŻANKA Z MALINEK', 'BO NASZA GRUPA TO PRZECIEŻ MALINKI!'],
+  ],
+  kolega: [['KOLEGA Z MALINEK', 'ZA PRZEDSZKOLEM JEST PLAC ZABAW. MA ZJEŻDŻALNIĘ I HUŚTAWKI!']],
+  swietlik: [
+    ['KOLEŻANKA ZE ŚWIETLIKÓW', 'CZEŚĆ! JESTEM ZE ŚWIETLIKÓW. NASZA SALA JEST OBOK WASZEJ.'],
+    ['KOLEŻANKA ZE ŚWIETLIKÓW', 'ŚWIETLIKI ŚWIECĄ W NOCY JAK MAŁE LATARKI!'],
   ],
 
   // Zakupy w Aldiku (po kwiatkach)
@@ -375,6 +490,22 @@ export const T = {
   plant: [['', 'ZIELONY KWIATEK W DONICZCE. BABCIA PODLEWA GO CODZIENNIE.']],
   bathAway: [['', 'WANNA BABCI DOROTKI. KĄPIEL BĘDZIE WIECZOREM, W DOMU.']],
 
+  // Przedszkole nr 14 (kafelki z TOUCH w maps.js)
+  school: [['', 'PRZEDSZKOLE NR 14. KOLOROWE: POMARAŃCZOWE I ZIELONE!']],
+  emblem: [['', 'GODŁO POLSKI: BIAŁY ORZEŁ W ZŁOTEJ KORONIE NA CZERWONYM TLE.']],
+  schoolSign: [['', 'CZERWONA TABLICA. JEST NA NIEJ NAPIS: PRZEDSZKOLE NR 14.']],
+  ramp: [['', 'PODJAZD Z CZARNĄ PORĘCZĄ. TĘDY WJEŻDŻA SIĘ WÓZKIEM.']],
+  schoolFence: [['', 'NISKI METALOWY PŁOT. OTACZA CAŁE PRZEDSZKOLE RAZEM Z PLACEM ZABAW.']],
+  spruce: [['', 'ZIELONY ŚWIERK. JEGO IGIEŁKI TROCHĘ KŁUJĄ!']],
+  lockers: [['', 'SZAFKI W SZATNI. KAŻDA MA SWÓJ OBRAZEK, ŻEBY ŁATWO JĄ ZNALEŹĆ.']],
+  bench: [['', 'SIADASZ NA ŁAWECZCE I ZMIENIASZ BUTY NA KAPCIE. GOTOWE!']],
+  desk: [['', 'BIURKO PANI DYREKTOR. LEŻY NA NIM DUŻO WAŻNYCH PAPIERÓW.']],
+  schoolPlant: [['', 'DUŻY ZIELONY KWIATEK. ROŚNIE CORAZ WIĘKSZY!']],
+  artWall: [['', 'RYSUNKI DZIECI: SŁONECZKO I DOMEK. ALE KOLOROWO!']],
+  board: [['', 'TABLICA Z RYSUNKAMI MALINEK. JEST TU JESZCZE WOLNE MIEJSCE.']],
+  boardMine: [['', 'NA TABLICY WISI TWOJA MALINKA. JEST NAJPIĘKNIEJSZA!']],
+  toyShelf: [['', 'PÓŁKA Z ZABAWKAMI: KLOCKI, PIŁKI, MISIE I AUTKA.']],
+
   // Aldik i sklep (kafelki z TOUCH w maps.js)
   carts: [['', 'WÓZKI NA ZAKUPY. STOJĄ GRZECZNIE W RZĘDZIE.']],
   car: [['', 'SAMOCHÓD NA PARKINGU. KTOŚ ROBI ZAKUPY.']],
@@ -421,7 +552,7 @@ export const T = {
     ['', 'KŁADZIESZ SIĘ DO SWOJEGO ŁÓŻECZKA I PRZYKRYWASZ SIĘ KOŁDERKĄ.'],
     ['{name}', 'DOBRANOC! ALE TO BYŁ PIĘKNY DZIEŃ…'],
   ],
-  ending: '{name} ZEBRAŁA WSZYSTKIE {total} GWIAZDEK, POMOGŁA MAMIE, GACKOWI, ZUZI I PANI Z ALDIKA, ZROBIŁA ZAKUPY, POJECHAŁA OPELKIEM DO BABCI DOROTKI, ZBUDOWAŁA DOMEK Z PODUSZEK, ZJADŁA PYSZNY OBIAD, WYKĄPAŁA SIĘ, ZAPRZYJAŹNIŁA SIĘ Z GARGAMELEM, ZUZIĄ I MACIUSIEM I POPATRZYŁA PRZEZ TELESKOP W NIEBO. TERAZ ŚPI SŁODKO W SWOIM ŁÓŻECZKU I ŚNI O GWIAZDOZBIORZE, KTÓRY UŁOŻYŁ SIĘ Z JEJ GWIAZDEK. DOBRANOC, {name}!',
+  ending: '{name} ZEBRAŁA WSZYSTKIE {total} GWIAZDEK, POJECHAŁA Z TATĄ DO PRZEDSZKOLA, NARYSOWAŁA MALINKĘ, UŚPIŁA MALUSZKI BABCI DOROTKI, POMOGŁA MAMIE, GACKOWI, ZUZI I PANI Z ALDIKA, ZROBIŁA ZAKUPY, POJECHAŁA OPELKIEM DO BABCI DOROTKI, ZBUDOWAŁA DOMEK Z PODUSZEK, ZJADŁA PYSZNY OBIAD, WYKĄPAŁA SIĘ, ZAPRZYJAŹNIŁA SIĘ Z GARGAMELEM, ZUZIĄ I MACIUSIEM I POPATRZYŁA PRZEZ TELESKOP W NIEBO. TERAZ ŚPI SŁODKO W SWOIM ŁÓŻECZKU I ŚNI O GWIAZDOZBIORZE, KTÓRY UŁOŻYŁ SIĘ Z JEJ GWIAZDEK. DOBRANOC, {name}!',
 };
 
 // Licznik gwiazdek: w panelu bocznym i w komunikacie po podniesieniu gwiazdki.
@@ -481,6 +612,22 @@ export const QUESTS = {
   babcia5: 'WRÓĆ OPELKIEM DO DOMU',
   babcia6: 'OBIAD U BABCI DOROTKI',
   kidsOreo: 'PODZIEL SIĘ REOREO Z DZIEĆMI ({gifts}/{kids})',
+  przedszkole0: 'JEDŹ Z TATĄ OPELKIEM DO PRZEDSZKOLA',
+  przedszkole1: 'TATA ODPROWADZA CIĘ DO PRZEDSZKOLA',
+  przedszkole2: 'ZOSTAŃ W PRZEDSZKOLU, AŻ PRZYJDZIE MAMA',
+  przedszkole3: 'MAMA CZEKA NA CIEBIE W SZATNI',
+  przedszkole4: 'WRÓĆ Z MAMĄ OPELKIEM DO DOMU',
+  przedszkole5: 'PRZEDSZKOLE NR 14',
+  malinki0: 'IDŹ DO SALI MALINEK (SCHODY PO LEWEJ)',
+  malinki1: 'ZNAJDŹ KREDKI DLA PANI JOANNY ({crayons}/{crayonneed})',
+  malinkiBack: 'ZANIEŚ KREDKI PANI JOANNIE',
+  malinki2: 'NARYSUJ MALINKĘ PRZY STOLIKU',
+  malinki3: 'ZANIEŚ RYSUNEK PANI AGNIESZCE',
+  malinki4: 'RYSUNEK DLA PANI JOANNY I PANI AGNIESZKI',
+  maluszki0: 'ODWIEDŹ BABCIĘ DOROTKĘ (SCHODY PO PRAWEJ)',
+  maluszki1: 'DAJ MALUSZKOM PRZYTULANKI ({naps}/{plushneed})',
+  maluszkiBack: 'WRÓĆ DO BABCI DOROTKI',
+  maluszki2: 'MALUSZKI BABCI DOROTKI ŚPIĄ',
 };
 
 export function fill(text, vars) {

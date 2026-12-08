@@ -41,6 +41,20 @@
 //         ( jabłka  ) pomarańcze  [ banany  ] gruszki  ~ lodówka z mlekiem
 //         regały z tabliczkami (po 2 kafelki, opis w SHELVES w js/data/items.js):
 //         % pieczywo  $ nabiał  & warzywa  @ napoje  * słodycze
+//  Przedszkole nr 14 z zewnątrz (według zdjęć):
+//         ü płaski dach  ö piętro z oknem  ä parter z oknem (pasy pomarańczowe i limonkowe)
+//         é drzwi wejściowe pod daszkiem  ê filar z godłem  Ê filar z czerwoną tablicą
+//         ß schodki przed wejściem  ø podjazd z czarną poręczą  ñ niski metalowy płot
+//         å świerk; za budynkiem plac zabaw z zabawkami z placu (Z X R) i piaskownicą S
+//  Przedszkole w środku (według rysunku):
+//         podłogi: ô hol i szatnia  ò pokój pani dyrektor  à sala Malinek
+//                  â sala Świetlików  á sala maluszków babci Dorotki
+//         ë szafki w szatni  ï ławeczka  õ biurko pani dyrektor (2 kafelki)  œ kwiatek
+//         Ü rysunki dzieci na ścianie  Ÿ tablica z rysunkami Malinek
+//         ÿ stolik z krzesełkami (2 kafelki, tu Helenka rysuje malinkę)  ú półka z zabawkami
+//         ù leżaczek z maluszkiem (dostaje przytulankę i zasypia)
+//         drzwi do sal z obrazkiem grupy: ì Malinki  í Świetliki  î maluszki babci Dorotki
+//         a także: ^ schody na piętro, v schody na parter, D drzwi wyjściowe, J drzwi, M okno
 // Wszystkie wiersze jednej mapy muszą mieć tę samą długość.
 
 export const MAPS = {
@@ -199,10 +213,68 @@ export const MAPS = {
     'Wn,,,,,,,,,,,,,,,L,,,,,W',
     'WWWWWWWWWWWWWWWWWWWWWWWW',
   ],
+  // Przedszkole nr 14 z zewnątrz: kolorowy budynek z daszkiem nad wejściem, schodkami i podjazdem.
+  // Za budynkiem plac zabaw. Wszystko dookoła otacza niski metalowy płot z furtką od ulicy.
+  // Opelek parkuje na chodniku przed furtką.
+  przedszkole: [
+    'TTTTTTTTTTTTTTTTTTTTTTTTTT',
+    'TññññññññññññññññññññññññT',
+    'TñgZZgggXXXggggggggggTggñT',
+    'TñgZZgggXXXgggRggSSSggggñT',
+    'TñgZZggggggggggggSSSgFggñT',
+    'TñgggggggggFggggggggggBgñT',
+    'TñgFggggggggggggggTgggggñT',
+    'TñgggggggggggFggggggggggñT',
+    'TñggggggggggggggggggggggñT',
+    'TñggüüüüüüüüüüüüüüüüüüggñT',
+    'TñggüüüüüüüüüüüüüüüüüüggñT',
+    'TñggööööööööööööööööööggñT',
+    'TñggäääääêéÊääääääääääggñT',
+    'TñgggågggßßßøøøøøøggågggñT',
+    'TñgåggggggpgggggFgggggggñT',
+    'ññññññññññpñññññññññññññññ',
+    'ęęęęęęęęęęęęęęęęęęęęęęęęęę',
+    'ęęęęęęęęóóęęęęęęęęęęęęęęęę',
+    '--------------------------',
+    '--------------------------',
+    'ęęęęęęęęęęęęęęęęęęęęęęęęęę',
+    'TTTTTTTTTTTTTTTTTTTTTTTTTT',
+  ],
+  // Przedszkole na parterze (według rysunku): na wprost wejścia szatnie, na lewo od nich schody
+  // na piętro (naprzeciwko pokoju pani dyrektor), na prawo – drugie schody na piętro.
+  przedszkoleParter: [
+    'WWWWWWWWWWWWWWWWWWWWWWWWWWW',
+    'WMWWMWWWWWWWWWWWWWWWWMWWMWW',
+    'Wô^^ôWëëëWëëëWëëëWëëëWô^^ôW',
+    'WôôôôWôôôWôôôWôôôWôôôWôôôôW',
+    'WôôôôWôïôÜôïôWôïôÜôïôWôôôôW',
+    'WôôôôôôôôôôôôôôôôôôôôôôôôôW',
+    'WôôôôôôôôôôôôôôôôôôôôôôôôôW',
+    'WWWJWWWôôôôôôôôôôôôôôôôôôôW',
+    'WœòòòòWôôôôôôôôôôôôôôôôôôôW',
+    'WòòòõõWôôôôôôôôôôôôôôôôôôœW',
+    'WWWWWWWWWWWDWWWWWWWWWWWWWWW',
+  ],
+  // Przedszkole na piętrze: po lewych schodach na lewo Świetliki, na prawo Malinki.
+  // Po prawych schodach w głąb holu – sala maluszków, w której pracuje babcia Dorotka.
+  przedszkolePietro: [
+    'WWWWWWWWWWWWWWWWWWWWWWWWWWW',
+    'WWMWMWWWMWWŸWWMWÜWWMWWMWMWW',
+    'WúúâââWààààààààúúWôôWááááúW',
+    'WâââââWààààààààààWôôîáááááW',
+    'WâââââWààÿÿààÿÿààWôôWáùáùáW',
+    'WâââââWààààààààààWôôWáááááW',
+    'WâââââWààààààààààWôôWááùááW',
+    'WWWíWWWWWìWWWÜWWWWôôWWWÜWWW',
+    'WôôôôôôôôôôôôôôôôôôôôôôôôôW',
+    'WôôôôvvôôôôôôôôôôôôôôôvvôôW',
+    'WWWWWWWWWWWWWWWWWWWWWWWWWWW',
+  ],
 };
 
 // Kafelki, przez które nie da się przejść.
-export const SOLID = 'WktsbLPHTfwBCcZXKMGOouyhzlNYURVAQ|jqi0+%$&@*()[]~ąśżńćł-ó!ĄĘÓŚŻŹŃĆ"ź<?>{}/';
+export const SOLID = 'WktsbLPHTfwBCcZXKMGOouyhzlNYURVAQ|jqi0+%$&@*()[]~ąśżńćł-ó!ĄĘÓŚŻŹŃĆ"ź<?>{}/'
+  + 'üöäêÊøñåëïõœÜŸÿùú'; // przedszkole
 
 // Wanna i prysznic: wejście w nie to kąpiel (teksty bathDone / showerDone w dialogs.js).
 // Kąpać się można tylko na mapie WASH_MAP (łazienka Helenki); u babci jest tekst bathAway.
@@ -217,11 +289,16 @@ export const TOUCH = {
   // u babci Dorotki
   '"': 'blueFlowers', 'Ń': 'ulaDoor', s: 'sofa', '<': 'tv', '?': 'wardrobe', '>': 'babciaBed',
   '{': 'jacket', L: 'toybox', P: 'plant', '/': 'dollhouse',
+  // przedszkole nr 14 (stolik ÿ i leżaczek ù obsługuje js/story.js: paint i nap)
+  'ü': 'school', 'ö': 'school', 'ä': 'school', 'ê': 'emblem', 'Ê': 'schoolSign', 'ø': 'ramp',
+  'ñ': 'schoolFence', 'å': 'spruce', 'ë': 'lockers', 'ï': 'bench', 'õ': 'desk', 'œ': 'schoolPlant',
+  'Ü': 'artWall', 'Ÿ': 'board', 'ú': 'toyShelf',
 };
 
 // Przejścia między mapami: wejście na kafelek `tile` na mapie `map`
 // przenosi na mapę `to`, na pozycję (x, y), z twarzą w kierunku `dir`.
-// `at: [x, y]` – gdy na mapie jest kilka takich samych kafelków przejścia.
+// `at: [x, y]` – gdy na mapie jest kilka takich samych kafelków przejścia
+// (albo lista kafelków `at: [[x, y], [x, y]]`, np. szerokie schody).
 // `pack: true` – tędy wychodzi się tylko z plecakiem na plecach (bez niego mama przypomina z góry).
 // `day: true` – tędy wychodzi się tylko w dzień (w nocy mama woła, że czas spać).
 export const DOORS = [
@@ -239,19 +316,33 @@ export const DOORS = [
   { map: 'sklep',   tile: 'a', to: 'aldi',    x: 9,  y: 5, dir: 'down' },
   { map: 'babcia',    tile: 'Ł', to: 'babciaDom', x: 1, y: 13, dir: 'right' },
   { map: 'babciaDom', tile: 'D', to: 'babcia',    x: 7, y: 7,  dir: 'down' },
+  // przedszkole nr 14: wejście, dwie pary schodów na piętro (po lewej i po prawej od szatni)
+  { map: 'przedszkole',       tile: 'é', to: 'przedszkoleParter', x: 11, y: 9,  dir: 'up' },
+  { map: 'przedszkoleParter', tile: 'D', to: 'przedszkole',       x: 10, y: 13, dir: 'down' },
+  { map: 'przedszkoleParter', tile: '^', at: [[2, 2], [3, 2]],   to: 'przedszkolePietro', x: 6,  y: 8, dir: 'up' },
+  { map: 'przedszkoleParter', tile: '^', at: [[23, 2], [24, 2]], to: 'przedszkolePietro', x: 22, y: 8, dir: 'up' },
+  { map: 'przedszkolePietro', tile: 'v', at: [[5, 9], [6, 9]],   to: 'przedszkoleParter', x: 2,  y: 3, dir: 'down' },
+  { map: 'przedszkolePietro', tile: 'v', at: [[22, 9], [23, 9]], to: 'przedszkoleParter', x: 23, y: 3, dir: 'down' },
 ];
 
 // OPELEK – nasze auto. Stoi na chodniku przy ulicy (2 kafelki ó obok siebie).
 // Na każdej mapie, gdzie parkuje: x, y – lewy kafelek auta, exit – gdzie wysiada Helenka,
-// to – dokąd Opelek jedzie z tej mapy. col – kolor auta.
+// to – dokąd Opelek zwykle jedzie z tej mapy (spod domu rano najpierw do przedszkola:
+// SCHOOL niżej). col – kolor auta.
 export const OPELEK = {
   // col: '#e5484d',
   col: '#b9b9b9',
   spots: {
     out:    { x: 7, y: 8, exit: [7, 7], to: 'babcia' },
     babcia: { x: 8, y: 9, exit: [8, 8], to: 'out' },
+    przedszkole: { x: 8, y: 17, exit: [8, 16], to: 'out' },
   },
 };
+
+// PRZEDSZKOLE nr 14: tata przywozi Helenkę Opelkiem na mapę `map` i odprowadza ją
+// pod drzwi – na kafelek `door` (przed drzwiami wejściowymi). Odbiera ją mama.
+// table – stolik, przy którym Helenka rysuje malinkę; cot – leżaczek z maluszkiem.
+export const SCHOOL = { map: 'przedszkole', door: [10, 13], table: 'ÿ', cot: 'ù' };
 
 // Obiad u babci: wejście w stół `tile` na mapie `map`.
 export const LUNCH = { map: 'babciaDom', tile: 't' };

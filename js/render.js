@@ -1,6 +1,6 @@
 // Rysowanie klatki: mapa, zabawki, przedmioty, postacie, bohaterka.
 import { TS, VW, VH, WEAR, HANG } from './config.js';
-import { G, map, tile, npcHidden, npcWaiting } from './state.js';
+import { G, map, tile, npcHidden, npcWaiting, carParked } from './state.js';
 import { NPCS, KIDS, LIKE_MAX, FORT_NEED } from './data/items.js';
 import { OPELEK } from './data/maps.js';
 import { drawTile, tub, car, fortPic } from './tiles.js';
@@ -131,15 +131,28 @@ function drawHang(cx, hx, hy, camX, camY) {
   }
 }
 
-// Tata w piżamie: idzie z sypialni do Helenki i z powrotem (S.dad, zegar w js/story.js).
-function drawDad(cx, camX, camY) {
-  const A = G.S.dad, n = A.path.length - 1, look = NPC_LOOK.tata;
-  const [ax, ay] = A.path[A.i], [bx, by] = A.path[Math.min(A.i + 1, n)];
-  const X = Math.round((ax + (bx - ax) * A.t) * TS) - camX, Y = Math.round((ay + (by - ay) * A.t) * TS) - camY;
-  const fr = A.i < n ? Math.floor((A.i + A.t) * 2) % 2 : 0; // przebiera nogami tylko w drodze
+// Postać idąca z kafelka a na kafelek b (u – jaka część drogi za nią); fr – która nóżka.
+function drawWalker(cx, camX, camY, [ax, ay], [bx, by], u, dir, fr, look) {
+  const X = Math.round((ax + (bx - ax) * u) * TS) - camX, Y = Math.round((ay + (by - ay) * u) * TS) - camY;
   cx.fillStyle = '#0003';
   cx.fillRect(X + 3, Y + 14, 10, 2);
-  blit(cx, person(A.dir, fr, look.cfg), X + 2, Y - 1 - fr, look.pal, A.dir === 'left');
+  blit(cx, person(dir, fr, look.cfg), X + 2, Y - 1 - fr, look.pal, dir === 'left');
+}
+
+// Tata w piżamie: idzie z sypialni do Helenki i z powrotem (S.dad, zegar w js/story.js).
+function drawDad(cx, camX, camY) {
+  const A = G.S.dad, n = A.path.length - 1;
+  const fr = A.i < n ? Math.floor((A.i + A.t) * 2) % 2 : 0; // przebiera nogami tylko w drodze
+  drawWalker(cx, camX, camY, A.path[A.i], A.path[Math.min(A.i + 1, n)], A.t, A.dir, fr, NPC_LOOK.tata);
+}
+
+// Tata (już w kurtce) odprowadza Helenkę spod Opelka pod drzwi przedszkola i wraca do auta
+// (S.escort, zegar w js/story.js).
+function drawEscort(cx, camX, camY) {
+  const T = G.S.escort.tata;
+  if (!T) return;
+  const fr = T.walk ? Math.floor(G.clock * 6) % 2 : 0;
+  drawWalker(cx, camX, camY, T.a, T.b, T.u, T.dir, fr, NPC_LOOK.tataP);
 }
 
 // KĄPIEL: Helenka wskakuje do wanny albo pod prysznic, a na końcu wyskakuje z powrotem.
@@ -200,15 +213,17 @@ function drips(cx, hx, hy) {
 // a na nowej mapie przyjeżdża z lewej i parkuje na chodniku (in). W oknach widać Helenkę i tatę.
 function driveOffset(A) {
   const u = Math.min(1, A.t / A.dur), far = 18 * TS;
-  if (A.phase === 'out') return u < 0.2 ? [0, TS * ease(u / 0.2)] : [((u - 0.2) / 0.8) ** 2 * far, TS];
+  if (A.phase !== 'in') return u < 0.2 ? [0, TS * ease(u / 0.2)] : [((u - 0.2) / 0.8) ** 2 * far, TS];
   return u < 0.8 ? [-((1 - u / 0.8) ** 2) * far, TS] : [0, TS * (1 - ease((u - 0.8) / 0.2))];
 }
+// Kierowca siedzi z przodu (tata albo mama), Helenka z tyłu – chyba że tata odjeżdża sam (alone).
 function drawCar(cx, camX, camY) {
   const S = G.S, sp = OPELEK.spots[S.map], A = S.drive;
-  if (!sp) return;
+  if (!sp || !carParked(S.map)) return;
   const [dx, dy] = A ? driveOffset(A) : [0, 0];
-  const T = NPC_LOOK.tata;
-  const riders = A ? [{ h: G.cfg.hair, s: G.cfg.skin }, { h: T.pal.h, s: T.pal.s, beard: T.cfg.beard, gl: T.cfg.gl && T.pal.g }] : [];
+  const D = NPC_LOOK[A?.driver || 'tata'];
+  const driver = { h: D.pal.h, s: D.pal.s, beard: D.cfg.beard, gl: D.cfg.gl && D.pal.g };
+  const riders = A ? [A.alone ? null : { h: G.cfg.hair, s: G.cfg.skin }, driver] : [];
   car(cx, Math.round(sp.x * TS + dx) - camX, Math.round(sp.y * TS + dy) - camY, OPELEK.col, riders,
     A ? Math.floor(G.clock * 12) : 0);
 }
@@ -251,6 +266,31 @@ function drawLunch(cx, camX, camY) {
   const sy = Math.round(Y + 7 + Math.sin(((A.t * 1.5) % 1) * Math.PI) * 11); // łyżka
   R('#c7ccd6', X + 10, sy, 3, 2); R('#8a8f99', X + 11, sy + 2, 1, 4);
   if (u > 0.8) blit(cx, HEART, X + 6, Math.round(Y - 4 - (u - 0.8) * 40), LOVE); // mniam!
+}
+
+// RYSOWANIE w sali Malinek: na stoliku leży kartka, malinka rośnie kropka po kropce,
+// a czerwona kredka jeździ tam, gdzie właśnie powstaje kropka.
+const BERRY = [ // [x, y, kolor] na kartce 10×8: najpierw listek, potem kuleczki malinki
+  [5, 1, 'g'], [4, 1, 'g'], [6, 1, 'g'], [5, 2, 'g'],
+  [3, 3, 'r'], [5, 3, 'v'], [7, 3, 'r'], [4, 3, 'v'], [6, 3, 'r'],
+  [3, 4, 'v'], [4, 4, 'r'], [5, 4, 'r'], [6, 4, 'v'], [7, 4, 'r'],
+  [3, 5, 'r'], [4, 5, 'v'], [5, 5, 'r'], [6, 5, 'r'], [7, 5, 'v'],
+  [4, 6, 'r'], [5, 6, 'v'], [6, 6, 'r'], [5, 7, 'r'],
+];
+function drawPaint(cx, camX, camY) {
+  const A = G.S.draw;
+  if (!A) return;
+  const R = (c, a, b, w, h) => { cx.fillStyle = c; cx.fillRect(a, b, w, h); };
+  const X = A.x * TS - camX + 3, Y = A.y * TS - camY + 2, u = Math.min(1, A.t / A.dur);
+  R('#d9dee5', X, Y + 8, 10, 1); R('#ffffff', X, Y, 10, 8); // kartka
+  const k = Math.min(BERRY.length, Math.floor(u * 1.15 * BERRY.length));
+  for (let i = 0; i < k; i++) { const [a, b, c] = BERRY[i]; R(IPAL[c], X + a, Y + b, 1, 1); }
+  if (u < 0.95) { // kredka w ręce Helenki
+    const [a, b] = BERRY[Math.min(k, BERRY.length - 1)];
+    const w = Math.round(Math.sin(A.t * 20));
+    R('#e5484d', X + a + 1 + w, Y + b - 4, 2, 4); R('#ffffff', X + a + 1 + w, Y + b - 3, 2, 1); R('#8a1f2a', X + a + w, Y + b, 1, 1);
+  }
+  else blit(cx, HEART, X + 2, Math.round(Y - 4 - (u - 0.95) * 60), LOVE); // gotowe!
 }
 
 export function draw(cv, cx) {
@@ -306,7 +346,8 @@ export function draw(cv, cx) {
   }
 
   // Gargamel, kiedy już chodzi za Helenką (w czasie jazdy siedzi w Opelku)
-  if (S.pet && !S.drive) {
+  const inCar = S.drive && !S.drive.alone;
+  if (S.pet && !inCar) {
     const p = S.pet;
     const px = Math.round((p.moving ? p.x + (p.tx - p.x) * S.t : p.x) * TS) - camX;
     const py = Math.round((p.moving ? p.y + (p.ty - p.y) * S.t : p.y) * TS) - camY;
@@ -316,8 +357,9 @@ export function draw(cv, cx) {
     blit(cx, ANIM.dog, px + 2, py + 5 - b, NPC_LOOK.dog.pal);
   }
 
-  // tata, kiedy wyszedł z sypialni
+  // tata, kiedy wyszedł z sypialni albo odprowadza Helenkę do przedszkola
   if (S.dad && S.dad.map === S.map) drawDad(cx, camX, camY);
+  if (S.escort && S.escort.map === S.map) drawEscort(cx, camX, camY);
 
   // bohaterka (na zabawce i na rękach ma swoje miejsce i nie przebiera nóżkami)
   const hug = hugPose(), wash = washPose();
@@ -328,7 +370,7 @@ export function draw(cv, cx) {
   const hy = Math.round(pose ? pose.py - camY : fy - camY - 1 - (fr ? 1 : 0));
   // Helenki nie widać, kiedy śpi w łóżeczku (rysuje ją kafelek łóżeczka w js/tiles.js),
   // jedzie Opelkiem albo siedzi w domku z poduszek (rysuje ją domek).
-  const hidden = S.sleep || S.drive || S.inFort;
+  const hidden = S.sleep || inCar || S.inFort;
   if (hidden) { /* nie rysujemy */ }
   else if (!pose) {
     cx.fillStyle = '#0003';
@@ -347,6 +389,7 @@ export function draw(cv, cx) {
   if (wash) drawWash(cx, hx, hy, wash.k, camX, camY);
   else if (S.wet && !S.dry) drips(cx, hx, hy);
   drawLunch(cx, camX, camY); // talerz i łyżka nad Helenką przy stole
+  drawPaint(cx, camX, camY); // kartka z malinką na stoliku w przedszkolu
 
   if (hug && hug.k > 0.6) {
     const H = S.hug, pal = NPC_LOOK[H.n.id].pal;

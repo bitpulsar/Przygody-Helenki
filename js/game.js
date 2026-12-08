@@ -1,7 +1,7 @@
 // Logika ruchu: chodzenie, zbieranie, drzwi, wpadanie na postacie i zabawki.
 import { SPEED, GET_TIME } from './config.js';
 import { G, tile, npcAt, walkable } from './state.js';
-import { DOORS, TOUCH, WASH, LUNCH } from './data/maps.js';
+import { DOORS, TOUCH, WASH, LUNCH, SCHOOL } from './data/maps.js';
 import { NAMES, SHELVES, STOCK, TOWELS } from './data/items.js';
 import { COUNTER, fill } from './data/dialogs.js';
 import { RIDES } from './data/rides.js';
@@ -10,6 +10,7 @@ import {
   talk, chest, look, played, checkWin, shelf, stock, tickHug, hanger, forgotPack, tickWear,
   wash, tickWash, towel, tickDry, bed, tickSleep, dadComes, tickDad, nightStay,
   tickPhone, phone, road, car, tickDrive, fort, tickFort, lunch, tickLunch,
+  tickEscort, paint, tickPaint, nap,
 } from './story.js';
 import { hud, toast, modalOpen, vars } from './ui.js';
 import { beep, fanfare } from './audio.js';
@@ -25,10 +26,12 @@ function petFollow(dir) {
   S.pet.tx = S.x; S.pet.ty = S.y; S.pet.dir = dir; S.pet.moving = true;
 }
 
+// Czy przejście leży na kafelku (x, y): `at` to jeden kafelek [x, y] albo lista kafelków.
+const doorHere = (at, x, y) => !at || (Array.isArray(at[0]) ? at : [at]).some(([ax, ay]) => ax === x && ay === y);
 // Przejście na inną mapę na kafelku (x, y) bieżącej mapy (albo undefined).
 function doorAt(x, y) {
   const c = tile(x, y);
-  return DOORS.find(d => d.map === G.S.map && d.tile === c && (!d.at || (d.at[0] === x && d.at[1] === y)));
+  return DOORS.find(d => d.map === G.S.map && d.tile === c && doorHere(d.at, x, y));
 }
 
 function go(door) {
@@ -91,10 +94,14 @@ export function update(dt) {
   tickDrive(dt);               // Opelek jedzie do babci albo do domu
   tickFort(dt);                // Helenka siedzi w domku z poduszek
   tickLunch(dt);               // obiad u babci
+  tickEscort(dt);              // tata odprowadza Helenkę pod drzwi przedszkola
+  tickPaint(dt);               // rysowanie malinki w przedszkolu
   if (tickGet(dt)) checkWin(); // po gwiazdce: może to już była ostatnia?
   const dadIn = S.dad && !S.dad.back; // Helenka czeka, aż tata do niej podejdzie
-  if (S.ride || S.hug || S.get || S.wear || S.bath || S.dry || S.sleep || S.drive || S.inFort || S.lunch
-    || dadIn || G.dialog || G.ended) return;
+  const inCar = S.drive && !S.drive.alone; // Helenka jedzie Opelkiem (a nie tylko patrzy, jak tata odjeżdża)
+  const led = S.escort && S.escort.phase !== 'back'; // tata prowadzi Helenkę pod drzwi przedszkola
+  if (S.ride || S.hug || S.get || S.wear || S.bath || S.dry || S.sleep || inCar || S.inFort || S.lunch
+    || S.draw || led || dadIn || G.dialog || G.ended) return;
 
   if (S.moving) {
     S.t += dt * SPEED; S.step += dt * SPEED;
@@ -129,6 +136,8 @@ export function update(dt) {
   if (c === 'ó') return car();
   if (c === 'ź') return fort();
   if (c === LUNCH.tile && S.map === LUNCH.map) return lunch(nx, ny);
+  if (c === SCHOOL.table) return paint(nx, ny);
+  if (c === SCHOOL.cot) return nap(nx, ny);
   if (TOUCH[c]) return look(TOUCH[c]);
   const door = doorAt(nx, ny);
   if (door?.day && S.night) return nightStay();

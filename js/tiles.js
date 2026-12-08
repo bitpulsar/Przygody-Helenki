@@ -20,6 +20,12 @@ const FL = {
   '9': ['#f2b8a0', '#e39a80', '#c8664a', 'plytki'], // kuchnia babci – ceglaste płytki
   ';': ['#c2d0e0', '#a3b6cc', '#6f86a3', 'deski'],  // korytarz babci – niebieskie deski (jak na rysunku)
   ',': ['#f3d7a8', '#e2bd85', '#f28bb0', 'deski'],  // salon babci – jasne deski, różowe ściany
+  // przedszkole nr 14: ściany w kolorach fasady (pomarańczowy i limonkowy)
+  'ô': ['#eee6d6', '#ddd2bd', '#f2a43a', 'plytki'], // hol i szatnia – jasne płytki
+  'ò': ['#e8d2a8', '#d6b987', '#9cc23c', 'deski'],  // pokój pani dyrektor – jasne deski
+  'à': ['#ffd0dc', '#f7b3c6', '#e0607e', 'dywan'],  // sala Malinek – malinowy dywan
+  'â': ['#f3f0c0', '#e3dc96', '#c8d63a', 'dywan'],  // sala Świetlików – żółtozielony dywan
+  'á': ['#cfe9f7', '#b2daf0', '#7fc0e6', 'dywan'],  // sala maluszków babci Dorotki – błękitny dywan
 };
 // Na jakiej podłodze stoją meble i ozdoby.
 const ON = {
@@ -32,13 +38,14 @@ const ON = {
   '0': '8', i: '8', '+': '8',
   '!': '4',
   s: ',', '<': ',', L: ',', P: ',', '/': ',', '?': '3', '>': '3',
+  'ë': 'ô', 'ï': 'ô', 'œ': 'ô', 'õ': 'ò', 'ÿ': 'à', 'ú': 'à', 'ù': 'á',
 };
 // Meble stoją na podłodze pokoju obok (np. kuchenka u babci na płytkach babci);
 // gdy obok nie ma podłogi, na podłodze z ON.
 for (const k in { ...SHELVES, ...STOCK }) ON[k] = '8'; // regały, kosze i lodówka z tabliczkami stoją w sklepie
 const floorOf = c => (FL[c] ? c : ON[c]);
 // Kafelki, które wyglądają jak ściana (nad nimi rysujemy wierzch muru, a nie lico).
-const WALLISH = 'WGMOD#a{' + Object.keys(TOWELS).join(''); // ręczniki i kurtka wiszą w ścianie
+const WALLISH = 'WGMOD#a{ÜŸìíî' + Object.keys(TOWELS).join(''); // ręczniki, kurtka, rysunki i drzwi sal w ścianie
 const BH = 'ĄĘÓŁ';  // kafelki domu babci Dorotki (z zewnątrz)
 const RUG = 'rź';   // dywan u babci (z miejscem na domek z poduszek)
 
@@ -151,6 +158,7 @@ export function drawTile(cx, c, x, y, X, Y) {
       break;
     case '1': case '2': case '3': case '4': case '5': case '6': room(c); break;
     case '9': case ';': case ',': room(c); break; // podłogi u babci Dorotki
+    case 'ô': case 'ò': case 'à': case 'â': case 'á': room(c); break; // podłogi w przedszkolu
     case '7': // różowy chodnik w korytarzu
       on(); R('#f28bb0', X, Y + 3, 16, 10); R('#ffb6cf', X, Y + 4, 16, 1); R('#d9709a', X, Y + 12, 16, 1);
       break;
@@ -625,6 +633,192 @@ export function drawTile(cx, c, x, y, X, Y) {
       on(); R('#b5653a', X + 4, Y + 10, 8, 6); R('#3fae5a', X + 2, Y + 1, 12, 10); R('#5fd07a', X + 4, Y + 2, 4, 4);
       break;
 
+    // ---------- przedszkole nr 14 z zewnątrz (według zdjęć) ----------
+    case 'ü': { // płaski jasnoszary dach z attyką; na dole biały gzyms i czarna rynna
+      R('#c9ccd2', X, Y, 16, 16);
+      const h = hash(x, y);
+      R('#b5b9c0', X + h + 2, Y + ((h * 3) % 10) + 3, 2, 1); R('#dadde2', X + ((h * 5) % 13) + 1, Y + ((h * 7) % 10) + 3, 1, 1);
+      if (tile(x, y - 1) !== 'ü') R('#eef0f2', X, Y, 16, 3);
+      if (tile(x - 1, y) !== 'ü') R('#eef0f2', X, Y, 3, 16);
+      if (tile(x + 1, y) !== 'ü') R('#eef0f2', X + 13, Y, 3, 16);
+      if (below !== 'ü') { R('#f4f4f0', X, Y + 12, 16, 3); R('#2f3338', X, Y + 15, 16, 1); }
+      if (x % 7 === 2 && tile(x, y - 1) !== 'ü') { R('#9aa0a8', X + 4, Y + 5, 7, 5); R('#b9bdc4', X + 4, Y + 5, 7, 2); } // wywietrznik
+      break;
+    }
+    case 'ö': // piętro: pomarańczowy pas, limonkowa ściana, co trzeci kafelek pomarańczowy filar
+      schoolWall(cx, R, x, X, Y, 1);
+      if ('éêÊ'.includes(below)) { // daszek nad wejściem: biała płyta z czarną obróbką
+        R('#2f3338', X, Y + 10, 16, 1); R('#f4f4f0', X, Y + 11, 16, 4); R('#c9c9c4', X, Y + 15, 16, 1);
+      }
+      break;
+    case 'ä': schoolWall(cx, R, x, X, Y, 0); break; // parter z oknem i cokołem z szarego kamienia
+    case 'é': // drzwi wejściowe: ciemnobrązowe, przeszklone, pod daszkiem
+      R('#e9e9e4', X, Y, 16, 16); R('#cfcfca', X, Y, 16, 3);
+      R('#3a2418', X + 3, Y + 2, 10, 14); R('#7f9cb0', X + 4, Y + 3, 3, 8); R('#7f9cb0', X + 9, Y + 3, 3, 8);
+      R('#a9c1d1', X + 4, Y + 3, 1, 3); R('#a9c1d1', X + 9, Y + 3, 1, 3); R('#c7ccd6', X + 8, Y + 10, 1, 2);
+      R('#9aa0a8', X + 2, Y + 15, 12, 1);
+      break;
+    case 'ê': case 'Ê': { // pomarańczowe filary pod daszkiem: z lewej godło, z prawej czerwona tablica
+      R('#e9e9e4', X, Y, 16, 16); R('#cfcfca', X, Y, 16, 3);
+      const px = c === 'ê' ? X + 9 : X + 2;
+      R('#f2a43a', px, Y, 5, 13); R('#d98a22', px + 3, Y, 2, 13); R('#b9b4ae', px, Y + 13, 5, 3); R('#9a958f', px + 1, Y + 14, 1, 1);
+      if (c === 'ê') { // godło na okrągłej tarczy: biały orzeł w złotej koronie na czerwonym tle
+        cx.fillStyle = '#d9d9d4'; cx.beginPath(); cx.arc(X + 4.5, Y + 7.5, 4.5, 0, Math.PI * 2); cx.fill();
+        cx.fillStyle = '#c4202a'; cx.beginPath(); cx.arc(X + 4.5, Y + 7.5, 3.5, 0, Math.PI * 2); cx.fill();
+        R('#ffd23f', X + 4, Y + 5, 1, 1); R('#ffffff', X + 3, Y + 6, 3, 3); R('#ffffff', X + 2, Y + 7, 1, 1); R('#ffffff', X + 6, Y + 7, 1, 1);
+        R('#ffffff', X + 4, Y + 9, 1, 1);
+      } else { // czerwona tablica PRZEDSZKOLE NR 14
+        R('#8a1218', X + 3, Y + 1, 12, 7); R('#c4202a', X + 4, Y + 1, 10, 6);
+        R('#ffffff', X + 5, Y + 2, 8, 1); R('#ffffff', X + 6, Y + 4, 2, 1); R('#ffffff', X + 9, Y + 4, 3, 1);
+        R('#ffd23f', X + 5, Y + 6, 8, 1);
+      }
+      break;
+    }
+    case 'ß': // szare schodki przed wejściem; z lewej czarna poręcz
+      R('#c4c7cc', X, Y, 16, 16);
+      for (let i = 0; i < 3; i++) { R('#a9adb4', X, Y + 4 + i * 5, 16, 1); R('#dfe1e4', X, Y + 5 + i * 5, 16, 1); }
+      if (tile(x - 1, y) !== 'ß') {
+        R('#2f3338', X + 1, Y - 6, 1, 20); R('#2f3338', X + 1, Y - 6, 4, 1); R('#2f3338', X + 1, Y + 6, 3, 1);
+        R('#2f3338', X + 3, Y - 6, 1, 3);
+      }
+      break;
+    case 'ø': { // podjazd: obłożony szarym kamieniem, z czarną poręczą na słupkach
+      R('#b9bdc4', X, Y, 16, 5); R('#d2d5da', X, Y, 16, 1);
+      R('#8d939c', X, Y + 5, 16, 11);
+      for (let i = 0; i < 3; i++) {
+        const o = ((x * 7 + i * 5) % 12);
+        R('#6b7078', X + o, Y + 7 + i * 3, 4, 1); R('#a8adb5', X + ((o + 7) % 13), Y + 8 + i * 3, 3, 1);
+      }
+      R('#5f646c', X, Y + 6, 16, 1); R('#5f646c', X, Y + 11, 16, 1);
+      R('#2f3338', X, Y - 6, 16, 1); R('#2f3338', X, Y - 2, 16, 1); // poręcz
+      R('#2f3338', X + 3, Y - 6, 1, 8); R('#2f3338', X + 11, Y - 6, 1, 8);
+      break;
+    }
+    case 'ñ': { // niski metalowy płot (ciemne pręty między poprzeczkami)
+      grass();
+      const F = '#3a3f46', hz = 'ñp'.includes(tile(x - 1, y)) || 'ñp'.includes(tile(x + 1, y));
+      const vt = tile(x, y - 1) === 'ñ' || tile(x, y + 1) === 'ñ';
+      if (hz || !vt) {
+        const l = tile(x - 1, y) === 'ñ' ? 0 : 7, r = tile(x + 1, y) === 'ñ' ? 16 : 9;
+        R(F, X + l, Y + 6, r - l, 1); R(F, X + l, Y + 12, r - l, 1);
+        for (let i = 1; i < 16; i += 3) if (i >= l - 1 && i < r) R(F, X + i, Y + 5, 1, 9);
+        if (tile(x - 1, y) === 'p') R('#2f3338', X, Y + 3, 2, 11); // słupki furtki
+        if (tile(x + 1, y) === 'p') R('#2f3338', X + 14, Y + 3, 2, 11);
+      }
+      if (vt) {
+        const t = tile(x, y - 1) === 'ñ' ? 0 : 6, b = tile(x, y + 1) === 'ñ' ? 16 : 13;
+        R(F, X + 6, Y + t, 1, b - t); R(F, X + 9, Y + t, 1, b - t);
+        for (let i = 1; i < 16; i += 3) if (i >= t && i < b) R(F, X + 5, Y + i, 6, 1);
+      }
+      break;
+    }
+    case 'å': // świerk
+      grass();
+      R('#6b4226', X + 7, Y + 12, 2, 4);
+      R('#1f6b3f', X + 6, Y - 3, 4, 3); R('#1f6b3f', X + 4, Y, 8, 3); R('#1f6b3f', X + 3, Y + 3, 10, 3);
+      R('#1f6b3f', X + 2, Y + 6, 12, 3); R('#1f6b3f', X + 1, Y + 9, 14, 3);
+      R('#2f8f4f', X + 6, Y, 2, 1); R('#2f8f4f', X + 4, Y + 3, 3, 1); R('#2f8f4f', X + 3, Y + 6, 3, 1); R('#2f8f4f', X + 2, Y + 9, 4, 1);
+      R('#174f2f', X + 9, Y + 4, 3, 1); R('#174f2f', X + 10, Y + 10, 4, 1);
+      break;
+
+    // ---------- przedszkole w środku ----------
+    case 'ë': { // szafki w szatni: każda szafka ma swój obrazek
+      on();
+      R('#c98f55', X, Y - 6, 16, 20); R('#e0a96a', X, Y - 6, 16, 1);
+      for (let i = 0; i < 2; i++) {
+        const a = X + 1 + i * 8, col = LOCKERS[(x * 2 + i) % LOCKERS.length];
+        R(col, a, Y - 5, 6, 17); R(shade(col, 0.85), a, Y + 10, 6, 2);
+        R('#ffffff', a + 1, Y - 3, 4, 4); R(LOCKERS[(x * 2 + i + 2) % LOCKERS.length], a + 2, Y - 2, 2, 2); // obrazek
+        R('#5a3a22', a + 4, Y + 3, 1, 2); // gałka
+      }
+      R('#8b5a34', X, Y + 12, 16, 2);
+      break;
+    }
+    case 'ï': // ławeczka w szatni, a pod nią kapcie
+      on(); R('#b5793f', X + 1, Y + 5, 14, 4); R('#d9995a', X + 1, Y + 5, 14, 1);
+      R('#8b5a34', X + 2, Y + 9, 2, 5); R('#8b5a34', X + 12, Y + 9, 2, 5);
+      R('#e06d9e', X + 5, Y + 11, 2, 4); R('#e06d9e', X + 8, Y + 11, 2, 4); R('#ffb6cf', X + 5, Y + 11, 2, 1); R('#ffb6cf', X + 8, Y + 11, 2, 1);
+      break;
+    case 'õ': { // biurko pani dyrektor: z lewej komputer, z prawej papiery i kubek
+      on();
+      const l = tile(x - 1, y) !== 'õ';
+      R('#8b5a34', X, Y + 4, 16, 10); R('#a46c40', X, Y + 4, 16, 2); R('#6b4226', X, Y + 13, 16, 2);
+      if (l) { R('#5a3a22', X, Y + 4, 1, 11); R('#2a2a34', X + 3, Y - 4, 10, 8); R('#8fd3ff', X + 4, Y - 3, 8, 6); R('#c9ecff', X + 5, Y - 2, 2, 1); R('#2a2a34', X + 7, Y + 4, 2, 1); R('#d9dee5', X + 3, Y + 7, 10, 2); }
+      else { R('#5a3a22', X + 15, Y + 4, 1, 11); R('#ffffff', X + 2, Y + 6, 7, 5); R('#d9dee5', X + 3, Y + 7, 5, 1); R('#d9dee5', X + 3, Y + 9, 4, 1); R('#e5484d', X + 11, Y + 5, 3, 3); R('#b8323a', X + 14, Y + 6, 1, 1); }
+      break;
+    }
+    case 'œ': // duży zielony kwiatek w pomarańczowej doniczce
+      on(); R('#c0602a', X + 5, Y + 10, 6, 5); R('#e07a3a', X + 5, Y + 10, 6, 1);
+      R('#2f8f4f', X + 3, Y + 1, 10, 9); R('#2f8f4f', X + 1, Y + 4, 3, 4); R('#2f8f4f', X + 12, Y + 3, 3, 4);
+      R('#3fae5a', X + 5, Y + 2, 3, 4); R('#3fae5a', X + 9, Y + 5, 2, 3);
+      break;
+    case 'Ü': // rysunki dzieci na ścianie: słoneczko i domek
+      wallFace();
+      R('#ffffff', X + 2, Y + 3, 5, 6); R('#ffffff', X + 9, Y + 4, 5, 6);
+      R('#ffd23f', X + 3, Y + 4, 2, 2); R('#3fae5a', X + 2, Y + 8, 5, 1); R('#4aa3f0', X + 5, Y + 4, 1, 1);
+      R('#e5484d', X + 10, Y + 5, 3, 2); R('#f2a541', X + 10, Y + 7, 3, 2); R('#8b5a34', X + 11, Y + 8, 1, 1);
+      R('#e5484d', X + 4, Y + 3, 1, 1); R('#3b82f6', X + 11, Y + 4, 1, 1); // pinezki
+      break;
+    case 'Ÿ': { // tablica korkowa w sali Malinek; rysunek Helenki wisi na niej, gdy przypnie go pani Agnieszka
+      wallFace();
+      R('#8b5a34', X + 1, Y + 2, 14, 11); R('#d9a86a', X + 2, Y + 3, 12, 9);
+      R('#ffffff', X + 3, Y + 4, 4, 3); R('#ffd23f', X + 4, Y + 5, 1, 1);
+      R('#ffffff', X + 3, Y + 8, 4, 3); R('#3fae5a', X + 3, Y + 10, 4, 1); R('#e5484d', X + 5, Y + 9, 1, 1);
+      if (G.S.q.malinki === 4) {
+        R('#ffffff', X + 8, Y + 4, 5, 7);
+        R('#3fae5a', X + 10, Y + 5, 1, 1); R('#e5484d', X + 9, Y + 6, 3, 3); R('#e05a9a', X + 10, Y + 7, 1, 1); R('#e05a9a', X + 9, Y + 6, 1, 1); R('#e5484d', X + 10, Y + 9, 1, 1);
+        R('#3b82f6', X + 10, Y + 4, 1, 1);
+      }
+      break;
+    }
+    case 'ÿ': { // niski stolik z krzesełkami; na lewej części kubek z kredkami
+      on();
+      const l = tile(x - 1, y) !== 'ÿ', rr = tile(x + 1, y) !== 'ÿ', a = X + (l ? 1 : 0), w = 16 - (l ? 1 : 0) - (rr ? 1 : 0);
+      R(l ? '#e5484d' : '#3b82f6', X + 5, Y - 2, 6, 4); // krzesełko z tyłu
+      R('#c9a06a', a, Y + 3, w, 9); R('#f0d3a3', a, Y + 3, w, 7); R('#fbe6c2', a, Y + 3, w, 1);
+      R('#a8804a', X + (l ? 2 : 13), Y + 12, 1, 3);
+      R(l ? '#ffd23f' : '#3fae5a', X + 5, Y + 12, 6, 4); R(shade(l ? '#ffd23f' : '#3fae5a', 0.8), X + 5, Y + 15, 6, 1); // krzesełko z przodu
+      if (l && !G.S.draw) { R('#4aa3f0', X + 3, Y + 4, 3, 4); R('#e5484d', X + 3, Y + 2, 1, 2); R('#ffd23f', X + 4, Y + 3, 1, 1); R('#3fae5a', X + 5, Y + 2, 1, 2); }
+      break;
+    }
+    case 'ú': // półka z zabawkami: klocki, piłka, miś i autko
+      on(); R('#c9a06a', X, Y + 1, 16, 14); R('#f0d3a3', X + 1, Y + 2, 14, 12);
+      R('#c9a06a', X, Y + 7, 16, 1); R('#8b6a40', X, Y + 14, 16, 2);
+      R('#e5484d', X + 2, Y + 3, 3, 4); R('#3b82f6', X + 5, Y + 4, 3, 3); R('#ffd23f', X + 11, Y + 3, 3, 4); R('#fff6', X + 11, Y + 3, 1, 1);
+      if (hash(x, y) % 2) { R('#d39a5a', X + 2, Y + 9, 4, 5); R('#d39a5a', X + 2, Y + 8, 1, 1); R('#d39a5a', X + 5, Y + 8, 1, 1); R('#3fae5a', X + 8, Y + 10, 6, 3); R('#2a2a34', X + 9, Y + 13, 1, 1); R('#2a2a34', X + 12, Y + 13, 1, 1); }
+      else { R('#ff9fc8', X + 3, Y + 8, 3, 6); R('#f2c45a', X + 3, Y + 8, 3, 1); R('#8a5cf0', X + 9, Y + 9, 5, 5); R('#b98cf5', X + 9, Y + 9, 5, 1); }
+      break;
+    case 'ù': { // leżaczek z maluszkiem: z przytulanką maluszek śpi (Z z z), bez niej wierci się i nie śpi
+      on();
+      const sl = G.S.naps[x + ',' + y], h = hash(x, y);
+      const hair = ['#6b3f22', '#f2c45a', '#2e2024', '#d4602a'][h % 4], cover = ['#ff9fc8', '#b5f0a0', '#ffd27a', '#c9b8ff'][h % 4];
+      R('#2a5fae', X + 1, Y + 1, 14, 14); R('#4aa3f0', X + 2, Y + 2, 12, 12); // rama i materiał
+      R('#2a5fae', X + 2, Y + 14, 2, 2); R('#2a5fae', X + 12, Y + 14, 2, 2);
+      R('#ffffff', X + 4, Y + 2, 8, 4); // poduszka
+      const wig = sl ? 0 : Math.round(Math.sin(G.clock * 6 + h)); // maluszek się wierci
+      R(hair, X + 5 + wig, Y + 2, 6, 2); R('#f3cfb3', X + 6 + wig, Y + 3, 4, 3);
+      R(cover, X + 3, Y + 6, 10, 7); R(shade(cover, 0.85), X + 3, Y + 12, 10, 1);
+      if (sl) {
+        R('#2a1a2e', X + 6, Y + 4, 1, 1); R('#2a1a2e', X + 9, Y + 4, 1, 1); // zamknięte oczka
+        blit(cx, ITEM.plush, X + 8, Y + 4, IPAL); // przytula przytulankę
+        const k = Math.floor(G.clock * 1.5) % 3;
+        zz('#3b2a6e', X + 11, Y - 3);
+        if (k > 0) zz('#3b2a6e', X + 13, Y - 7);
+      } else {
+        R('#2a1a2e', X + 6 + wig, Y + 4, 1, 1); R('#2a1a2e', X + 9 + wig, Y + 4, 1, 1); R('#ffffff', X + 6 + wig, Y + 3, 1, 1); R('#ffffff', X + 9 + wig, Y + 3, 1, 1);
+        R('#f3cfb3', X + 12, Y + 5 - Math.abs(wig), 1, 3); // rączka do góry
+      }
+      break;
+    }
+    case 'ì': case 'í': case 'î': { // drzwi do sal z obrazkiem grupy
+      const [col, icon] = DOOR_SIGN[c];
+      R('#5b3a5e', X, Y, 16, 16);
+      R(col, X + 2, Y + 1, 12, 15); R(shade(col, 0.82), X + 2, Y + 13, 12, 3);
+      R('#ffffff', X + 3, Y + 2, 10, 10); blit(cx, ITEM[icon], X + 4, Y + 3, IPAL);
+      R('#2a1a2e', X + 11, Y + 12, 2, 2);
+      break;
+    }
+
     default:
       if (SHELVES[c]) { on(); shelf(cx, R, c, x, y, X, Y); break; }
       if (STOCK[c]) { on(); stockTile(cx, R, c, x, y, X, Y); break; }
@@ -632,6 +826,35 @@ export function drawTile(cx, c, x, y, X, Y) {
       R('#000', X, Y, 16, 16);
   }
 }
+
+// FASADA PRZEDSZKOLA nr 14 (jak na zdjęciu): limonkowe ściany, pomarańczowe filary (co czwarty kafelek),
+// pary okien w białych ramach i gładka ściana między nimi. top = 1 – piętro (pomarańczowy pas na górze
+// i biały pas między piętrami), top = 0 – parter (biały pas i cokół z szarego kamienia).
+function schoolWall(cx, R, x, X, Y, top) {
+  const k = x % 4, pil = k === 0, plain = k === 3;
+  R(pil ? '#f2a43a' : '#bcd94c', X, Y, 16, 16);
+  if (pil) R('#d98a22', X + 12, Y, 4, 16);
+  else R('#a9c43e', X, Y + (top ? 3 : 0), 16, 1);
+  const win = (b, h) => {
+    R('#f4f4f0', X + 3, b, 10, h); R('#5f7f93', X + 4, b + 1, 8, h - 2);
+    R('#f4f4f0', X + 8, b + 1, 1, h - 2); R('#f4f4f0', X + 4, b + 4, 8, 1);
+    R('#9fc0d4', X + 5, b + 2, 2, 1); R('#7d9aab', X + 10, b + h - 3, 1, 1);
+  };
+  if (top) {
+    if (!pil) R('#f2a43a', X, Y, 16, 3);
+    if (!pil && !plain) win(Y + 4, 9);
+    R('#f4f4f0', X, Y + 14, 16, 2);
+  } else {
+    if (!pil && !plain) win(Y + 1, 9);
+    R('#f4f4f0', X, Y + 10, 16, 2);
+    R('#8d939c', X, Y + 12, 16, 4); R('#6b7078', X + (x % 2 ? 3 : 9), Y + 13, 4, 1); R('#a8adb5', X + (x % 2 ? 10 : 1), Y + 14, 4, 1);
+  }
+}
+
+// Kolorowe drzwiczki szafek w szatni i ich obrazki.
+const LOCKERS = ['#ff9fc8', '#9fd8ff', '#b5f0a0', '#ffd27a', '#c9b8ff', '#ffb38a'];
+// Drzwi do sal w przedszkolu: kolor i obrazek grupy (ITEM w js/sprites.js).
+const DOOR_SIGN = { 'ì': ['#d6336c', 'raspberry'], 'í': ['#8bbf3a', 'firefly'], 'î': ['#4aa3f0', 'plush'] };
 
 // Regał z tabliczką (2 kafelki). Na tabliczce obrazek produktu, który tu pasuje.
 // Pusty, dopóki Helenka nie odłoży towaru; potem pełny tego produktu, a na tabliczce ptaszek.

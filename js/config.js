@@ -21,6 +21,7 @@ export const RING_EVERY = 4;   // co ile sekund dzwoni telefon w korytarzu (dop�
 export const DRIVE_TIME = 2.4; // ile sekund Opelek odjeżdża (i tyle samo przyjeżdża na miejsce)
 export const FORT_TIME = 2.8;  // ile sekund Helenka siedzi w domku z poduszek
 export const LUNCH_TIME = 4;   // ile sekund Helenka je obiad u babci
+export const DRAW_TIME = 3.6;  // ile sekund Helenka rysuje malinkę w przedszkolu
 export const SAVE_KEY = 'przygody-helenki-wyglad';
 export const MUSIC_KEY = 'przygody-helenki-muzyka'; // czy muzyka jest włączona
 export const DEFAULT_NAME = 'HELENA';

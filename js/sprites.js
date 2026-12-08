@@ -153,6 +153,23 @@ export const NPC_LOOK = {
 NPC_LOOK.mamaB = NPC_LOOK.mama;
 NPC_LOOK.tataB = NPC_LOOK.tata;
 
+// PRZEDSZKOLE NR 14
+// pani Joanna z Malinek: długie ciemne włosy (brunetka), malinowa bluzka
+NPC_LOOK.joanna = { cfg: { style: 'dlugie', gl: false }, pal: { h: '#3a2418', s: '#f3cfb3', e: '#2a1a2e', p: '#f39ab0', o: '#d6336c', d: '#a8234f', k: '#3a2a3a' } };
+// pani Agnieszka z Malinek: krótkie jasne włosy (blondynka), zielona bluzka
+NPC_LOOK.agnieszka = { cfg: { style: 'krotkie', gl: false }, pal: { h: '#f2d27a', s: '#f3cfb3', e: '#2a1a2e', p: '#f39ab0', o: '#3fae5a', d: '#2b8a45', k: '#3a2a3a' } };
+// pani dyrektor: granatowy żakiet, okulary
+NPC_LOOK.dyrektor = { cfg: { style: 'krotkie', gl: true }, pal: { h: '#6b3f22', s: '#f3cfb3', e: '#2a1a2e', p: '#f39ab0', o: '#1f3f9a', d: '#16397a', k: '#2a2a3a', g: '#2a2a3a' } };
+// dzieci z Malinek i ze Świetlików
+NPC_LOOK.kolezanka = { cfg: { style: 'kucyki', gl: false }, pal: { h: '#2e2024', s: '#f3cfb3', e: '#2a1a2e', p: '#f39ab0', o: '#ff7eb6', d: '#d65a92', k: '#4a2e3a' } };
+NPC_LOOK.kolega = { cfg: { style: 'krotkie', gl: false }, pal: { h: '#b9772f', s: '#f3cfb3', e: '#2a1a2e', p: '#f39ab0', o: '#3b82f6', d: '#2a5fae', k: '#3a3a5a' } };
+NPC_LOOK.swietlik = { cfg: { style: 'kucyki', gl: false }, pal: { h: '#d4602a', s: '#f8dcc6', e: '#2a1a2e', p: '#f39ab0', o: '#c8d63a', d: '#98a628', k: '#4a2e3a' } };
+// babcia Dorotka w pracy, mama, która odbiera Helenkę, i tata, który ją przywozi (w kurtce, nie w piżamie)
+NPC_LOOK.babciaP = NPC_LOOK.babcia;
+NPC_LOOK.mamaP = NPC_LOOK.mama;
+NPC_LOOK.mamaA = NPC_LOOK.mama;
+NPC_LOOK.tataP = { cfg: NPC_LOOK.tata.cfg, pal: { ...NPC_LOOK.tata.pal, o: '#3f6b4f', d: '#2c4f39' } };
+
 // Serduszko sympatii (nad dziećmi i przy przytulaniu)
 export const HEART = ['.h.h.', 'hhhhh', '.hhh.', '..h..'];
 
@@ -185,6 +202,13 @@ export const ITEM = {
   skymap:    ['wddddddw', 'wdyddddw', 'wddddydw', 'wdddyddw', 'wdyddddw', 'wddddydw', 'wdyddddw', 'wddddddw'],
   // u babci: poduszka na domek z poduszek
   pillow:    ['........', '.pppppp.', 'pwwppppp', 'pwpppppp', 'pppppppp', 'ppppppvp', '.pppppp.', '........'],
+  // w przedszkolu: kredka, przytulanka (miś), rysunek malinki
+  crayon:    ['.......k', '......rr', '.....rrw', '....rrw.', '...rrw..', '..rrr...', '.rrr....', '.rr.....'],
+  plush:     ['.bb..bb.', '.bbbbbb.', 'bbkbbkbb', 'bbbccbbb', '.bbbbbb.', 'bbbbbbbb', 'b.bbbb.b', '.bb..bb.'],
+  drawing:   ['wwwwwwww', 'wwwgwwww', 'wwgggwww', 'wrvrvrww', 'wvrvrvww', 'wrvrvrww', 'wwvrvwww', 'wwwwwwww'],
+  // obrazki na drzwiach sal: malinka (Malinki) i świetlik (Świetliki)
+  raspberry: ['....g...', '..gggg..', '.rvrvrv.', '.vrvrvr.', '.rvrvrv.', '..vrvr..', '...rv...', '........'],
+  firefly:   ['........', '..e..e..', '.eekkee.', '..kkkk..', '..kkkk..', '..yyyy..', '...yy...', '........'],
 };
 export const IPAL = {
   y: '#ffd23f', p: '#ff7eb6', g: '#3fae5a', r: '#e5484d', w: '#ffffff', b: '#d39a5a', c: '#6b3f1f', t: '#6b7cf0', l: '#8a6a4a', m: '#4aa3f0', o: '#c9961a',

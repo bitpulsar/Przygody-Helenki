@@ -1,11 +1,11 @@
 // FABUŁA: co się dzieje przy rozmowie z postaciami, zabawie i otwieraniu skrzyni.
-import { G, tile, walkable, map, mamaSleeps } from './state.js';
+import { G, tile, walkable, map, mamaSleeps, allCrayons, allNaps } from './state.js';
 import {
   WEAR_TIME, WEAR, HANG_TIME, HANG, DAD_SPEED, WASH_TIME, DRY_TIME, SLEEP_TIME,
-  RING_EVERY, DRIVE_TIME, FORT_TIME, LUNCH_TIME,
+  RING_EVERY, DRIVE_TIME, FORT_TIME, LUNCH_TIME, DRAW_TIME,
 } from './config.js';
 import { TOTAL_STARS, FLOWERS_NEEDED, NAMES, SHELVES, STOCK, TOWELS, KIDS, LIKE_MAX, OREO_PACK, FORT_NEED } from './data/items.js';
-import { DOORS, TATA, OPELEK, WASH_MAP } from './data/maps.js';
+import { DOORS, TATA, OPELEK, WASH_MAP, SCHOOL } from './data/maps.js';
 import { TOYS } from './data/rides.js';
 import { lines, TOAST } from './data/dialogs.js';
 import { say, hud, toast, ending, vars } from './ui.js';
@@ -136,6 +136,50 @@ export function talk(npc) {
     case 'mamaB': say(L(S.q.babcia >= 5 ? 'mamaBabciaBye' : 'mamaBabcia')); break;
     case 'tataB': say(L(S.q.babcia >= 5 ? 'tataBabciaBye' : 'tataBabcia')); break;
 
+    // PRZEDSZKOLE NR 14
+    // Pani Joanna: kredki → rysunek malinki przy stoliku. Rysunek przypina na tablicy pani Agnieszka.
+    case 'joanna':
+      if (S.q.malinki === 0 && !allCrayons()) { S.q.malinki = 1; say(L('joannaStart'), hud); }
+      else if (S.q.malinki <= 1 && allCrayons()) {
+        S.inv.crayon = 0; S.q.malinki = 2;
+        jingle(); say(L('joannaCrayons'), hud);
+      }
+      else if (S.q.malinki === 1) say(L('joannaProgress'));
+      else if (S.q.malinki === 2) say(L('joannaDraw'));
+      else if (S.q.malinki === 3) say(L('joannaShow'));
+      else say(L('joannaAfter'));
+      break;
+
+    case 'agnieszka':
+      if (S.q.malinki === 3) {
+        S.inv.drawing = 0; S.q.malinki = 4; S.stars++;
+        jingle(); say(schoolDone(L('agnieszkaHang')), () => { hud(); checkWin(); });
+      }
+      else if (S.q.malinki === 4) say(L('agnieszkaAfter'));
+      else if (S.q.malinki === 0) say(L('agnieszkaHello'));
+      else say(L('agnieszkaWait'));
+      break;
+
+    // Babcia Dorotka w przedszkolu: maluszki zasną, kiedy dostaną swoje przytulanki.
+    case 'babciaP':
+      if (S.q.maluszki < 2 && allNaps()) {
+        S.q.maluszki = 2; S.stars++;
+        jingle(); say(schoolDone(L('babciaPDone')), () => { hud(); checkWin(); });
+      }
+      else if (S.q.maluszki === 0) { S.q.maluszki = 1; say(L('babciaPHello'), hud); }
+      else if (S.q.maluszki === 1) say(L('babciaPProgress'));
+      else say(L(S.q.babcia === 1 ? 'babciaPLunch' : 'babciaPAfter'));
+      break;
+
+    case 'dyrektor': say(L(S.q.przedszkole === 3 ? 'dyrektorMama' : 'dyrektor')); break;
+    case 'kolezanka': case 'kolega': case 'swietlik': say(L(npc.id)); break;
+
+    // Mama przyszła po Helenkę do szatni, a potem czeka przy Opelku.
+    case 'mamaP':
+      if (S.q.przedszkole === 3) { S.q.przedszkole = 4; jingle(); say(L('mamaPickup'), hud); }
+      break;
+    case 'mamaA': say(L('mamaCar')); break;
+
     // Ulubiona pani z Aldika: towar na regały. W nagrodę bierze Helenkę na ręce i daje kupon na Reoreo.
     case 'sprzedawczyni':
       if (S.q.sprzedawczyni === 0) { S.q.sprzedawczyni = 1; say(L('aldiStart'), hud); }
@@ -244,17 +288,15 @@ export function dadComes() {
 }
 
 const dirTo = (ax, ay, bx, by) => bx > ax ? 'right' : bx < ax ? 'left' : by > ay ? 'down' : 'up';
+// Czy na kafelku (x, y) bieżącej mapy jest przejście na inną mapę (drzwi, schody).
+const isDoor = (x, y) => DOORS.some(d => d.map === G.S.map && d.tile === tile(x, y));
 
-// Najkrótsza droga taty od drzwi sypialni na kafelek obok Helenki.
-// Tata omija meble i schody (żeby nie zszedł do piwnicy). Obok Gargamela może przejść,
-// ale nie staje na jego kafelku.
-function dadPath() {
-  const S = G.S, start = TATA.door, from = new Map([[String(start), null]]), todo = [start];
-  const free = (x, y) => walkable(x, y) && !(x === S.x && y === S.y)
-    && !DOORS.some(d => d.map === S.map && d.tile === tile(x, y));
-  const pet = ([x, y]) => S.pet && x === S.pet.x && y === S.pet.y;
-  for (const p of todo) { // todo rośnie w trakcie pętli: szukanie wszerz
-    if (Math.abs(p[0] - S.x) + Math.abs(p[1] - S.y) === 1 && !pet(p)) {
+// Najkrótsza droga (szukanie wszerz) od kafelka start do pierwszego kafelka, na którym goal(x, y)
+// jest prawdą. free(x, y) – czy można tam wejść. Zwraca listę kafelków [x, y] albo null.
+function findPath(start, goal, free) {
+  const from = new Map([[String(start), null]]), todo = [start];
+  for (const p of todo) { // todo rośnie w trakcie pętli
+    if (goal(...p)) {
       const path = [];
       for (let c = p; c; c = from.get(String(c))) path.unshift(c);
       return path;
@@ -264,7 +306,18 @@ function dadPath() {
       if (!from.has(String(n)) && free(...n)) { from.set(String(n), p); todo.push(n); }
     }
   }
-  return [start]; // nie ma przejścia: tata zostaje w drzwiach
+  return null;
+}
+
+// Najkrótsza droga taty od drzwi sypialni na kafelek obok Helenki.
+// Tata omija meble i schody (żeby nie zszedł do piwnicy). Obok Gargamela może przejść,
+// ale nie staje na jego kafelku.
+function dadPath() {
+  const S = G.S;
+  const free = (x, y) => walkable(x, y) && !(x === S.x && y === S.y) && !isDoor(x, y);
+  const pet = (x, y) => S.pet && x === S.pet.x && y === S.pet.y;
+  const near = (x, y) => Math.abs(x - S.x) + Math.abs(y - S.y) === 1 && !pet(x, y);
+  return findPath(TATA.door, near, free) || [TATA.door]; // nie ma przejścia: tata zostaje w drzwiach
 }
 
 // Zegar taty: idzie krok po kroku. Na miejscu rozmawia z Helenką, a potem wraca do sypialni.
@@ -353,8 +406,10 @@ export function tickHug(dt) {
 }
 
 // Rzeczy w domu: krótki tekst po wejściu w nie (mikrofon jeszcze gra melodyjkę).
+// Na tablicy w sali Malinek wisi rysunek Helenki, kiedy przypnie go pani Agnieszka.
 export function look(key) {
   if (key === 'mic') jingle(); else beep(440, 0.08, 'triangle');
+  if (key === 'board' && G.S.q.malinki === 4) key = 'boardMine';
   say(L(key));
 }
 
@@ -384,8 +439,8 @@ export function chest() {
 
 // Wszystko zebrane: teleskop, prezenty od dzieci (szkiełko i mapa nieba) i wszystkie gwiazdki.
 const ready = () => G.S.inv.telescope && allGifts() && G.S.stars >= TOTAL_STARS;
-// Helenka jest u babci albo w drodze: na teleskop poczekamy do powrotu do domu.
-const away = () => G.S.q.babcia >= 2 && G.S.q.babcia <= 5;
+// Helenka jest u babci, w przedszkolu albo w drodze: na teleskop poczekamy do powrotu do domu.
+const away = () => (G.S.q.babcia >= 2 && G.S.q.babcia <= 5) || (G.S.q.przedszkole >= 1 && G.S.q.przedszkole <= 4);
 
 // Helenka patrzy przez teleskop w niebo i zapada noc. Teraz trzeba iść spać – sen kończy grę.
 export function checkWin() {
@@ -457,46 +512,163 @@ export function road() {
   G.needRelease = true;
 }
 
-// OPELEK: do babci jedzie się po telefonie, a do domu po obiedzie (wtedy zapada noc).
+// OPELEK: rano tata wiezie Helenkę do przedszkola, a po południu przywozi ją z niego mama.
+// Do babci jedzie się po telefonie (ale najpierw przedszkole), a do domu po obiedzie (wtedy zapada noc).
 export function car() {
-  const S = G.S, sp = OPELEK.spots[S.map], q = S.q.babcia;
+  const S = G.S, sp = OPELEK.spots[S.map], q = S.q.babcia, p = S.q.przedszkole;
   if (!sp) return;
   beep(440, 0.08, 'triangle');
+  if (S.map === SCHOOL.map) { // pod przedszkolem
+    if (p === 4) return say(L('carPickup'), () => startDrive(sp, sp.to, 'mama'));
+    if (p === 3) return say(L('carMama'));
+    return say(L(tataLeaving() ? 'carLeave' : 'carGone'));
+  }
   if (q < 2 || q > 5) { // w domu
-    if (q === 1) return say(L('carGo'), () => startDrive(sp));
+    if (p === 0) return say([...L('carSchool'), ...(q === 1 ? L('carSchoolFirst') : [])], () => startDrive(sp, SCHOOL.map, 'tata'));
+    if (q === 1) return say(L('carGo'), () => startDrive(sp, sp.to, 'tata'));
     return say(L(q === 0 ? 'carHome' : 'carRest'));
   }
   if (q < 5) return say(L('carWait'));
-  say(L('carBack'), () => { S.night = true; startDrive(sp); });
+  say(L('carBack'), () => { S.night = true; startDrive(sp, sp.to, 'tata'); });
 }
+// Tata jeszcze nie odjechał spod przedszkola (wraca do Opelka albo właśnie odjeżdża).
+const tataLeaving = () => !!G.S.escort || !!G.S.drive;
 
-function startDrive(sp) {
-  G.S.drive = { t: 0, dur: DRIVE_TIME, phase: 'out', sp };
+// Opelek odjeżdża z miejsca sp na mapę `to`; driver – kto prowadzi (tata albo mama).
+function startDrive(sp, to, driver) {
+  G.S.drive = { t: 0, dur: DRIVE_TIME, phase: 'out', sp, to, driver };
   engine();
 }
 
 // Zegar jazdy: Opelek odjeżdża (out), potem na nowej mapie przyjeżdża i parkuje (in).
+// away – tata sam odjeżdża spod przedszkola, a Helenka zostaje (alone: nie siedzi w aucie).
 // Rysunek auta i jego ruch: js/render.js.
 export function tickDrive(dt) {
   const S = G.S, A = S.drive;
   if (!A) return;
   A.t += dt;
   if (A.t < A.dur) return;
+  if (A.phase === 'away') { S.drive = null; return; }
   if (A.phase === 'out') {
-    const sp = OPELEK.spots[A.sp.to];
-    S.map = A.sp.to; [S.x, S.y] = sp.exit; S.tx = S.x; S.ty = S.y; S.moving = false; S.dir = 'down';
+    const sp = OPELEK.spots[A.to];
+    S.map = A.to; [S.x, S.y] = sp.exit; S.tx = S.x; S.ty = S.y; S.moving = false; S.dir = 'down';
     if (S.pet) { S.pet.x = S.pet.tx = S.x; S.pet.y = S.pet.ty = S.y; S.pet.moving = false; } // Gargamel jedzie z nami
-    S.drive = { t: 0, dur: DRIVE_TIME, phase: 'in', sp };
+    S.drive = { t: 0, dur: DRIVE_TIME, phase: 'in', sp, to: A.to, driver: A.driver };
     G.flash = 0.5;
     return engine();
   }
   S.drive = null; G.needRelease = true;
   honk();
+  if (A.to === SCHOOL.map) { S.q.przedszkole = 1; return say(L('arriveSchool'), startEscort); }
+  if (S.q.przedszkole === 4) { // z mamą z przedszkola do domu: dzień trwa dalej
+    S.q.przedszkole = 5;
+    return say(L('homeSchool'), () => { hud(); checkWin(); });
+  }
   if (S.q.babcia === 1) { S.q.babcia = 2; return say(L('arriveBabcia'), hud); }
   // powrót do domu: noc. Może to już koniec przygód?
   S.q.babcia = 6; S.night = true;
   if (ready()) { S.won = true; jingle(); say(L('winHome'), hud); }
   else say(L('homeNight'), hud);
+}
+
+// ---------- PRZEDSZKOLE NR 14 ----------
+
+// TATA ODPROWADZA HELENKĘ spod Opelka pod drzwi przedszkola (SCHOOL.door w maps.js):
+// Helenka idzie przodem, tata krok za nią, a Gargamel za tatą (go). Pod drzwiami tata się żegna (talk),
+// wraca do Opelka (back) i odjeżdża. Rysunek taty: js/render.js (S.escort.tata).
+function startEscort() {
+  const S = G.S, [gx, gy] = SCHOOL.door;
+  const free = (x, y) => walkable(x, y) && !isDoor(x, y);
+  const path = findPath([S.x, S.y], (x, y) => x === gx && y === gy, free) || [[S.x, S.y]];
+  S.escort = { map: S.map, path, i: 0, t: 0, phase: 'go', tata: null };
+  hud();
+}
+
+// Krok po ścieżce P: z kafelka i na i+1, u – jaka część kroku za nami. Poza ścieżką stoi na jej końcu.
+function stepOn(P, i, u) {
+  const n = P.length - 1, at = k => P[Math.max(0, Math.min(n, k))];
+  const walk = i >= 0 && i < n;
+  return { a: at(i), b: at(i + 1), u: walk ? u : 0, walk, dir: walk ? dirTo(...at(i), ...at(i + 1)) : null };
+}
+
+export function tickEscort(dt) {
+  const S = G.S, A = S.escort;
+  if (!A || A.phase === 'talk') return;
+  const P = A.path, n = P.length - 1;
+  A.t += dt * DAD_SPEED;
+  while (A.t >= 1 && A.i < n) { A.t--; A.i++; }
+  if (A.i >= n) A.t = 0;
+
+  if (A.phase === 'back') { // tata wraca do Opelka, wsiada i odjeżdża
+    A.tata = stepOn(P, A.i, A.t);
+    A.tata.dir = A.tata.dir || 'down';
+    if (A.i < n) return;
+    S.escort = null;
+    S.drive = { t: 0, dur: DRIVE_TIME, phase: 'away', sp: OPELEK.spots[A.map], driver: 'tata', alone: true };
+    return engine();
+  }
+
+  // go: Helenka idzie przodem, a za nią tata i Gargamel
+  const h = stepOn(P, A.i, A.t), d = stepOn(P, A.i - 1, A.t), g = stepOn(P, A.i - 2, A.t);
+  [S.x, S.y] = h.a; [S.tx, S.ty] = h.b; S.t = h.u; S.moving = h.walk;
+  if (h.walk) { S.dir = h.dir; S.step += dt * DAD_SPEED; }
+  A.tata = { ...d, dir: d.dir || h.dir || 'up' };
+  if (S.pet) { [S.pet.x, S.pet.y] = g.a; [S.pet.tx, S.pet.ty] = g.b; S.pet.moving = g.walk; }
+  if (A.i < n) return;
+
+  // pod drzwiami: tata i Helenka patrzą na siebie i się żegnają
+  S.moving = false; S.t = 0;
+  const t = P[Math.max(0, n - 1)];
+  A.phase = 'talk';
+  A.tata = { a: t, b: t, u: 0, walk: false, dir: n ? dirTo(...t, ...P[n]) : 'up' };
+  if (n) S.dir = dirTo(...P[n], ...t);
+  say(L('tataBye'), () => {
+    S.q.przedszkole = 2;
+    A.phase = 'back'; A.path = n ? P.slice(0, n).reverse() : [P[0]]; A.i = 0; A.t = 0;
+    A.tata = stepOn(A.path, 0, 0);
+    hud();
+  });
+}
+
+// Oba zadania w przedszkolu skończone: po Helenkę przychodzi mama (czeka w szatni).
+// ls – teksty ostatniego zadania; dopisujemy do nich wiadomość o mamie.
+function schoolDone(ls) {
+  const q = G.S.q;
+  if (q.przedszkole === 2 && q.malinki === 4 && q.maluszki === 2) { q.przedszkole = 3; ls.push(...L('mamaCame')); }
+  return ls;
+}
+
+// STOLIK w sali Malinek: po kredkach od pani Joanny Helenka rysuje tu malinkę.
+export function paint(x, y) {
+  const S = G.S, q = S.q.malinki;
+  beep(440, 0.08, 'triangle');
+  if (q !== 2) return say(L(q >= 3 ? 'tableDone' : 'table'));
+  S.draw = { t: 0, dur: DRAW_TIME, x, y };
+}
+
+// Zegar rysowania: kredka skrzypi po kartce, a na końcu rysunek trafia do plecaka.
+export function tickPaint(dt) {
+  const S = G.S, A = S.draw;
+  if (!A) return;
+  const n0 = Math.floor(A.t * 5);
+  A.t += dt;
+  if (Math.floor(A.t * 5) > n0 && A.t < A.dur) beep(1400 + (n0 % 3) * 180, 0.03, 'triangle'); // skrzyp, skrzyp
+  if (A.t < A.dur) return;
+  S.draw = null; S.q.malinki = 3; S.inv.drawing = 1; G.needRelease = true;
+  jingle();
+  say(L('drawDone'), hud);
+}
+
+// LEŻACZEK z maluszkiem w sali babci Dorotki: z przytulanką maluszek zasypia.
+export function nap(x, y) {
+  const S = G.S, k = x + ',' + y;
+  if (S.naps[k]) { beep(440, 0.08, 'triangle'); return say(L('napAsleep')); }
+  if (!S.inv.plush) { beep(330, 0.1, 'triangle'); return say(L('napWant')); }
+  S.inv.plush--; S.naps[k] = true;
+  [659, 523, 392].forEach((f, i) => setTimeout(() => beep(f, 0.18, 'triangle'), i * 160)); // kołysanka
+  const ls = L('napGive');
+  if (allNaps()) ls.push(...L('napAll'));
+  say(ls, hud);
 }
 
 // DOMEK Z PODUSZEK na dywanie u babci: Helenka układa przyniesione poduszki.

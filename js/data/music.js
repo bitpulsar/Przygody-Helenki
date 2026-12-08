@@ -11,6 +11,7 @@ export const MAP_MUSIC = {
   house: 'dom', pietro: 'dom', piwnica: 'dom',
   out: 'osiedle', plac: 'osiedle', aldi: 'osiedle', sklep: 'osiedle',
   babcia: 'osiedle', babciaDom: 'dom',
+  przedszkole: 'osiedle', przedszkoleParter: 'dom', przedszkolePietro: 'dom',
 };
 
 // Głośność muzyki (0–1). Cichsza od efektów, żeby było słychać gwiazdki i rozmowy.

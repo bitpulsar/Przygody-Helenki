@@ -1,6 +1,8 @@
 # Przygody Helenki
 
 Pikselowa gra przygodowa dla Helenki. Bohaterka zbiera gwiazdki w domu, w parku i na placu zabaw,
+jedzie z tatą Opelkiem do przedszkola nr 14 (rysuje malinkę dla pani Joanny i pani Agnieszki z grupy Malinki,
+usypia maluszki babci Dorotki, a po południu odbiera ją mama),
 pomaga mamie, kotu Gackowi, Zuzi i ulubionej pani z Aldika, zaprzyjaźnia się z pieskiem,
 częstuje dzieci ciastkami Reoreo, odbiera telefon od babci Dorotki i jedzie z rodzicami Opelkiem
 na obiad do jej domu (tam buduje domek z poduszek i głaszcze rudego kotka Wicia), na prośbę taty odwiesza plecak na wieszak i kąpie się w wannie albo pod prysznicem, bawi się na huśtawce, zjeżdżalni i karuzeli, otwiera skrzynię skarbów
@@ -72,7 +74,8 @@ js/
 - **Nowa mapa** (np. plac zabaw):
   1. Dopisz tablicę wierszy w `MAPS` (`js/data/maps.js`).
   2. Dodaj znak drzwi i dopisz dwa wpisy w `DOORS`: tam i z powrotem. Z `pack: true` przejście
-     działa dopiero wtedy, gdy Helenka ma na plecach plecak z wieszaka w korytarzu.
+     działa dopiero wtedy, gdy Helenka ma na plecach plecak z wieszaka w korytarzu. Gdy na mapie
+     jest kilka takich samych przejść (np. dwie pary schodów), wskaż kafelki w `at: [[x, y], [x, y]]`.
   3. Jeśli używasz nowych kafelków, narysuj je w `js/tiles.js`. Te, przez które nie da się przejść, dopisz do `SOLID`.
 - **Wyprawa do babci Dorotki:** telefon `!` stoi w korytarzu i dzwoni, dopóki Helenka go nie odbierze
   (co ile sekund: `RING_EVERY` w `config.js`). Do babci jedzie się Opelkiem: gdzie parkuje na każdej
@@ -80,6 +83,15 @@ js/
   U babci trzeba zbudować domek z poduszek na dywanie (`FORT_NEED` i poduszki `pillow` w `items.js`)
   i zjeść obiad przy stole (`LUNCH` w `maps.js`). Po powrocie zapada noc: jeśli Helenka ma już wszystko,
   sen w łóżeczku kończy grę, a jeśli nie – zaczyna się nowy dzień i można dokończyć resztę zadań.
+- **Przedszkole nr 14:** mapy `przedszkole` (budynek z placem zabaw za nim, płot dookoła),
+  `przedszkoleParter` (szatnie, pokój pani dyrektor, dwie pary schodów) i `przedszkolePietro`
+  (sale Świetlików, Malinek i maluszków babci Dorotki). Rano Opelek spod domu jedzie najpierw do przedszkola
+  (`SCHOOL` w `js/data/maps.js`), a tata odprowadza Helenkę pod drzwi (kafelek `SCHOOL.door`) i odjeżdża.
+  Zadania: kredki dla pani Joanny (`crayon` w `items.js`, ich liczba to `CRAYON_NEED`) → rysunek malinki
+  przy stoliku `ÿ` → pani Agnieszka przypina go na tablicy `Ÿ`; przytulanki (`plush`, `PLUSH_NEED`)
+  dla maluszków na leżaczkach `ù` w sali babci Dorotki (leżaczków musi być tyle, ile przytulanek).
+  Po obu zadaniach do szatni przychodzi mama i razem wracają Opelkiem do domu. Postać z `school: [etapy]`
+  w `NPCS` widać tylko na tych etapach wyprawy (`q.przedszkole`).
 - **Ulica:** chodnik `ę`, jezdnia `-` i pasy `:`. Przez jezdnię przechodzi się tylko po pasach.
 - **Ręcznik w łazience:** dopisz znak w `TOWELS` (`js/data/items.js`), postaw go w ścianie nad łazienką
   i dopisz znak do `SOLID`. Tylko ręcznik z `mine: true` wyciera Helenkę po kąpieli.
