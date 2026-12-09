@@ -1,7 +1,7 @@
 // FABUŁA: co się dzieje przy rozmowie z postaciami, zabawie i otwieraniu skrzyni.
-import { G, tile, walkable, map, mamaSleeps, allCrayons, allNaps } from './state.js';
+import { G, tile, walkable, map, mamaSleeps, needBath, allCrayons, allNaps } from './state.js';
 import {
-  WEAR_TIME, WEAR, HANG_TIME, HANG, DAD_SPEED, WASH_TIME, DRY_TIME, SLEEP_TIME,
+  WEAR_TIME, WEAR, HANG_TIME, HANG, DAD_SPEED, WASH_TIME, DRY_TIME, BRUSH_TIME, BRUSH, SLEEP_TIME,
   RING_EVERY, DRIVE_TIME, FORT_TIME, LUNCH_TIME, DRAW_TIME,
 } from './config.js';
 import { TOTAL_STARS, FLOWERS_NEEDED, NAMES, SHELVES, STOCK, TOWELS, KIDS, LIKE_MAX, OREO_PACK, FORT_NEED } from './data/items.js';
@@ -13,6 +13,8 @@ import { beep, jingle, ring, honk, engine } from './audio.js';
 import { duckMusic } from './music.js';
 
 const L = key => lines(key, vars());
+// Mama w nocy: najpierw przypomina o kąpieli i myciu zębów, a potem mówi już tylko dobranoc.
+const mamaNight = () => needBath() ? 'mamaNightBath' : !G.S.teeth ? 'mamaNightTeeth' : 'mamaNight';
 const allGifts = () => Object.values(KIDS).every(k => G.S.inv[k.gift]);
 const allShelved = () => Object.keys(G.S.shelf).length >= Object.keys(SHELVES).length;
 
@@ -37,7 +39,7 @@ export function talk(npc) {
   const S = G.S;
   switch (npc.id) {
     case 'mama':
-      if (S.night && mamaSleeps()) say(L('mamaNight')); // w nocy mama nie wysyła już z domu
+      if (S.night && mamaSleeps()) say(L(mamaNight())); // w nocy mama nie wysyła już z domu
       else if (S.q.mama === 0) { S.q.mama = 1; say(L('mamaStart'), hud); }
       else if (S.q.mama === 1 && S.inv.flower >= FLOWERS_NEEDED) {
         S.inv.flower -= FLOWERS_NEEDED; S.q.mama = 2; S.inv.cookie++;
@@ -51,7 +53,11 @@ export function talk(npc) {
         S.inv.bag = 0; S.q.zakupy = 3; S.stars++;
         jingle(); say(L('mamaShopDone'), () => { hud(); checkWin(); });
       }
-      // Po zakupach: wieczorna kąpiel
+      // Po zakupach: wieczorna kąpiel (a jeśli Helenka już jest czysta i sucha, od razu gwiazdka)
+      else if (S.q.mycie === 0 && S.clean && !S.wet) {
+        S.q.mycie = 4; S.stars++;
+        jingle(); say(L('mamaWashClean'), () => { hud(); checkWin(); });
+      }
       else if (S.q.mycie === 0) { S.q.mycie = 1; say(L('mamaWash'), hud); }
       else if (S.q.mycie === 1) say(L('mamaWashWait'));
       else if (S.q.mycie === 2) say(L('mamaWashWet'));
@@ -59,7 +65,7 @@ export function talk(npc) {
         S.q.mycie = 4; S.stars++;
         jingle(); say(L('mamaWashDone'), () => { hud(); checkWin(); });
       }
-      else say(L(S.night ? 'mamaNight' : 'mamaAfter'));
+      else say(L(S.night ? mamaNight() : 'mamaAfter'));
       break;
 
     // Pani kasjerka w Aldiku: za monetę pakuje banany i mleko do siatki.
@@ -275,7 +281,9 @@ export function tickWear(dt) {
   S.wear = null; S.pack = !A.off; S.dir = 'down';
   hud(); // plecak w panelu pojawia się albo znika
   if (A.off) { beep(784, 0.08); setTimeout(() => beep(1046, 0.12), 90); }
-  say(L(A.off ? (S.night && S.q.mycie !== 1 ? 'packHungNight' : 'packHung') : 'packReady'));
+  // po odwieszeniu: co dalej – kąpiel, mycie zębów (w nocy) albo już łóżeczko
+  const hung = !S.night || needBath() ? 'packHung' : S.teeth ? 'packHungNight' : 'packHungTeeth';
+  say(L(A.off ? hung : 'packReady'));
 }
 
 // TATA: kiedy Helenka ma się wykąpać, a ma jeszcze plecak na plecach, tata wychodzi z sypialni
@@ -393,9 +401,38 @@ export function tickDry(dt) {
   A.t += dt;
   if (Math.floor(A.t * 5) > n0 && A.t < A.dur) beep(200 + (n0 % 2) * 60, 0.04, 'triangle'); // szuru, szuru
   if (A.t < A.dur) return;
-  S.dry = null; S.wet = false; S.dir = 'down';
+  S.dry = null; S.wet = false; S.clean = true; S.dir = 'down';
   const ls = L('towelDry');
   if (S.q.mycie === 2) { S.q.mycie = 3; ls.push(...L('towelBack')); }
+  if (S.night && !S.teeth) ls.push(...L('towelTeeth')); // w nocy przed snem jeszcze zęby
+  beep(784, 0.08); setTimeout(() => beep(1046, 0.12), 90);
+  say(ls, hud);
+}
+
+// UMYWALKA (SINK w maps.js): w dzień Helenka myje przy niej rączki, a w nocy, przed snem, także zęby
+// (animacja w js/render.js). Szczoteczka stoi tylko w domu, w łazience na górze (WASH_MAP).
+// (x, y) – kafelek umywalki.
+export function teeth(x, y) {
+  const S = G.S;
+  if (!S.night || S.map !== WASH_MAP) return look('sink');
+  if (S.teeth) { beep(440, 0.08, 'triangle'); return say(L('teethAgain')); }
+  S.brush = { t: 0, dur: BRUSH_TIME, x, y };
+  beep(1568, 0.05, 'triangle'); setTimeout(() => beep(1318, 0.06, 'triangle'), 70); // psst – pasta na szczoteczkę
+}
+
+// Zegar mycia zębów: szoru, szoru, potem płukanie buzi, a na końcu ząbki lśnią.
+export function tickBrush(dt) {
+  const S = G.S, A = S.brush;
+  if (!A) return;
+  const u0 = A.t / A.dur, n0 = Math.floor(A.t * 8);
+  A.t += dt;
+  const u = A.t / A.dur;
+  if (u < BRUSH.rinse && Math.floor(A.t * 8) > n0) beep(1100 + (n0 % 2) * 250, 0.03, 'triangle'); // szoru, szoru
+  if (u0 < BRUSH.rinse && u >= BRUSH.rinse) { beep(330, 0.08, 'sine'); setTimeout(() => beep(262, 0.1, 'sine'), 90); } // plum – płukanie
+  if (u < 1) return;
+  S.brush = null; S.teeth = true; S.dir = 'down'; G.needRelease = true;
+  const ls = L('teethDone');
+  ls.push(...L(S.wet ? 'washWet' : needBath() ? 'teethBath' : 'teethBed')); // co dalej przed snem
   beep(784, 0.08); setTimeout(() => beep(1046, 0.12), 90);
   say(ls, hud);
 }
@@ -456,14 +493,15 @@ export function checkWin() {
 
 // ŁÓŻECZKO Helenki: w dzień tylko je oglądamy, w nocy Helenka kładzie się spać.
 // Po teleskopie sen kończy grę, a po powrocie od babci (gdy czegoś jeszcze brakuje) zaczyna się nowy dzień.
-// Jeśli mama kazała się wykąpać, najpierw kąpiel. Plecak trzeba zawiesić na wieszaku.
-// (x, y) – górny kafelek łóżeczka (z poduszką).
+// Przed snem zawsze kąpiel (po wyjściu na dwór i po każdym nowym dniu) i mycie zębów.
+// Plecak trzeba zawiesić na wieszaku. (x, y) – górny kafelek łóżeczka (z poduszką).
 export function bed(x, y) {
   const S = G.S;
   beep(440, 0.08, 'triangle');
   if (!S.night) return say(L('bedDay'));
   if (S.wet) return say(L('washAgain'));
-  if (S.q.mycie === 1 || S.q.mycie === 2) return say(L('bedBathFirst')); // przed snem kąpiel
+  if (needBath()) return say(L('bedBathFirst'));   // przed snem kąpiel…
+  if (!S.teeth) return say(L('bedTeethFirst'));    // …i mycie zębów
   if (S.pack) return say(L('packBed'));
   const wake = !S.won;
   S.sleep = { t: 0, dur: SLEEP_TIME, x, y, go: false, wake };
@@ -471,9 +509,11 @@ export function bed(x, y) {
 }
 
 // Rano: Helenka budzi się w łóżeczku i może dokończyć przygody.
+// Wieczorem znowu trzeba będzie się wykąpać i umyć zęby.
 function newDay() {
   const S = G.S;
   S.sleep = null; S.night = false; S.dir = 'down';
+  S.clean = false; S.teeth = false;
   G.flash = 1.2; G.needRelease = true;
   [523, 659, 784, 1046, 784, 1318].forEach((f, i) => setTimeout(() => beep(f, 0.12, 'triangle'), i * 120)); // kukuryku!
   say(L('newDay'), hud);

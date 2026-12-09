@@ -1,14 +1,14 @@
 // Logika ruchu: chodzenie, zbieranie, drzwi, wpadanie na postacie i zabawki.
 import { SPEED, GET_TIME } from './config.js';
 import { G, tile, npcAt, walkable } from './state.js';
-import { DOORS, TOUCH, WASH, LUNCH, SCHOOL } from './data/maps.js';
+import { DOORS, TOUCH, WASH, SINK, LUNCH, SCHOOL } from './data/maps.js';
 import { NAMES, SHELVES, STOCK, TOWELS } from './data/items.js';
 import { COUNTER, fill } from './data/dialogs.js';
 import { RIDES } from './data/rides.js';
 import { startRide, tickRide } from './rides.js';
 import {
   talk, chest, look, played, checkWin, shelf, stock, tickHug, hanger, forgotPack, tickWear,
-  wash, tickWash, towel, tickDry, bed, tickSleep, dadComes, tickDad, nightStay,
+  wash, tickWash, towel, tickDry, teeth, tickBrush, bed, tickSleep, dadComes, tickDad, nightStay,
   tickPhone, phone, road, car, tickDrive, fort, tickFort, lunch, tickLunch,
   tickEscort, paint, tickPaint, nap,
 } from './story.js';
@@ -38,6 +38,7 @@ function go(door) {
   const S = G.S;
   S.map = door.to; S.x = S.tx = door.x; S.y = S.ty = door.y;
   S.dir = door.dir; S.moving = false;
+  if (door.dirt) S.clean = false; // na dworze Helenka się brudzi: przed snem znowu kąpiel
   if (S.pet) { S.pet.x = S.pet.tx = door.x; S.pet.y = S.pet.ty = door.y; S.pet.moving = false; }
   G.flash = 0.4;
   beep(330, 0.1, 'triangle');
@@ -89,6 +90,7 @@ export function update(dt) {
   tickDad(dt);                 // tata idzie do Helenki, a potem wraca do sypialni
   tickWash(dt);                // kąpiel w wannie albo pod prysznicem
   tickDry(dt);                 // wycieranie się ręcznikiem
+  tickBrush(dt);               // mycie zębów przy umywalce
   tickSleep(dt);               // zasypianie w łóżeczku
   tickPhone();                 // telefon w korytarzu dzwoni, dopóki Helenka go nie odbierze
   tickDrive(dt);               // Opelek jedzie do babci albo do domu
@@ -100,7 +102,7 @@ export function update(dt) {
   const dadIn = S.dad && !S.dad.back; // Helenka czeka, aż tata do niej podejdzie
   const inCar = S.drive && !S.drive.alone; // Helenka jedzie Opelkiem (a nie tylko patrzy, jak tata odjeżdża)
   const led = S.escort && S.escort.phase !== 'back'; // tata prowadzi Helenkę pod drzwi przedszkola
-  if (S.ride || S.hug || S.get || S.wear || S.bath || S.dry || S.sleep || inCar || S.inFort || S.lunch
+  if (S.ride || S.hug || S.get || S.wear || S.bath || S.dry || S.brush || S.sleep || inCar || S.inFort || S.lunch
     || S.draw || led || dadIn || G.dialog || G.ended) return;
 
   if (S.moving) {
@@ -131,6 +133,7 @@ export function update(dt) {
   if (STOCK[c]) return stock(c);
   if (WASH[c]) return wash(WASH[c], tile(nx - 1, ny) === c ? nx - 1 : nx, ny); // wanna: lewy kafelek
   if (TOWELS[c]) return towel(c, nx, ny);
+  if (c === SINK) return teeth(nx, ny);
   if (c === '!') return phone();
   if (c === '-') return road();
   if (c === 'ó') return car();

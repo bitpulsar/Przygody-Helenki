@@ -209,10 +209,12 @@ export function drawTile(cx, c, x, y, X, Y) {
       R('#d9c75a', X + 2, Y + 5, 12, 10); R('#f4e77f', X + 3, Y + 5, 10, 9);
       R('#2f8fd6', X + 5, Y + 7, 6, 5); R('#9fd8ff', X + 6, Y + 8, 2, 1);
       break;
-    case 'u': // umywalka z kranem i niebieskim mydłem
+    case 'u': // umywalka z kranem, niebieskim mydłem i kubeczkiem ze szczoteczką
       on(); R('#d9c75a', X + 1, Y + 2, 14, 13); R('#f4e77f', X + 1, Y + 2, 14, 5);
       R('#cfe8f5', X + 4, Y + 3, 8, 3); R('#8a8f99', X + 7, Y, 2, 4); R('#3b5bd8', X + 12, Y + 3, 2, 2);
       R('#b8a648', X + 7, Y + 10, 2, 1);
+      if (!G.S.brush) { R('#4aa3f0', X + 2, Y - 3, 1, 7); R('#e8f6ff', X + 3, Y - 3, 1, 2); } // szczoteczka (w ręce Helenki, kiedy myje zęby)
+      R('#ff7eb6', X + 1, Y + 3, 3, 4); R('#ffb6cf', X + 1, Y + 3, 3, 1); // różowy kubeczek
       break;
     case 'ą': { // biała wanna 2×1 z niebieską wodą; kran przy lewym brzegu
       on();

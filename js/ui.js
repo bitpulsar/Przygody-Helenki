@@ -1,5 +1,5 @@
 // Interfejs: panel boczny, okno dialogowe, kreator postaci, ekran końcowy.
-import { G, fresh, saveCfg } from './state.js';
+import { G, fresh, saveCfg, needBath } from './state.js';
 import { NAMES, TOTAL_STARS, FLOWERS_NEEDED, SHELVES, KIDS, LIKE_MAX, FORT_NEED, CRAYON_NEED, PLUSH_NEED } from './data/items.js';
 import { TOYS } from './data/rides.js';
 import { T, QUESTS, COUNTER, MUSIC_BTN, fill, lines } from './data/dialogs.js';
@@ -18,6 +18,15 @@ export const vars = () => ({
   crayons: Math.min(CRAYON_NEED, G.S.inv.crayon), crayonneed: CRAYON_NEED,
   naps: Object.keys(G.S.naps).length, plushneed: PLUSH_NEED,
 });
+
+// W nocy na górze listy zadań: co jeszcze trzeba zrobić przed snem.
+// Po kolei: plecak na wieszak (przed kąpielą), kąpiel, ręcznik, mycie zębów, łóżeczko.
+function bedtime(S) {
+  if (S.wet) return QUESTS.mycie2;
+  if (needBath()) return S.pack ? QUESTS.myciePack : QUESTS.nightBath;
+  if (!S.teeth) return QUESTS.nightTeeth;
+  return S.pack ? QUESTS.sleepPack : QUESTS.sleep;
+}
 
 function icon(c, t) {
   c.width = 8; c.height = 8;
@@ -67,7 +76,7 @@ export function hud() {
     [mz === 2, mz === 1 && v.naps >= v.plushneed ? QUESTS.maluszkiBack : QUESTS['maluszki' + mz]],
   );
   q.splice(1, 0, ...school);
-  if (S.night) q.unshift([false, S.pack ? QUESTS.sleepPack : QUESTS.sleep]);
+  if (S.night) q.unshift([false, bedtime(S)]);
   const ul = $('quests');
   ul.innerHTML = '';
   for (const [done, txt] of q) {

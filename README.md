@@ -5,7 +5,7 @@ jedzie z tatą Opelkiem do przedszkola nr 14 (rysuje malinkę dla pani Joanny i 
 usypia maluszki babci Dorotki, a po południu odbiera ją mama),
 pomaga mamie, kotu Gackowi, Zuzi i ulubionej pani z Aldika, zaprzyjaźnia się z pieskiem,
 częstuje dzieci ciastkami Reoreo, odbiera telefon od babci Dorotki i jedzie z rodzicami Opelkiem
-na obiad do jej domu (tam buduje domek z poduszek i głaszcze rudego kotka Wicia), na prośbę taty odwiesza plecak na wieszak i kąpie się w wannie albo pod prysznicem, bawi się na huśtawce, zjeżdżalni i karuzeli, otwiera skrzynię skarbów
+na obiad do jej domu (tam buduje domek z poduszek i głaszcze rudego kotka Wicia), na prośbę taty odwiesza plecak na wieszak, kąpie się w wannie albo pod prysznicem i przed snem myje zęby, bawi się na huśtawce, zjeżdżalni i karuzeli, otwiera skrzynię skarbów
 patrzy przez teleskop w gwiazdy, a na koniec zasypia w swoim łóżeczku i śni o własnym gwiazdozbiorze.
 
 Gra to czysty HTML, CSS i JavaScript (moduły ES). Nie trzeba niczego budować ani instalować bibliotek.
@@ -97,6 +97,10 @@ js/
   tekst dla każdej takiej mapy jest w `STAR_HINT` (`js/data/dialogs.js`). Nowa gwiazdka na nowej mapie
   przedszkola albo babci potrzebuje tam wpisu.
 - **Ulica:** chodnik `ę`, jezdnia `-` i pasy `:`. Przez jezdnię przechodzi się tylko po pasach.
+- **Przed snem:** w nocy łóżeczko wpuści Helenkę dopiero wtedy, gdy jest wykąpana i wytarta (`clean`)
+  i ma umyte zęby (`teeth`). Kąpiel przestaje się liczyć po wyjściu na dwór (drzwi z `dirt: true`
+  w `DOORS`) i rano, a zęby – rano. Zęby myje się w nocy przy umywalce `SINK` w łazience `WASH_MAP`
+  (czas: `BRUSH_TIME` w `config.js`); w dzień przy umywalce myje się rączki.
 - **Ręcznik w łazience:** dopisz znak w `TOWELS` (`js/data/items.js`), postaw go w ścianie nad łazienką
   i dopisz znak do `SOLID`. Tylko ręcznik z `mine: true` wyciera Helenkę po kąpieli.
 - **Rzecz, która coś „mówi” po dotknięciu** (np. sedes, lustro): dopisz jej kafelek w `TOUCH` (`js/data/maps.js`) i tekst w `js/data/dialogs.js`.

@@ -16,6 +16,9 @@ export const HANG = { lift: 0.3, hook: 0.62, turn: 0.8 };
 export const DAD_SPEED = 3;    // tata idzie wolniej niż Helenka (kafelki na sekundę) – dopiero wstał
 export const WASH_TIME = 3.2;  // ile sekund trwa kąpiel w wannie albo pod prysznicem
 export const DRY_TIME = 1.6;   // ile sekund Helenka wyciera się ręcznikiem
+export const BRUSH_TIME = 3.2; // ile sekund Helenka myje zęby przy umywalce (przed snem)
+// Części mycia zębów: od `rinse` Helenka płucze buzię i jej ząbki lśnią.
+export const BRUSH = { rinse: 0.82 };
 export const SLEEP_TIME = 4.5; // ile sekund Helenka zasypia, zanim pojawi się ekran końcowy (albo nowy dzień)
 export const RING_EVERY = 4;   // co ile sekund dzwoni telefon w korytarzu (dopóki Helenka go nie odbierze)
 export const DRIVE_TIME = 2.4; // ile sekund Opelek odjeżdża (i tyle samo przyjeżdża na miejsce)

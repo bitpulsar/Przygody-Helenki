@@ -1,5 +1,5 @@
 // Rysowanie klatki: mapa, zabawki, przedmioty, postacie, bohaterka.
-import { TS, VW, VH, WEAR, HANG } from './config.js';
+import { TS, VW, VH, WEAR, HANG, BRUSH } from './config.js';
 import { G, map, tile, npcHidden, npcWaiting, carParked } from './state.js';
 import { NPCS, KIDS, LIKE_MAX, FORT_NEED } from './data/items.js';
 import { OPELEK } from './data/maps.js';
@@ -197,6 +197,30 @@ function drawDry(cx, hx, hy) {
   R(A.col, hx - 1 + w, hy + 2, 2, 7); R(A.col, hx + 11 + w, hy + 2, 2, 7); // końce ręcznika zwisają
   sparkles(cx, hx + 6, hy + 4, A.t, Math.min(1, A.t / A.dur * 2), 11);
 }
+// MYCIE ZĘBÓW (części: BRUSH w config.js): Helenka stoi przodem do nas, niebieska szczoteczka
+// jeździ przy buzi, a z piany z pasty lecą bańki. Po płukaniu ząbki lśnią i dookoła migają iskierki.
+// Szczoteczka jest taka sama jak ta w kubeczku na umywalce (js/tiles.js).
+function drawBrush(cx, hx, hy) {
+  const A = G.S.brush, u = Math.min(1, A.t / A.dur), R = (col, a, b, w, h) => { cx.fillStyle = col; cx.fillRect(a, b, w, h); };
+  blit(cx, person('down', 0, G.cfg, G.S.pack), hx, hy, personPal(G.cfg));
+  if (u < BRUSH.rinse) {
+    const w = Math.round(Math.sin(A.t * 18) * 1.5); // szoru, szoru: w lewo i w prawo
+    R('#ffffff', hx + 4, hy + 6, 4, 2);              // piana z pasty na buzi
+    R('#4aa3f0', hx + 5 + w, hy + 7, 7, 1);          // rączka szczoteczki
+    R('#e8f6ff', hx + 4 + w, hy + 6, 3, 1);          // włosie
+    R(G.cfg.skin, hx + 11 + w, hy + 7, 2, 2);        // dłoń trzyma szczoteczkę
+    cx.fillStyle = '#ffffff';
+    for (let i = 0; i < 3; i++) { // bańki z piany lecą do góry
+      const ph = (A.t * 0.9 + i / 3) % 1;
+      cx.globalAlpha = 1 - ph;
+      bubble(cx, hx + 2 + i * 3 + Math.round(Math.sin(A.t * 3 + i * 2) * 3), hy + 3 - Math.round(ph * 14));
+    }
+    cx.globalAlpha = 1;
+    return;
+  }
+  if (Math.floor(A.t * 6) % 2) R('#ffffff', hx + 5, hy + 6, 2, 1); // błysk czystych ząbków
+  sparkles(cx, hx + 6, hy + 6, A.t, Math.min(1, (u - BRUSH.rinse) / 0.06), 10);
+}
 // Mokra Helenka: z włosów kapią krople.
 function drips(cx, hx, hy) {
   cx.fillStyle = '#4aa3f0';
@@ -385,6 +409,7 @@ export function draw(cv, cx) {
     drawGetFront(cx, hx, hy);
   }
   else if (S.dry) drawDry(cx, hx, hy);
+  else if (S.brush) drawBrush(cx, hx, hy);
   else blit(cx, person(dir, fr, G.cfg, S.pack), hx, hy, personPal(G.cfg), dir === 'left');
   if (wash) drawWash(cx, hx, hy, wash.k, camX, camY);
   else if (S.wet && !S.dry) drips(cx, hx, hy);

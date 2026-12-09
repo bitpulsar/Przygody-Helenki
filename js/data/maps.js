@@ -280,6 +280,9 @@ export const SOLID = 'WktsbLPHTfwBCcZXKMGOouyhzlNYURVAQ|jqi0+%$&@*()[]~ąśżń�
 // Kąpać się można tylko na mapie WASH_MAP (łazienka Helenki); u babci jest tekst bathAway.
 export const WASH = { 'ą': 'bath', 'ś': 'shower' };
 export const WASH_MAP = 'pietro';
+// Umywalka: w nocy, przed snem, Helenka myje przy niej zęby (tylko na mapie WASH_MAP, tam stoi
+// jej szczoteczka). W dzień myje przy umywalce rączki (tekst sink).
+export const SINK = 'u';
 
 // Rzeczy w domu, które coś „mówią”, gdy się w nie wejdzie: kafelek → tekst w dialogs.js
 export const TOUCH = {
@@ -301,8 +304,9 @@ export const TOUCH = {
 // (albo lista kafelków `at: [[x, y], [x, y]]`, np. szerokie schody).
 // `pack: true` – tędy wychodzi się tylko z plecakiem na plecach (bez niego mama przypomina z góry).
 // `day: true` – tędy wychodzi się tylko w dzień (w nocy mama woła, że czas spać).
+// `dirt: true` – tędy wychodzi się na dwór: Helenka się brudzi i przed snem musi się znowu wykąpać.
 export const DOORS = [
-  { map: 'house',   tile: 'D', to: 'out',     x: 5,  y: 5, dir: 'down', pack: true, day: true },
+  { map: 'house',   tile: 'D', to: 'out',     x: 5,  y: 5, dir: 'down', pack: true, day: true, dirt: true },
   { map: 'out',     tile: 'd', to: 'house',   x: 20, y: 6, dir: 'left' },
   { map: 'house',   tile: '^', to: 'pietro',  x: 10, y: 7, dir: 'up' },
   { map: 'pietro',  tile: 'v', to: 'house',   x: 12, y: 3, dir: 'down' },

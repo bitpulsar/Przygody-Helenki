@@ -64,6 +64,9 @@ export function fresh() {
     bath: null,        // kąpiel w wannie albo pod prysznicem (animacja)
     dry: null,         // Helenka wyciera się ręcznikiem (animacja)
     wet: false,        // po kąpieli kapie z niej woda, dopóki się nie wytrze
+    clean: false,      // wykąpana i wytarta (do wyjścia na dwór albo do rana); bez tego nie idzie spać
+    brush: null,       // Helenka myje zęby przy umywalce (animacja)
+    teeth: false,      // umyła zęby tej nocy; bez tego nie idzie spać
     night: false,      // noc: czas iść spać (po teleskopie albo po powrocie od babci)
     won: false,        // Helenka popatrzyła przez teleskop: sen w łóżeczku kończy grę
     sleep: null,       // Helenka zasypia w swoim łóżeczku (koniec gry albo nowy dzień)
@@ -104,6 +107,8 @@ export function carParked(m) {
 }
 // W nocy mama nie daje zadań, z którymi trzeba wyjść z domu (kwiatki, zakupy).
 export const mamaSleeps = () => G.S.q.mama === 0 || (G.S.q.mama === 2 && G.S.q.zakupy === 0);
+// Przed snem Helenka musi być wykąpana i wytarta: po wyjściu na dwór, rano albo gdy kąpiel każe mama.
+export const needBath = () => !G.S.clean || G.S.wet || G.S.q.mycie === 1;
 // Wykrzyknik nad postacią: czeka na nią jakieś zadanie.
 export function npcWaiting(n) {
   const S = G.S, q = S.q;

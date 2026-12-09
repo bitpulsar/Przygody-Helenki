@@ -33,6 +33,15 @@ export const T = {
   ],
   mamaAfter: [['MAMA', 'DOBRANOC, CÓRECZKO!']],
   mamaNight: [['MAMA', 'DOBRANOC, CÓRECZKO! ŁÓŻECZKO CZEKA NA CIEBIE W SYPIALNI.']],
+  // W nocy, zanim Helenka się wykąpie i umyje zęby
+  mamaNightBath: [
+    ['MAMA', 'JUŻ CIEMNO, CÓRECZKO. PRZED SNEM CZAS NA KĄPIEL!'],
+    ['MAMA', 'WANNA I PRYSZNIC SĄ W ŁAZIENCE, TUŻ OBOK.'],
+  ],
+  mamaNightTeeth: [
+    ['MAMA', 'A ZĄBKI UMYTE, CÓRECZKO?'],
+    ['MAMA', 'TWOJA SZCZOTECZKA STOI W KUBECZKU PRZY UMYWALCE.'],
+  ],
   // W nocy nie wychodzi się z domu.
   nightStay: [['MAMA WOŁA Z GÓRY', 'JEST JUŻ CIEMNO, CÓRECZKO. CZAS SPAĆ!']],
 
@@ -58,6 +67,7 @@ export const T = {
   ],
   packHung: [['', 'PLECAK WISI NA WIESZAKU. TERAZ MOŻESZ SIĘ WYKĄPAĆ!']],
   packHungNight: [['', 'PLECAK WISI NA WIESZAKU. TERAZ DO ŁÓŻECZKA!']],
+  packHungTeeth: [['', 'PLECAK WISI NA WIESZAKU. TERAZ UMYJ ZĄBKI W ŁAZIENCE NA GÓRZE!']],
   packBed: [
     ['TATA', 'CHRRR… NIE ŚPI SIĘ W PLECAKU… CHRRR…'],
     ['', 'ZAWIEŚ PLECAK NA WIESZAKU W KORYTARZU.'],
@@ -131,14 +141,16 @@ export const T = {
   tataBabciaBye: [['TATA', 'NAJADŁEM SIĘ JAK BĄK! CZAS WRACAĆ OPELKIEM.']],
   homeNight: [
     ['', 'WRÓCILIŚCIE OPELKIEM DO DOMU. JEST JUŻ CIEMNO.'],
-    ['TATA', 'ALE TO BYŁ DZIEŃ! CZAS SPAĆ, {name}.'],
-    ['', 'ZAWIEŚ PLECAK NA WIESZAKU I POŁÓŻ SIĘ W SWOIM ŁÓŻECZKU. JUTRO DOKOŃCZYSZ PRZYGODY!'],
+    ['TATA', 'ALE TO BYŁ DZIEŃ! CZAS SIĘ MYĆ I SPAĆ, {name}.'],
+    ['', 'ZAWIEŚ PLECAK NA WIESZAKU. WYKĄP SIĘ I UMYJ ZĄBKI W ŁAZIENCE NA GÓRZE.'],
+    ['', 'POTEM POŁÓŻ SIĘ W SWOIM ŁÓŻECZKU. JUTRO DOKOŃCZYSZ PRZYGODY!'],
   ],
   winHome: [
     ['', 'WRÓCILIŚCIE OPELKIEM DO DOMU. ROBI SIĘ CIEMNO…'],
     ['', 'MASZ WSZYSTKIE GWIAZDKI, TELESKOP ZE SZKIEŁKIEM I MAPĘ NIEBA.'],
     ['', 'PATRZYSZ PRZEZ TELESKOP W NIEBO. TWOJE GWIAZDKI ŚWIECĄ TAM WSZYSTKIE RAZEM!'],
-    ['', 'CZAS SPAĆ. ZAWIEŚ PLECAK NA WIESZAKU I POŁÓŻ SIĘ W SWOIM ŁÓŻECZKU.'],
+    ['', 'CZAS SPAĆ. ZAWIEŚ PLECAK NA WIESZAKU, WYKĄP SIĘ I UMYJ ZĄBKI.'],
+    ['', 'POTEM POŁÓŻ SIĘ W SWOIM ŁÓŻECZKU.'],
   ],
   sleepNight: [
     ['', 'KŁADZIESZ SIĘ DO SWOJEGO ŁÓŻECZKA I PRZYKRYWASZ SIĘ KOŁDERKĄ.'],
@@ -293,6 +305,12 @@ export const T = {
   mamaWashWait: [['MAMA', 'MARSZ DO ŁAZIENKI! WANNA I PRYSZNIC JUŻ CZEKAJĄ.']],
   mamaWashWet: [['MAMA', 'KAPIE Z CIEBIE WODA! WYTRZYJ SIĘ SWOIM ŻÓŁTYM RĘCZNIKIEM.']],
   mamaWashDone: [
+    ['MAMA', 'JAKA CZYSTA I PACHNĄCA CÓRECZKA!'],
+    ['MAMA', 'ZA KĄPIEL DOSTAJESZ GWIAZDKĘ!'],
+  ],
+  // Helenka wykąpała się sama, zanim mama o to poprosiła
+  mamaWashClean: [
+    ['MAMA', 'OJEJ, JUŻ JESTEŚ WYKĄPANA? SAMA?'],
     ['MAMA', 'JAKA CZYSTA I PACHNĄCA CÓRECZKA!'],
     ['MAMA', 'ZA KĄPIEL DOSTAJESZ GWIAZDKĘ!'],
   ],
@@ -460,6 +478,15 @@ export const T = {
   ],
   towelDry: [['', 'WYCIERASZ SIĘ SWOIM ŻÓŁTYM RĘCZNIKIEM. SUCHUTKO!']],
   towelBack: [['', 'CZYSTA I SUCHA! POKAŻ SIĘ MAMIE.']],
+  towelTeeth: [['', 'TERAZ UMYJ ZĄBKI. SZCZOTECZKA STOI PRZY UMYWALCE.']],
+  // Mycie zębów przy umywalce (w nocy, przed snem)
+  teethDone: [
+    ['', 'SZORU, SZORU! MYJESZ ZĄBKI NA GÓRZE I NA DOLE.'],
+    ['', 'PŁUCZESZ BUZIĘ WODĄ. ZĄBKI LŚNIĄ JAK GWIAZDKI!'],
+  ],
+  teethBath: [['', 'TERAZ CZAS NA KĄPIEL. WSKOCZ DO WANNY ALBO POD PRYSZNIC!']],
+  teethBed: [['', 'CZYSTA I PACHNĄCA! TERAZ DO ŁÓŻECZKA.']],
+  teethAgain: [['', 'ZĄBKI SĄ JUŻ UMYTE. LŚNIĄ JAK GWIAZDKI!']],
 
   toilet: [['', 'SZUUU! WODA SPŁUKANA. TERAZ UMYJ RĄCZKI!']],
   sink: [['', 'MYJESZ RĄCZKI NIEBIESKIM MYDEŁKIEM. CZYŚCIUTKO!']],
@@ -558,11 +585,15 @@ export const T = {
     ['MAMA WOŁA Z GÓRY', 'NAJPIERW KĄPIEL, CÓRECZKO!'],
     ['', 'WANNA I PRYSZNIC SĄ W ŁAZIENCE NA GÓRZE.'],
   ],
+  bedTeethFirst: [
+    ['MAMA WOŁA Z GÓRY', 'A ZĄBKI UMYTE, CÓRECZKO?'],
+    ['', 'SZCZOTECZKA STOI PRZY UMYWALCE W ŁAZIENCE NA GÓRZE.'],
+  ],
   sleepStart: [
     ['', 'KŁADZIESZ SIĘ DO SWOJEGO ŁÓŻECZKA I PRZYKRYWASZ SIĘ KOŁDERKĄ.'],
     ['{name}', 'DOBRANOC! ALE TO BYŁ PIĘKNY DZIEŃ…'],
   ],
-  ending: '{name} ZEBRAŁA WSZYSTKIE {total} GWIAZDEK, POJECHAŁA Z TATĄ DO PRZEDSZKOLA, NARYSOWAŁA MALINKĘ, UŚPIŁA MALUSZKI BABCI DOROTKI, POMOGŁA MAMIE, GACKOWI, ZUZI I PANI Z ALDIKA, ZROBIŁA ZAKUPY, POJECHAŁA OPELKIEM DO BABCI DOROTKI, ZBUDOWAŁA DOMEK Z PODUSZEK, ZJADŁA PYSZNY OBIAD, WYKĄPAŁA SIĘ, ZAPRZYJAŹNIŁA SIĘ Z GARGAMELEM, ZUZIĄ I MACIUSIEM I POPATRZYŁA PRZEZ TELESKOP W NIEBO. TERAZ ŚPI SŁODKO W SWOIM ŁÓŻECZKU I ŚNI O GWIAZDOZBIORZE, KTÓRY UŁOŻYŁ SIĘ Z JEJ GWIAZDEK. DOBRANOC, {name}!',
+  ending: '{name} ZEBRAŁA WSZYSTKIE {total} GWIAZDEK, POJECHAŁA Z TATĄ DO PRZEDSZKOLA, NARYSOWAŁA MALINKĘ, UŚPIŁA MALUSZKI BABCI DOROTKI, POMOGŁA MAMIE, GACKOWI, ZUZI I PANI Z ALDIKA, ZROBIŁA ZAKUPY, POJECHAŁA OPELKIEM DO BABCI DOROTKI, ZBUDOWAŁA DOMEK Z PODUSZEK, ZJADŁA PYSZNY OBIAD, WYKĄPAŁA SIĘ, UMYŁA ZĄBKI, ZAPRZYJAŹNIŁA SIĘ Z GARGAMELEM, ZUZIĄ I MACIUSIEM I POPATRZYŁA PRZEZ TELESKOP W NIEBO. TERAZ ŚPI SŁODKO W SWOIM ŁÓŻECZKU I ŚNI O GWIAZDOZBIORZE, KTÓRY UŁOŻYŁ SIĘ Z JEJ GWIAZDEK. DOBRANOC, {name}!',
 };
 
 // Licznik gwiazdek: w panelu bocznym i w komunikacie po podniesieniu gwiazdki.
@@ -623,6 +654,8 @@ export const QUESTS = {
   kids: 'ZAPRZYJAŹNIJ SIĘ Z DZIEĆMI ({gifts}/{kids})',
   sleep: 'POŁÓŻ SIĘ SPAĆ W SWOIM ŁÓŻECZKU',
   sleepPack: 'ZAWIEŚ PLECAK NA WIESZAKU I IDŹ SPAĆ',
+  nightBath: 'WYKĄP SIĘ PRZED SNEM',
+  nightTeeth: 'UMYJ ZĄBKI PRZY UMYWALCE NA GÓRZE',
   babcia0: 'ODBIERZ TELEFON W KORYTARZU',
   babcia1: 'JEDŹ OPELKIEM DO BABCI DOROTKI',
   babcia2: 'PRZYWITAJ SIĘ Z BABCIĄ DOROTKĄ',
