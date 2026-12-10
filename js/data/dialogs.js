@@ -8,7 +8,9 @@
 // {color} i {owner} – kolor ręcznika, przy którym stoi Helenka, i czyj on jest,
 // {fort} – poduszki ułożone na dywanie u babci, {fortneed} – ile ich trzeba na domek z poduszek,
 // {crayons} i {crayonneed} – kredki dla pani Joanny w przedszkolu (zebrane i potrzebne),
-// {naps} i {plushneed} – maluszki, które już śpią, i ile jest przytulanek (i maluszków).
+// {naps} i {plushneed} – maluszki, które już śpią, i ile jest przytulanek (i maluszków),
+// {shells} i {shellneed} – muszelki dla mamy nad morzem (zebrane i potrzebne),
+// {coins} – monety zarobione na plaży, {iceneed} – ile lodów trzeba kupić (i ile to monet).
 // Zmienne działają też w imieniu mówiącego, np. ['{name}', '…'] – mówi sama bohaterka.
 export const T = {
   intro: [
@@ -207,9 +209,20 @@ export const T = {
     ['TATA', 'POCZEKAJ, {name}! NIE ZEBRAŁAŚ JESZCZE WSZYSTKICH GWIAZDEK U BABCI.'],
     ['TATA', 'POSZUKAJ ICH. MY POCZEKAMY PRZY OPELKU.'],
   ],
+  starsLeftPlaza: [
+    ['MAMA', 'POCZEKAJ, {name}! NIE ZEBRAŁAŚ JESZCZE WSZYSTKICH GWIAZDEK NAD MORZEM.'],
+    ['MAMA', 'POSZUKAJ ICH. MY POCZEKAMY PRZY OPELKU.'],
+  ],
+  starsLeftPlazaTata: [
+    ['TATA', 'POCZEKAJ, {name}! NIE ZEBRAŁAŚ JESZCZE WSZYSTKICH GWIAZDEK NAD MORZEM.'],
+    ['TATA', 'POSZUKAJ ICH. MY POCZEKAMY PRZY OPELKU.'],
+  ],
+  // Po powrocie z przedszkola mama zaprasza nad morze (q.plaza = 1).
   homeSchool: [
     ['', 'WRÓCIŁAŚ Z MAMĄ Z PRZEDSZKOLA.'],
-    ['MAMA', 'ALE BYŁ DZIEŃ! TERAZ CZAS NA NOWE PRZYGODY.'],
+    ['MAMA', 'ALE BYŁ DZIEŃ! A JAKIE PIĘKNE SŁOŃCE…'],
+    ['MAMA', 'TATA JUŻ WRÓCIŁ Z PRACY. JEDZIEMY CAŁĄ RODZINĄ NAD MORZE!'],
+    ['', 'OPELEK STOI PRZED DOMEM. PODEJDŹ DO NIEGO, KIEDY BĘDZIESZ GOTOWA.'],
   ],
   dyrektor: [
     ['PANI DYREKTOR', 'DZIEŃ DOBRY, {name}! WITAJ W PRZEDSZKOLU NR 14.'],
@@ -284,6 +297,116 @@ export const T = {
     ['KOLEŻANKA ZE ŚWIETLIKÓW', 'CZEŚĆ! JESTEM ZE ŚWIETLIKÓW. NASZA SALA JEST OBOK WASZEJ.'],
     ['KOLEŻANKA ZE ŚWIETLIKÓW', 'ŚWIETLIKI ŚWIECĄ W NOCY JAK MAŁE LATARKI!'],
   ],
+
+  // WYCIECZKA NAD MORZE (po przedszkolu): parking w lesie, molo z budką z lodami, plaża i morze.
+  carBeach: [
+    ['', 'MAMA I TATA JUŻ CZEKAJĄ PRZY OPELKU. WSIADASZ I ZAPINASZ PASY. KLIK!'],
+    ['TATA', 'JEDZIEMY NAD MORZE! BRUM, BRUM!'],
+  ],
+  carBeachFirst: [['MAMA', 'DO BABCI DOROTKI POJEDZIEMY PO PLAŻY.']],
+  arrivePlaza: [
+    ['', 'JESTEŚCIE NAD MORZEM! OPELEK STANĄŁ NA PARKINGU W LESIE.'],
+    ['MAMA', 'IDZIEMY Z TATĄ PRZODEM ROZSTAWIĆ PARAWAN. SPOTKAMY SIĘ NA PLAŻY!'],
+    ['', 'PRZY DROGOWSKAZIE ZACZYNA SIĘ ŚCIEŻKA PRZEZ LAS. PROWADZI NA MOLO.'],
+  ],
+  carBeachWait: [['', 'TO NASZ OPELEK. JESZCZE NIE WRACAMY. MAMA I TATA CZEKAJĄ NA PLAŻY!']],
+  carBeachBack: [
+    ['', 'WSIADASZ DO OPELKA I ZAPINASZ PASY. KLIK!'],
+    ['TATA', 'PA, PA, MORZE! WRACAMY DO DOMU. BRUM, BRUM!'],
+  ],
+  homePlaza: [
+    ['', 'WRÓCILIŚCIE ZNAD MORZA.'],
+    ['MAMA', 'ALE TO BYŁA WYCIECZKA! DZIĘKUJEMY ZA PYSZNE LODY, {name}.'],
+  ],
+  // Nad morzem (kafelki z TOUCH w maps.js)
+  signpost: [['', 'DROGOWSKAZ: MOLO I PLAŻA. STRZAŁKA POKAZUJE ŚCIEŻKĘ PRZEZ LAS.']],
+  windbreak: [['', 'PARAWAN W PASKI. ZASŁANIA OD WIATRU.']],
+  sandcastle: [['', 'ZAMEK Z PIASKU! MA TRZY WIEŻE I CHORĄGIEWKĘ.']],
+  // Mama na plaży: najpierw muszelki, potem bursztyn. Za każde zadanie daje monetę.
+  mamaShells: [
+    ['MAMA', 'JESTEŚ, {name}! PARAWAN JUŻ STOI.'],
+    ['MAMA', 'ZOBACZ, ILE MUSZELEK MORZE WYRZUCIŁO NA PIASEK!'],
+    ['MAMA', 'POSZUKASZ DLA MNIE {shellneed} MUSZELEK? SĄ PO OBU STRONACH MOLA.'],
+  ],
+  mamaShellsProgress: [['MAMA', 'MASZ JUŻ {shells} Z {shellneed} MUSZELEK. SZUKAJ DALEJ!']],
+  mamaShellsDone: [
+    ['MAMA', 'JAKIE PIĘKNE MUSZELKI! POŁOŻĘ JE W DOMU NA PÓŁCE.'],
+    ['MAMA', 'DZIĘKUJĘ, KOCHANIE. MASZ MONETĘ!'],
+  ],
+  mamaAmber: [
+    ['MAMA', 'A WIESZ, CO JESZCZE MOŻNA ZNALEŹĆ NAD MORZEM? BURSZTYN!'],
+    ['MAMA', 'TO ZŁOCISTY KAMYCZEK. CZASEM LEŻY W WODZIE NA PŁYCIŹNIE, TAM GDZIE JEST PŁYTKO.'],
+    ['MAMA', 'POSZUKASZ GO? TYLKO NIE WCHODŹ DALEJ, TAM JEST GŁĘBOKO!'],
+  ],
+  mamaAmberProgress: [['MAMA', 'BURSZTYN LEŻY GDZIEŚ NA PŁYCIŹNIE. SZUKAJ W PŁYTKIEJ WODZIE!']],
+  mamaAmberDone: [
+    ['MAMA', 'PRAWDZIWY BURSZTYN! ALE ŚWIECI W SŁOŃCU.'],
+    ['MAMA', 'BRAWO, {name}! ZA BURSZTYN TEŻ DOSTAJESZ MONETĘ.'],
+  ],
+  mamaSea: [['MAMA', 'POSŁUCHAJ, JAK SZUMI MORZE… SZSZSZ…']],
+  // Tata na plaży: podpowiada, gdzie płacze dziewczynka i gdzie jest jej piłka.
+  tataSea: [['TATA', 'ALE SŁONECZKO! DO WODY WCHODZIMY TYLKO NA PŁYCIZNĘ, TAM GDZIE JEST PŁYTKO.']],
+  tataCry: [
+    ['TATA', 'SŁYSZYSZ? PO DRUGIEJ STRONIE MOLA KTOŚ PŁACZE…'],
+    ['TATA', 'NA DRUGĄ STRONĘ PLAŻY ZEJDZIESZ SCHODKAMI Z MOLA.'],
+  ],
+  tataBall: [
+    ['TATA', 'PIŁKA PLAŻOWA? WIDZIAŁEM, JAK WIATR NIÓSŁ COŚ KOLOROWEGO NA MOLO.'],
+    ['TATA', 'ZAJRZYJ NA SAM KONIEC MOLA!'],
+  ],
+  // Mała dziewczynka zgubiła piłkę plażową. Wiatr zaniósł ją na koniec mola.
+  girlStart: [
+    ['MAŁA DZIEWCZYNKA', 'BUUU… BUUU…'],
+    ['{name}', 'CZEMU PŁACZESZ?'],
+    ['MAŁA DZIEWCZYNKA', 'WIATR PORWAŁ MOJĄ PIŁKĘ PLAŻOWĄ! NIE WIEM, GDZIE POLECIAŁA… BUUU…'],
+    ['{name}', 'NIE PŁACZ. POMOGĘ CI JĄ ZNALEŹĆ!'],
+  ],
+  girlWait: [['MAŁA DZIEWCZYNKA', 'CHLIP… ZNAJDZIESZ MOJĄ PIŁKĘ?']],
+  girlGive: [
+    ['MAŁA DZIEWCZYNKA', 'MOJA PIŁKA! ZNALAZŁAŚ JĄ!'],
+    ['{name}', 'LEŻAŁA NA SAMYM KOŃCU MOLA.'],
+    ['MAŁA DZIEWCZYNKA', 'DZIĘKUJĘ! MASZ, TO MOJA MONETA. JEST DLA CIEBIE!'],
+    ['', 'DZIEWCZYNKA JUŻ SIĘ ŚMIEJE I PODRZUCA PIŁKĘ. HOP, HOP!'],
+  ],
+  girlAfter: [['MAŁA DZIEWCZYNKA', 'HOP, HOP! DZIĘKI TOBIE ZNOWU MAM PIŁKĘ!']],
+  // Wszystkie monety z plaży: czas na lody (ICE_NEED w js/data/items.js).
+  coinsAll: [
+    ['', 'MASZ JUŻ {iceneed} MONETY!'],
+    ['{name}', 'KUPIĘ LODY DLA SIEBIE, MAMY I TATY! BUDKA Z LODAMI STOI NA MOLO.'],
+  ],
+  // Budka z lodami na molo (BEACH.kiosk w maps.js)
+  iceHello: [
+    ['PANI Z LODAMI', 'DZIEŃ DOBRY! MAMY LODY TRUSKAWKOWE, CZEKOLADOWE I WANILIOWE.'],
+    ['PANI Z LODAMI', 'JEDNE LODY KOSZTUJĄ JEDNĄ MONETĘ.'],
+    ['{name}', 'CHCĘ KUPIĆ LODY DLA SIEBIE, MAMY I TATY. MUSZĘ MIEĆ {iceneed} MONETY.'],
+    ['', 'POMAGAJ NA PLAŻY. MOŻE KTOŚ DA CI MONETĘ!'],
+  ],
+  iceBuy: [
+    ['{name}', 'POPROSZĘ LODY: TRUSKAWKOWE DLA MNIE, CZEKOLADOWE DLA MAMY I WANILIOWE DLA TATY!'],
+    ['', 'PŁACISZ {iceneed} MONETAMI. DZYŃ!'],
+    ['PANI Z LODAMI', 'PROSZĘ BARDZO! SMACZNEGO!'],
+    ['', 'ZANIEŚ LODY MAMIE I TACIE NA PLAŻĘ, ZANIM SIĘ ROZPUSZCZĄ!'],
+  ],
+  iceCarry: [['PANI Z LODAMI', 'SZYBKO, ZANIEŚ LODY MAMIE I TACIE, ZANIM SIĘ ROZPUSZCZĄ!']],
+  iceAfter: [['PANI Z LODAMI', 'SMAKOWAŁY LODY? ZAPRASZAM ZNOWU!']],
+  // Lody dla mamy i taty, a potem ręcznik na piasku i lody całą rodziną (BEACH w maps.js)
+  mamaIce: [['MAMA', 'LODY DLA MNIE? CZEKOLADOWE, MOJE ULUBIONE! DZIĘKUJĘ, CÓRECZKO!']],
+  tataIce: [['TATA', 'WANILIOWE! SKĄD WIEDZIAŁAŚ, ŻE TAKIE LUBIĘ? DZIĘKUJĘ!']],
+  iceMama: [['', 'ZANIEŚ JESZCZE LODY MAMIE.']],
+  iceTata: [['', 'ZANIEŚ JESZCZE LODY TACIE.']],
+  picnicStart: [
+    ['MAMA', 'ZJEDZMY JE RAZEM! ROZŁOŻĘ DUŻY RĘCZNIK.'],
+    ['', 'MAMA ROZWIJA NA PIASKU RĘCZNIK W PASKI. WSZYSCY SIADAJĄ I JEDZĄ LODY.'],
+  ],
+  picnicDone: [
+    ['{name}', 'MNIAM! TRUSKAWKOWE SĄ NAJPYSZNIEJSZE!'],
+    ['TATA', 'NAJLEPSZE LODY NAD MORZEM!'],
+    ['MAMA', 'DZIĘKUJEMY ZA LODY, KOCHANIE. ZA TEN PIĘKNY DZIEŃ DOSTAJESZ GWIAZDKĘ!'],
+    ['MAMA', 'CZAS WRACAĆ DO DOMU. ZWIJAMY RĘCZNIK I IDZIEMY DO OPELKA.'],
+    ['', 'MAMA I TATA IDĄ PRZODEM. OPELEK CZEKA NA PARKINGU ZA LASEM.'],
+  ],
+  mamaPa: [['MAMA', 'WSIADAJ DO OPELKA, KOCHANIE. WRACAMY DO DOMU!']],
+  tataPa: [['TATA', 'ALE BYŁO FAJNIE NAD MORZEM! WSIADAJ, JEDZIEMY.']],
 
   // Zakupy w Aldiku (po kwiatkach)
   mamaShop: [
@@ -593,7 +716,7 @@ export const T = {
     ['', 'KŁADZIESZ SIĘ DO SWOJEGO ŁÓŻECZKA I PRZYKRYWASZ SIĘ KOŁDERKĄ.'],
     ['{name}', 'DOBRANOC! ALE TO BYŁ PIĘKNY DZIEŃ…'],
   ],
-  ending: '{name} ZEBRAŁA WSZYSTKIE {total} GWIAZDEK, POJECHAŁA Z TATĄ DO PRZEDSZKOLA, NARYSOWAŁA MALINKĘ, UŚPIŁA MALUSZKI BABCI DOROTKI, POMOGŁA MAMIE, GACKOWI, ZUZI I PANI Z ALDIKA, ZROBIŁA ZAKUPY, POJECHAŁA OPELKIEM DO BABCI DOROTKI, ZBUDOWAŁA DOMEK Z PODUSZEK, ZJADŁA PYSZNY OBIAD, WYKĄPAŁA SIĘ, UMYŁA ZĄBKI, ZAPRZYJAŹNIŁA SIĘ Z GARGAMELEM, ZUZIĄ I MACIUSIEM I POPATRZYŁA PRZEZ TELESKOP W NIEBO. TERAZ ŚPI SŁODKO W SWOIM ŁÓŻECZKU I ŚNI O GWIAZDOZBIORZE, KTÓRY UŁOŻYŁ SIĘ Z JEJ GWIAZDEK. DOBRANOC, {name}!',
+  ending: '{name} ZEBRAŁA WSZYSTKIE {total} GWIAZDEK, POJECHAŁA Z TATĄ DO PRZEDSZKOLA, NARYSOWAŁA MALINKĘ, UŚPIŁA MALUSZKI BABCI DOROTKI, POJECHAŁA Z RODZICAMI NAD MORZE, ZNALAZŁA MUSZELKI I BURSZTYN, ODDAŁA PIŁKĘ MAŁEJ DZIEWCZYNCE, KUPIŁA LODY DLA MAMY I TATY, POMOGŁA MAMIE, GACKOWI, ZUZI I PANI Z ALDIKA, ZROBIŁA ZAKUPY, POJECHAŁA OPELKIEM DO BABCI DOROTKI, ZBUDOWAŁA DOMEK Z PODUSZEK, ZJADŁA PYSZNY OBIAD, WYKĄPAŁA SIĘ, UMYŁA ZĄBKI, ZAPRZYJAŹNIŁA SIĘ Z GARGAMELEM, ZUZIĄ I MACIUSIEM I POPATRZYŁA PRZEZ TELESKOP W NIEBO. TERAZ ŚPI SŁODKO W SWOIM ŁÓŻECZKU I ŚNI O GWIAZDOZBIORZE, KTÓRY UŁOŻYŁ SIĘ Z JEJ GWIAZDEK. DOBRANOC, {name}!',
 };
 
 // Licznik gwiazdek: w panelu bocznym i w komunikacie po podniesieniu gwiazdki.
@@ -609,11 +732,15 @@ export const STAR_HINT = {
   przedszkolePietro: 'ZAJRZYJ JESZCZE NA PIĘTRO, DO WSZYSTKICH SAL.',
   babcia: 'ZAJRZYJ JESZCZE DO OGRÓDKA I NA DRUGĄ STRONĘ ULICY.',
   babciaDom: 'ZAJRZYJ JESZCZE DO WSZYSTKICH POKOI W DOMU BABCI.',
+  plazaParking: 'ZAJRZYJ JESZCZE DO LASU MIĘDZY SOSNAMI.',
+  plaza: 'ZAJRZYJ JESZCZE NA PLAŻĘ I DO PŁYTKIEJ WODY PO OBU STRONACH MOLA.',
 };
 
-// Krótkie komunikaty na ekranie (znikają same).
+// Krótkie komunikaty na ekranie (znikają same). road, sea i dune – ostrzeżenia z WARN w maps.js.
 export const TOAST = {
   road: 'UWAGA, ULICA! PRZECHODŹ TYLKO PO PASACH.',
+  sea: 'TAM JEST GŁĘBOKO! ZOSTAŃ NA PŁYCIŹNIE.',
+  dune: 'NIE WCHODZIMY NA WYDMY! CHODŹ PO ŚCIEŻCE.',
   fort: 'W DOMKU Z PODUSZEK JEST NAJLEPIEJ!',
 };
 
@@ -680,6 +807,23 @@ export const QUESTS = {
   maluszki1: 'DAJ MALUSZKOM PRZYTULANKI ({naps}/{plushneed})',
   maluszkiBack: 'WRÓĆ DO BABCI DOROTKI',
   maluszki2: 'MALUSZKI BABCI DOROTKI ŚPIĄ',
+  plaza1: 'JEDŹ OPELKIEM NAD MORZE',
+  plaza2: 'DZIEŃ NAD MORZEM',
+  plaza3: 'WRÓĆ OPELKIEM DO DOMU (PARKING ZA LASEM)',
+  plaza4: 'WYCIECZKA NAD MORZE',
+  muszelki0: 'ZNAJDŹ MAMĘ I TATĘ NA PLAŻY',
+  muszelki1: 'ZNAJDŹ MUSZELKI DLA MAMY ({shells}/{shellneed})',
+  muszelkiBack: 'ZANIEŚ MUSZELKI MAMIE',
+  muszelki2: 'MUSZELKI DLA MAMY',
+  bursztyn1: 'ZNAJDŹ BURSZTYN NA PŁYCIŹNIE',
+  bursztynBack: 'ZANIEŚ BURSZTYN MAMIE',
+  bursztyn2: 'BURSZTYN DLA MAMY',
+  pilka1: 'ZNAJDŹ PIŁKĘ MAŁEJ DZIEWCZYNKI',
+  pilkaBack: 'ODDAJ PIŁKĘ DZIEWCZYNCE',
+  pilka2: 'PIŁKA PLAŻOWA DZIEWCZYNKI',
+  lody0: 'KUP {iceneed} LODY W BUDCE NA MOLO',
+  lody1: 'ZANIEŚ LODY MAMIE I TACIE',
+  lody2: 'LODY NA RĘCZNIKU Z MAMĄ I TATĄ',
 };
 
 export function fill(text, vars) {

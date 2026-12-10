@@ -1,6 +1,7 @@
 // PRZEDMIOTY do zebrania: [mapa, x, y, typ]
 // Typy: star, flower, ball, key, cookie, shovel, milk, banana,
-//       bread, cheese, carrot, juice, lollipop, pillow, crayon, plush (grafika w js/sprites.js → ITEM)
+//       bread, cheese, carrot, juice, lollipop, pillow, crayon, plush,
+//       shell, amber, beachball (grafika w js/sprites.js → ITEM)
 export const ITEMS = [
   ['pietro', 3, 6, 'star'],
   ['pietro', 19, 7, 'star'],
@@ -49,10 +50,21 @@ export const ITEMS = [
   ['przedszkole', 6, 6, 'plush'],
   ['przedszkole', 18, 4, 'plush'],
   ['przedszkoleParter', 1, 9, 'plush'],
+  // nad morzem: gwiazdki w lesie i na płyciźnie, muszelki dla mamy (tyle, ile SHELL_NEED),
+  // bursztyn na płyciźnie i piłka plażowa dziewczynki na samym końcu mola
+  ['plazaParking', 21, 12, 'star'],
+  ['plaza', 25, 11, 'star'],
+  ['plaza', 9, 10, 'shell'],
+  ['plaza', 17, 9, 'shell'],
+  ['plaza', 24, 10, 'shell'],
+  ['plaza', 6, 12, 'amber'],
+  ['plaza', 15, 18, 'beachball'],
 ];
 
 // POSTACIE: id musi pasować do obsługi w js/story.js
 // school: [etapy] – postać jest widoczna tylko na tych etapach wyprawy do przedszkola (q.przedszkole).
+// beach: [etapy] – tak samo dla wycieczki nad morze (q.plaza).
+// ride: true – jedzie z Helenką Opelkiem: kiedy auto rusza, postaci już nie widać.
 export const NPCS = [
   { map: 'pietro', x: 17, y: 3, id: 'mama' },
   { map: 'house',  x: 6, y: 3, id: 'cat' },
@@ -70,13 +82,20 @@ export const NPCS = [
   // a po południu mama – najpierw w szatni, potem przy Opelku
   { map: 'przedszkoleParter', x: 5, y: 8, id: 'dyrektor' },
   { map: 'przedszkoleParter', x: 11, y: 3, id: 'mamaP', school: [3] },
-  { map: 'przedszkole', x: 7, y: 16, id: 'mamaA', school: [4] },
+  { map: 'przedszkole', x: 7, y: 16, id: 'mamaA', school: [4], ride: true },
   { map: 'przedszkolePietro', x: 8, y: 3, id: 'joanna' },
   { map: 'przedszkolePietro', x: 15, y: 5, id: 'agnieszka' },
   { map: 'przedszkolePietro', x: 13, y: 3, id: 'kolezanka' },
   { map: 'przedszkolePietro', x: 7, y: 5, id: 'kolega' },
   { map: 'przedszkolePietro', x: 4, y: 3, id: 'swietlik' },
   { map: 'przedszkolePietro', x: 23, y: 2, id: 'babciaP' },
+  // nad morzem: mama i tata przy parawanie na plaży, a po lodach już przy Opelku na parkingu;
+  // mała dziewczynka przy swoim zamku z piasku po drugiej stronie mola
+  { map: 'plaza', x: 5, y: 7, id: 'mamaPl', beach: [2] },
+  { map: 'plaza', x: 1, y: 8, id: 'tataPl', beach: [2] },
+  { map: 'plaza', x: 21, y: 8, id: 'dziewczynka' },
+  { map: 'plazaParking', x: 6, y: 2, id: 'mamaPa', beach: [3], ride: true },
+  { map: 'plazaParking', x: 9, y: 2, id: 'tataPa', beach: [3], ride: true },
 ];
 
 // Nazwy przedmiotów wyświetlane w plecaku i komunikatach.
@@ -104,6 +123,10 @@ export const NAMES = {
   crayon: 'KREDKA',
   plush: 'PRZYTULANKA',
   drawing: 'RYSUNEK MALINKI',
+  shell: 'MUSZELKA',
+  amber: 'BURSZTYN',
+  beachball: 'PIŁKA PLAŻOWA',
+  ice: 'LODY',
 };
 
 // KOSZE Z OWOCAMI I LODÓWKA Z MLEKIEM w sklepie Aldik: kafelek mapy → towar.
@@ -158,8 +181,14 @@ export const FORT_NEED = 4;
 // babci Dorotki – tyle, ile leży ich w ITEMS.
 export const CRAYON_NEED = ITEMS.filter(i => i[3] === 'crayon').length;
 export const PLUSH_NEED = ITEMS.filter(i => i[3] === 'plush').length;
+// Nad morzem: ile muszelek mama chce dostać – tyle, ile leży ich w ITEMS.
+export const SHELL_NEED = ITEMS.filter(i => i[3] === 'shell').length;
+// Ile lodów Helenka kupuje w budce (dla siebie, mamy i taty – tyle, ile miejsc na ręczniku w BEACH.seats).
+// Jedne lody kosztują jedną monetę, a monety dają: mama za muszelki, mama za bursztyn i dziewczynka za piłkę.
+export const ICE_NEED = 3;
 // Gwiazdki dawane w nagrodę, nie leżące na mapie:
 // Gacek, Zuzia, Gargamel, wypróbowanie wszystkich zabawek na placu, zakupy dla mamy, wieczorna kąpiel,
-// domek z poduszek, obiad u babci Dorotki, rysunek malinki w przedszkolu i uśpione maluszki.
-export const REWARD_STARS = 10;
+// domek z poduszek, obiad u babci Dorotki, rysunek malinki w przedszkolu, uśpione maluszki
+// i lody z mamą i tatą na plaży.
+export const REWARD_STARS = 11;
 export const TOTAL_STARS = ITEMS.filter(i => i[3] === 'star').length + REWARD_STARS;

@@ -1,7 +1,7 @@
 // Logika ruchu: chodzenie, zbieranie, drzwi, wpadanie na postacie i zabawki.
 import { SPEED, GET_TIME } from './config.js';
 import { G, tile, npcAt, walkable } from './state.js';
-import { DOORS, TOUCH, WASH, SINK, LUNCH, SCHOOL } from './data/maps.js';
+import { DOORS, TOUCH, WASH, SINK, LUNCH, SCHOOL, WARN, BEACH } from './data/maps.js';
 import { NAMES, SHELVES, STOCK, TOWELS } from './data/items.js';
 import { COUNTER, fill } from './data/dialogs.js';
 import { RIDES } from './data/rides.js';
@@ -9,8 +9,8 @@ import { startRide, tickRide } from './rides.js';
 import {
   talk, chest, look, played, checkWin, shelf, stock, tickHug, hanger, forgotPack, tickWear,
   wash, tickWash, towel, tickDry, teeth, tickBrush, bed, tickSleep, dadComes, tickDad, nightStay,
-  tickPhone, phone, road, car, tickDrive, fort, tickFort, lunch, tickLunch,
-  tickEscort, paint, tickPaint, nap,
+  tickPhone, phone, warn, car, tickDrive, fort, tickFort, lunch, tickLunch,
+  tickEscort, paint, tickPaint, nap, iceShop, tickPicnic,
 } from './story.js';
 import { hud, toast, modalOpen, vars } from './ui.js';
 import { beep, fanfare } from './audio.js';
@@ -98,12 +98,13 @@ export function update(dt) {
   tickLunch(dt);               // obiad u babci
   tickEscort(dt);              // tata odprowadza Helenkę pod drzwi przedszkola
   tickPaint(dt);               // rysowanie malinki w przedszkolu
+  tickPicnic(dt);              // lody na ręczniku z mamą i tatą nad morzem
   if (tickGet(dt)) checkWin(); // po gwiazdce: może to już była ostatnia?
   const dadIn = S.dad && !S.dad.back; // Helenka czeka, aż tata do niej podejdzie
   const inCar = S.drive && !S.drive.alone; // Helenka jedzie Opelkiem (a nie tylko patrzy, jak tata odjeżdża)
   const led = S.escort && S.escort.phase !== 'back'; // tata prowadzi Helenkę pod drzwi przedszkola
   if (S.ride || S.hug || S.get || S.wear || S.bath || S.dry || S.brush || S.sleep || inCar || S.inFort || S.lunch
-    || S.draw || led || dadIn || G.dialog || G.ended) return;
+    || S.draw || S.picnic || led || dadIn || G.dialog || G.ended) return;
 
   if (S.moving) {
     S.t += dt * SPEED; S.step += dt * SPEED;
@@ -135,8 +136,9 @@ export function update(dt) {
   if (TOWELS[c]) return towel(c, nx, ny);
   if (c === SINK) return teeth(nx, ny);
   if (c === '!') return phone();
-  if (c === '-') return road();
+  if (WARN[c]) return warn(WARN[c]);
   if (c === 'ó') return car();
+  if (c === BEACH.kiosk) return iceShop();
   if (c === 'ź') return fort();
   if (c === LUNCH.tile && S.map === LUNCH.map) return lunch(nx, ny);
   if (c === SCHOOL.table) return paint(nx, ny);

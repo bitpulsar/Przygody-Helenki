@@ -3,6 +3,8 @@
 Pikselowa gra przygodowa dla Helenki. Bohaterka zbiera gwiazdki w domu, w parku i na placu zabaw,
 jedzie z tatą Opelkiem do przedszkola nr 14 (rysuje malinkę dla pani Joanny i pani Agnieszki z grupy Malinki,
 usypia maluszki babci Dorotki, a po południu odbiera ją mama),
+jedzie z rodzicami Opelkiem nad morze (szuka muszelek i bursztynu, oddaje małej dziewczynce piłkę plażową,
+kupuje w budce na molo lody dla siebie, mamy i taty i je je z nimi na ręczniku),
 pomaga mamie, kotu Gackowi, Zuzi i ulubionej pani z Aldika, zaprzyjaźnia się z pieskiem,
 częstuje dzieci ciastkami Reoreo, odbiera telefon od babci Dorotki i jedzie z rodzicami Opelkiem
 na obiad do jej domu (tam buduje domek z poduszek i głaszcze rudego kotka Wicia), na prośbę taty odwiesza plecak na wieszak, kąpie się w wannie albo pod prysznicem i przed snem myje zęby, bawi się na huśtawce, zjeżdżalni i karuzeli, otwiera skrzynię skarbów
@@ -69,7 +71,8 @@ js/
 
 ## Jak rozbudować grę
 
-- **Zmiana tekstów:** `js/data/dialogs.js`. Można używać `{name}`, `{stars}`, `{total}`, `{flowers}` i `{need}`.
+- **Zmiana tekstów:** `js/data/dialogs.js`. Można używać m.in. `{name}`, `{stars}`, `{total}`, `{flowers}`, `{need}`,
+  `{shells}`, `{shellneed}`, `{coins}` i `{iceneed}` (pełna lista na górze pliku).
 - **Nowy przedmiot na mapie:** dopisz `['out', x, y, 'star']` w `js/data/items.js`. Licznik gwiazdek przelicza się sam.
 - **Nowa mapa** (np. plac zabaw):
   1. Dopisz tablicę wierszy w `MAPS` (`js/data/maps.js`).
@@ -96,6 +99,15 @@ js/
   gwiazdka (na mapie z autem albo połączonej z nią drzwiami). Mama albo tata podpowiadają wtedy, gdzie szukać:
   tekst dla każdej takiej mapy jest w `STAR_HINT` (`js/data/dialogs.js`). Nowa gwiazdka na nowej mapie
   przedszkola albo babci potrzebuje tam wpisu.
+- **Wycieczka nad morze:** po powrocie z przedszkola mama zaprasza na wycieczkę. Opelek jedzie na mapę
+  `plazaParking` (parking w lesie), skąd ścieżka prowadzi na mapę `plaza` (molo, budka z lodami `Ľ`, plaża,
+  płycizna `ŵ` i głębokie morze `Ŵ`). Na wydmy `ş` i na głęboką wodę nie da się wejść – Helenka dostaje
+  wtedy podpowiedź (`WARN` w `maps.js`, teksty w `TOAST` w `dialogs.js`). Za muszelki (`shell`, ich liczba
+  to `SHELL_NEED`), bursztyn (`amber`) i piłkę dziewczynki (`beachball`) Helenka dostaje po monecie, a za
+  `ICE_NEED` monet kupuje lody. Gdzie mama rozkłada ręcznik i kto na nim siedzi – `BEACH` w `maps.js`,
+  czas pikniku – `PICNIC_TIME` i `PICNIC` w `config.js`. Postać z `beach: [etapy]` w `NPCS` widać tylko
+  na tych etapach wycieczki (`q.plaza`), a z `ride: true` znika, gdy jedzie Opelkiem. Gwiazdki nad morzem
+  też trzeba zebrać przed odjazdem (`STAR_HINT`).
 - **Ulica:** chodnik `ę`, jezdnia `-` i pasy `:`. Przez jezdnię przechodzi się tylko po pasach.
 - **Przed snem:** w nocy łóżeczko wpuści Helenkę dopiero wtedy, gdy jest wykąpana i wytarta (`clean`)
   i ma umyte zęby (`teeth`). Kąpiel przestaje się liczyć po wyjściu na dwór (drzwi z `dirt: true`

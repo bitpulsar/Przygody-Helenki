@@ -1,11 +1,13 @@
 // FABUŁA: co się dzieje przy rozmowie z postaciami, zabawie i otwieraniu skrzyni.
-import { G, tile, walkable, map, mamaSleeps, needBath, allCrayons, allNaps } from './state.js';
+import { G, tile, walkable, map, mamaSleeps, needBath, allCrayons, allNaps, allShells, beachCoins } from './state.js';
 import {
   WEAR_TIME, WEAR, HANG_TIME, HANG, DAD_SPEED, WASH_TIME, DRY_TIME, BRUSH_TIME, BRUSH, SLEEP_TIME,
-  RING_EVERY, DRIVE_TIME, FORT_TIME, LUNCH_TIME, DRAW_TIME,
+  RING_EVERY, DRIVE_TIME, FORT_TIME, LUNCH_TIME, DRAW_TIME, PICNIC_TIME, PICNIC,
 } from './config.js';
-import { TOTAL_STARS, FLOWERS_NEEDED, NAMES, SHELVES, STOCK, TOWELS, KIDS, LIKE_MAX, OREO_PACK, FORT_NEED } from './data/items.js';
-import { DOORS, TATA, OPELEK, WASH_MAP, SCHOOL } from './data/maps.js';
+import {
+  TOTAL_STARS, FLOWERS_NEEDED, NAMES, SHELVES, STOCK, TOWELS, KIDS, LIKE_MAX, OREO_PACK, FORT_NEED, SHELL_NEED, ICE_NEED,
+} from './data/items.js';
+import { DOORS, TATA, OPELEK, WASH_MAP, SCHOOL, BEACH } from './data/maps.js';
 import { TOYS } from './data/rides.js';
 import { lines, TOAST, STAR_HINT } from './data/dialogs.js';
 import { say, hud, toast, ending, vars } from './ui.js';
@@ -71,7 +73,7 @@ export function talk(npc) {
     // Pani kasjerka w Aldiku: za monetę pakuje banany i mleko do siatki.
     case 'kasjerka':
       if (S.q.zakupy === 1 && S.inv.banana && S.inv.milk && S.inv.coin) {
-        S.inv.banana = 0; S.inv.milk = 0; S.inv.coin = 0; S.inv.bag = 1; S.q.zakupy = 2;
+        S.inv.banana = 0; S.inv.milk = 0; S.inv.coin--; S.inv.bag = 1; S.q.zakupy = 2;
         beep(988, 0.08); setTimeout(() => beep(1318, 0.12), 90); // dzyń – kasa
         say(L('kasaPay'), hud);
       }
@@ -179,6 +181,33 @@ export function talk(npc) {
       else if (S.q.maluszki === 1) say(L('babciaPProgress'));
       else say(L(S.q.babcia === 1 ? 'babciaPLunch' : 'babciaPAfter'));
       break;
+
+    // NAD MORZEM: mama daje zadania (muszelki, bursztyn), a od Helenki dostaje lody.
+    case 'mamaPl':
+      if (S.q.lody === 1 && !S.iceFor.mama) giveIce('mama');
+      else mamaBeach();
+      break;
+    // Tata podpowiada, gdzie płacze dziewczynka i gdzie leży jej piłka.
+    case 'tataPl':
+      if (S.q.lody === 1 && !S.iceFor.tata) giveIce('tata');
+      else if (S.q.lody === 1) say(L('iceMama'));
+      else if (S.q.pilka === 0) say(L('tataCry'));
+      else if (S.q.pilka === 1 && !S.inv.beachball) say(L('tataBall'));
+      else say(L('tataSea'));
+      break;
+    // Mała dziewczynka płacze, dopóki Helenka nie przyniesie jej piłki plażowej z końca mola.
+    case 'dziewczynka':
+      if (S.inv.beachball) {
+        S.inv.beachball = 0; S.q.pilka = 2; S.inv.coin++;
+        jingle(); say(coinGot(L('girlGive')), hud);
+      }
+      else if (S.q.pilka === 2) say(L('girlAfter'));
+      else if (S.q.pilka === 1) say(L('girlWait'));
+      else { S.q.pilka = 1; say(L('girlStart'), hud); }
+      break;
+    // Po lodach mama i tata czekają przy Opelku na parkingu.
+    case 'mamaPa': if (!waitForStars('starsLeftPlaza')) say(L('mamaPa')); break;
+    case 'tataPa': if (!waitForStars('starsLeftPlazaTata')) say(L('tataPa')); break;
 
     case 'dyrektor': say(L(S.q.przedszkole === 3 ? 'dyrektorMama' : 'dyrektor')); break;
     case 'kolezanka': case 'kolega': case 'swietlik': say(L(npc.id)); break;
@@ -479,8 +508,9 @@ export function chest() {
 
 // Wszystko zebrane: teleskop, prezenty od dzieci (szkiełko i mapa nieba) i wszystkie gwiazdki.
 const ready = () => G.S.inv.telescope && allGifts() && G.S.stars >= TOTAL_STARS;
-// Helenka jest u babci, w przedszkolu albo w drodze: na teleskop poczekamy do powrotu do domu.
-const away = () => (G.S.q.babcia >= 2 && G.S.q.babcia <= 5) || (G.S.q.przedszkole >= 1 && G.S.q.przedszkole <= 4);
+// Helenka jest u babci, w przedszkolu, nad morzem albo w drodze: na teleskop poczekamy do powrotu do domu.
+const away = () => (G.S.q.babcia >= 2 && G.S.q.babcia <= 5) || (G.S.q.przedszkole >= 1 && G.S.q.przedszkole <= 4)
+  || (G.S.q.plaza >= 2 && G.S.q.plaza <= 3);
 
 // Helenka patrzy przez teleskop w niebo i zapada noc. Teraz trzeba iść spać – sen kończy grę.
 export function checkWin() {
@@ -548,17 +578,19 @@ export function phone() {
   say(L('phoneCall'), hud);
 }
 
-// JEZDNIA: przez ulicę przechodzi się tylko po pasach.
-export function road() {
+// Tam nie wolno wejść (WARN w maps.js): jezdnia poza pasami, głębokie morze, wydmy.
+// Krótkie ostrzeżenie na ekranie (TOAST w dialogs.js) i trzeba puścić strzałkę.
+export function warn(key) {
   beep(330, 0.1, 'triangle');
-  toast(TOAST.road);
+  toast(TOAST[key]);
   G.needRelease = true;
 }
 
 // OPELEK: rano tata wiezie Helenkę do przedszkola, a po południu przywozi ją z niego mama.
-// Do babci jedzie się po telefonie (ale najpierw przedszkole), a do domu po obiedzie (wtedy zapada noc).
+// Po przedszkolu cała rodzina jedzie nad morze (BEACH w maps.js), a stamtąd po lodach wraca do domu.
+// Do babci jedzie się po telefonie (ale najpierw przedszkole i morze), a do domu po obiedzie (wtedy zapada noc).
 export function car() {
-  const S = G.S, sp = OPELEK.spots[S.map], q = S.q.babcia, p = S.q.przedszkole;
+  const S = G.S, sp = OPELEK.spots[S.map], q = S.q.babcia, p = S.q.przedszkole, pl = S.q.plaza;
   if (!sp) return;
   beep(440, 0.08, 'triangle');
   if (S.map === SCHOOL.map) { // pod przedszkolem
@@ -569,8 +601,14 @@ export function car() {
     if (p === 3) return say(L('carMama'));
     return say(L(tataLeaving() ? 'carLeave' : 'carGone'));
   }
+  if (S.map === BEACH.parking) { // nad morzem: wracamy dopiero po lodach na plaży
+    if (pl < 3) return say(L('carBeachWait'));
+    if (waitForStars('starsLeftPlaza')) return;
+    return say(L('carBeachBack'), () => startDrive(sp, sp.to, 'tata'));
+  }
   if (q < 2 || q > 5) { // w domu
     if (p === 0) return say([...L('carSchool'), ...(q === 1 ? L('carSchoolFirst') : [])], () => startDrive(sp, SCHOOL.map, 'tata'));
+    if (pl === 1) return say([...L('carBeach'), ...(q === 1 ? L('carBeachFirst') : [])], () => startDrive(sp, BEACH.parking, 'tata'));
     if (q === 1) return say(L('carGo'), () => startDrive(sp, sp.to, 'tata'));
     return say(L(q === 0 ? 'carHome' : 'carRest'));
   }
@@ -582,14 +620,15 @@ export function car() {
 const tataLeaving = () => !!G.S.escort || !!G.S.drive;
 
 // Mapy, na których leżą jeszcze gwiazdki tu, skąd Opelek ma odjechać: na tej mapie i na mapach
-// połączonych z nią drzwiami (przedszkole z parterem i piętrem, ogródek babci z jej domem).
+// połączonych z nią drzwiami (przedszkole z parterem i piętrem, ogródek babci z jej domem,
+// parking nad morzem z plażą).
 function starMapsLeft() {
   const S = G.S, maps = new Set([S.map]);
   for (const m of maps) for (const d of DOORS) if (d.map === m) maps.add(d.to); // Set dopisuje w trakcie pętli
   return [...new Set(S.items.filter(i => !i.got && i.t === 'star' && maps.has(i.m)).map(i => i.m))];
 }
 
-// Do przedszkola i do babci już się nie wraca, więc Opelek nie odjedzie bez wszystkich gwiazdek.
+// Do przedszkola, nad morze i do babci już się nie wraca, więc Opelek nie odjedzie bez wszystkich gwiazdek.
 // Mama albo tata (rozmowa key) mówią wtedy, gdzie jeszcze szukać. Zwraca true, kiedy trzeba poczekać.
 function waitForStars(key) {
   const left = starMapsLeft();
@@ -625,9 +664,15 @@ export function tickDrive(dt) {
   S.drive = null; G.needRelease = true;
   honk();
   if (A.to === SCHOOL.map) { S.q.przedszkole = 1; return say(L('arriveSchool'), startEscort); }
-  if (S.q.przedszkole === 4) { // z mamą z przedszkola do domu: dzień trwa dalej
+  if (A.to === BEACH.parking) { S.q.plaza = 2; return say(L('arrivePlaza'), hud); }
+  if (S.q.przedszkole === 4) { // z mamą z przedszkola do domu: dzień trwa dalej, a mama zaprasza nad morze
     S.q.przedszkole = 5;
+    if (!S.q.plaza) S.q.plaza = 1;
     return say(L('homeSchool'), () => { hud(); checkWin(); });
+  }
+  if (S.q.plaza === 3) { // znad morza do domu: dzień trwa dalej
+    S.q.plaza = 4;
+    return say(L('homePlaza'), () => { hud(); checkWin(); });
   }
   if (S.q.babcia === 1) { S.q.babcia = 2; return say(L('arriveBabcia'), hud); }
   // powrót do domu: noc. Może to już koniec przygód?
@@ -785,4 +830,76 @@ export function tickLunch(dt) {
   S.lunch = null; S.q.babcia = 5; S.stars++;
   jingle();
   say(L('lunchDone'), () => { hud(); checkWin(); });
+}
+
+// ---------- WYCIECZKA NAD MORZE ----------
+
+// Helenka dostała monetę na plaży (ls – teksty tej chwili). Kiedy ma już wszystkie monety
+// potrzebne na lody, dopisujemy, że czas iść do budki z lodami.
+function coinGot(ls) {
+  if (beachCoins() >= ICE_NEED) ls.push(...L('coinsAll'));
+  return ls;
+}
+
+// MAMA NA PLAŻY: najpierw prosi o muszelki, a za nie daje monetę i prosi o bursztyn z płycizny
+// (za niego też daje monetę). Jeśli Helenka już coś znalazła, mama od razu dziękuje.
+function mamaBeach() {
+  const S = G.S, q = S.q, ls = [];
+  let paid = false;
+  if (q.muszelki === 0) { q.muszelki = 1; ls.push(...L('mamaShells')); }
+  if (q.muszelki === 1 && allShells()) {
+    S.inv.shell -= SHELL_NEED; S.inv.coin++; q.muszelki = 2; q.bursztyn = 1; paid = true;
+    ls.push(...L('mamaShellsDone'), ...L('mamaAmber'));
+  }
+  if (q.bursztyn === 1 && S.inv.amber) {
+    S.inv.amber = 0; S.inv.coin++; q.bursztyn = 2; paid = true;
+    ls.push(...L('mamaAmberDone'));
+  }
+  if (paid) { jingle(); coinGot(ls); }
+  if (!ls.length) {
+    const key = q.muszelki === 1 ? 'mamaShellsProgress' : q.bursztyn === 1 ? 'mamaAmberProgress' : q.lody === 1 ? 'iceTata' : 'mamaSea';
+    ls.push(...L(key));
+  }
+  say(ls, hud);
+}
+
+// BUDKA Z LODAMI na molo (BEACH.kiosk w maps.js): za monety zarobione na plaży Helenka kupuje
+// lody dla siebie, mamy i taty (ICE_NEED w items.js; jedne lody to jedna moneta).
+export function iceShop() {
+  const S = G.S;
+  beep(440, 0.08, 'triangle');
+  if (S.q.lody === 1) return say(L('iceCarry'));
+  if (S.q.lody === 2) return say(L('iceAfter'));
+  if (beachCoins() < ICE_NEED || S.inv.coin < ICE_NEED) return say(L('iceHello'));
+  S.inv.coin -= ICE_NEED; S.inv.ice = ICE_NEED; S.q.lody = 1;
+  beep(988, 0.08); setTimeout(() => beep(1318, 0.12), 90); // dzyń – płacimy
+  say(L('iceBuy'), hud);
+}
+
+// LODY dla mamy albo taty (who). Kiedy oboje mają już swoje, mama rozkłada ręcznik
+// (BEACH.towel w maps.js) i cała rodzina je lody (zegar tickPicnic, rysunek w js/render.js).
+function giveIce(who) {
+  const S = G.S, other = who === 'mama' ? 'tata' : 'mama';
+  S.inv.ice--; S.iceFor[who] = true;
+  beep(784, 0.08); setTimeout(() => beep(1046, 0.12), 90);
+  if (!S.iceFor[other]) return say([...L(who + 'Ice'), ...L(other === 'mama' ? 'iceMama' : 'iceTata')], hud);
+  jingle();
+  say([...L(who + 'Ice'), ...L('picnicStart')], () => { S.picnic = { t: 0, dur: PICNIC_TIME }; hud(); });
+}
+
+// Zegar pikniku (części: PICNIC w config.js): szelest rozwijanego ręcznika, hop – wszyscy siadają,
+// liz, liz – jedzą lody, a na końcu gwiazdka i pora wracać Opelkiem do domu.
+export function tickPicnic(dt) {
+  const S = G.S, A = S.picnic;
+  if (!A) return;
+  const u0 = A.t / A.dur, n0 = Math.floor(A.t * 1.5), r0 = Math.floor(A.t * 8);
+  A.t += dt;
+  const u = A.t / A.dur;
+  if (u < PICNIC.unroll && Math.floor(A.t * 8) > r0) beep(180 + (r0 % 2) * 40, 0.04, 'triangle'); // szuru – ręcznik
+  if (u0 < PICNIC.sit && u >= PICNIC.sit) { beep(523, 0.08, 'triangle'); setTimeout(() => beep(659, 0.1, 'triangle'), 90); } // hop!
+  if (u > PICNIC.sit && u < PICNIC.done && Math.floor(A.t * 1.5) > n0) beep(1318 + (n0 % 3) * 120, 0.05, 'triangle'); // liz, liz
+  if (u < 1) return;
+  S.picnic = null; S.inv.ice = 0; S.q.lody = 2; S.stars++; G.needRelease = true;
+  jingle();
+  say(L('picnicDone'), () => { S.q.plaza = 3; hud(); checkWin(); }); // mama i tata idą do Opelka
 }

@@ -1,6 +1,6 @@
 // Stan gry współdzielony przez wszystkie moduły.
-import { MAPS, SOLID, START, SCHOOL } from './data/maps.js';
-import { ITEMS, NPCS, KIDS, LIKE_MAX, CRAYON_NEED, PLUSH_NEED } from './data/items.js';
+import { MAPS, SOLID, START, SCHOOL, BEACH } from './data/maps.js';
+import { ITEMS, NPCS, KIDS, LIKE_MAX, CRAYON_NEED, PLUSH_NEED, SHELL_NEED } from './data/items.js';
 import { OPT } from './sprites.js';
 import { SAVE_KEY, DEFAULT_NAME } from './config.js';
 
@@ -38,7 +38,7 @@ export function fresh() {
     inv: {
       flower: 0, ball: 0, key: 0, cookie: 0, shovel: 0, telescope: 0, banana: 0, milk: 0, coin: 0, bag: 0,
       bread: 0, cheese: 0, carrot: 0, juice: 0, lollipop: 0, coupon: 0, oreo: 0, lens: 0, skymap: 0, pillow: 0,
-      crayon: 0, plush: 0, drawing: 0,
+      crayon: 0, plush: 0, drawing: 0, shell: 0, amber: 0, beachball: 0, ice: 0,
     },
     // zakupy: 0 brak, 1 lista, 2 zapłacone, 3 oddane
     // mycie: 0 brak, 1 trzeba się wykąpać, 2 umyta, ale mokra, 3 wytarta, 4 pokazała się mamie
@@ -50,10 +50,16 @@ export function fresh() {
     //              3 mama czeka w szatni, 4 mama czeka przy Opelku, 5 po powrocie do domu
     // malinki (pani Joanna i pani Agnieszka): 0 brak, 1 kredki, 2 rysowanie, 3 rysunek w plecaku, 4 na tablicy
     // maluszki (babcia Dorotka w przedszkolu): 0 brak, 1 przytulanki dla maluszków, 2 wszystkie śpią
+    // plaza (wycieczka nad morze): 0 jeszcze nie, 1 jedź Opelkiem nad morze, 2 nad morzem,
+    //        3 po lodach – wracamy Opelkiem, 4 po powrocie do domu
+    // muszelki, bursztyn (mama na plaży) i pilka (mała dziewczynka): 0 brak, 1 szukanie, 2 oddane (moneta)
+    // lody: 0 nie kupione, 1 kupione – zanieś mamie i tacie, 2 zjedzone na ręczniku
     q: {
       mama: 0, cat: 0, dog: 0, zuzia: 0, chest: 0, zakupy: 0, mycie: 0, sprzedawczyni: 0, tata: 0, babcia: 0,
-      przedszkole: 0, malinki: 0, maluszki: 0,
+      przedszkole: 0, malinki: 0, maluszki: 0, plaza: 0, muszelki: 0, bursztyn: 0, pilka: 0, lody: 0,
     },
+    iceFor: {},        // komu Helenka dała już lody na plaży ('mama', 'tata' → true)
+    picnic: null,      // mama rozkłada ręcznik i cała rodzina je lody na plaży (animacja)
     shelf: {},         // produkty odłożone na regały w Aldiku
     like: Object.fromEntries(Object.keys(KIDS).map(k => [k, 0])), // sympatia dzieci: 0 nieznane, 1–3
     hug: null,         // pani z Aldika trzyma Helenkę na rękach
@@ -93,12 +99,21 @@ export function tile(x, y) {
   return y < 0 || y >= m.length || x < 0 || x >= m[0].length ? '#' : m[y][x];
 }
 // Gargamela nie ma już w parku, kiedy chodzi za Helenką.
-// Postać z `school` jest widoczna tylko na tych etapach wyprawy do przedszkola.
+// Postać z `school` jest widoczna tylko na tych etapach wyprawy do przedszkola, a z `beach` – wycieczki nad morze.
+// Postać z `ride` znika, kiedy Opelek rusza (siedzi w aucie). Mama i tata na plaży siedzą na ręczniku,
+// kiedy wszyscy jedzą lody (rysuje ich wtedy js/render.js).
 export const npcHidden = n => (n.id === 'dog' && G.S.q.dog === 2)
-  || (n.school && !n.school.includes(G.S.q.przedszkole));
+  || (n.school && !n.school.includes(G.S.q.przedszkole))
+  || (n.beach && !n.beach.includes(G.S.q.plaza))
+  || (n.ride && !!G.S.drive)
+  || (!!G.S.picnic && BEACH.seats.some(([id]) => id === n.id));
 // Przedszkole: wszystkie kredki zebrane, wszystkie maluszki śpią.
 export const allCrayons = () => G.S.inv.crayon >= CRAYON_NEED;
 export const allNaps = () => Object.keys(G.S.naps).length >= PLUSH_NEED;
+// Nad morzem: wszystkie muszelki zebrane; ile monet Helenka zarobiła na plaży
+// (za muszelki i bursztyn od mamy i za piłkę od dziewczynki).
+export const allShells = () => G.S.inv.shell >= SHELL_NEED;
+export const beachCoins = () => ['muszelki', 'bursztyn', 'pilka'].filter(k => G.S.q[k] === 2).length;
 // Opelek stoi na swoim miejscu. Pod przedszkolem tylko wtedy, gdy przywiózł Helenkę (zanim tata odjedzie)
 // albo przyjechała nim mama.
 export function carParked(m) {
@@ -126,6 +141,11 @@ export function npcWaiting(n) {
   if (n.id === 'agnieszka') return q.malinki === 3;
   if (n.id === 'babciaP') return q.maluszki === 0 || (q.maluszki === 1 && allNaps());
   if (n.id === 'mamaP') return q.przedszkole === 3;
+  // nad morzem
+  if (n.id === 'mamaPl') return q.muszelki === 0 || (q.muszelki === 1 && allShells())
+    || (q.bursztyn === 1 && S.inv.amber > 0) || (q.lody === 1 && !S.iceFor.mama);
+  if (n.id === 'tataPl') return q.lody === 1 && !S.iceFor.tata;
+  if (n.id === 'dziewczynka') return q.pilka < 2;
   return n.id in q && q[n.id] < 2;
 }
 export const npcAt = (x, y) =>

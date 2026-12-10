@@ -1,8 +1,8 @@
 // Rysowanie kafelków map (kod zamiast plików graficznych).
-import { G, tile } from './state.js';
+import { G, tile, beachCoins } from './state.js';
 import { shade, blit, ITEM, IPAL, PACK, PACK_PAL, NPC_LOOK } from './sprites.js';
 import { blockCol, blockRow } from './rides.js';
-import { SHELVES, STOCK, TOWELS } from './data/items.js';
+import { SHELVES, STOCK, TOWELS, ICE_NEED } from './data/items.js';
 import { RING_EVERY } from './config.js';
 
 const hash = (x, y) => (x * 73 + y * 151 + x * y * 7) % 11;
@@ -151,6 +151,16 @@ export function drawTile(cx, c, x, y, X, Y) {
   };
   const zz = (col, a, b) => { R(col, a, b, 3, 1); R(col, a + 1, b + 1, 1, 1); R(col, a, b + 2, 3, 1); };
   const below = tile(x, y + 1);
+  const sand = () => { R('#f3d98b', X, Y, 16, 16); R('#e2c470', X + (hash(x, y) % 10) + 2, Y + 6, 2, 2); };
+  // deski mola: w poprzek, z ciemniejszymi szparami i słojami
+  const deck = () => {
+    const h = hash(x, y);
+    R('#d6a466', X, Y, 16, 16);
+    for (let i = 3; i < 16; i += 4) R('#b07e45', X, Y + i, 16, 1);
+    R('#b07e45', X + (h % 8) + 2, Y, 1, 3); R('#b07e45', X + ((h * 3) % 8) + 6, Y + 4, 1, 3);
+    R('#b07e45', X + ((h * 5) % 9) + 3, Y + 8, 1, 3); R('#b07e45', X + ((h * 7) % 7) + 5, Y + 12, 1, 3);
+    R('#e8bf86', X + ((h * 3) % 10) + 2, Y + 1, 3, 1); R('#e8bf86', X + ((h * 5) % 10) + 3, Y + 9, 2, 1);
+  };
 
   switch (c) {
     case '.':
@@ -358,15 +368,20 @@ export function drawTile(cx, c, x, y, X, Y) {
       R('#9fd8ff', X + 2 + k * 2, Y + 4 + (k % 2) * 6, 4, 1);
       break;
     }
-    case 'S': R('#f3d98b', X, Y, 16, 16); R('#e2c470', X + (hash(x, y) % 10) + 2, Y + 6, 2, 2); break;
+    case 'S': // piasek; tuż przy wodzie mokry i ciemniejszy
+      sand();
+      if (below === 'ŵ') { R('#e2c06e', X, Y + 12, 16, 4); R('#d4b060', X, Y + 15, 16, 1); }
+      break;
     case 'B': grass(); R('#8b5a34', X + 1, Y + 5, 14, 3); R('#8b5a34', X + 1, Y + 9, 14, 3); R('#5a3a22', X + 2, Y + 12, 2, 4); R('#5a3a22', X + 12, Y + 12, 2, 4); break;
     case 'C':
       grass(); R('#7a4a2a', X + 1, Y + 6, 14, 9); R('#a46c40', X + 1, Y + 6, 14, 2); R('#ffd23f', X + 1, Y + 10, 14, 1);
       if (G.S.open) { R('#3a2412', X + 2, Y + 3, 12, 4); R('#a46c40', X + 1, Y + 1, 14, 3); }
       else { R('#8b5a34', X + 1, Y + 3, 14, 4); R('#ffd23f', X + 7, Y + 7, 2, 3); }
       break;
-    case 'E': // przejście na sąsiednią mapę: ścieżka ze strzałką
-      R('#e8cf9c', X, Y, 16, 16); R('#c9a86a', X + 5, Y + 7, 6, 2);
+    case 'E': // przejście na sąsiednią mapę: ścieżka ze strzałką (w bok, a na górnym i dolnym brzegu mapy – w górę i w dół)
+      R('#e8cf9c', X, Y, 16, 16);
+      if (y === 0 || below === '#') { R('#c9a86a', X + 7, Y + 5, 2, 6); R('#c9a86a', X + 5, y === 0 ? Y + 5 : Y + 9, 6, 2); break; }
+      R('#c9a86a', X + 5, Y + 7, 6, 2);
       if (x === 0) { R('#c9a86a', X + 5, Y + 5, 2, 6); } else { R('#c9a86a', X + 9, Y + 5, 2, 6); }
       break;
     case 'Z': { // zjeżdżalnia 2×3: lewa kolumna to drabinka, prawa to ślizg
@@ -502,7 +517,12 @@ export function drawTile(cx, c, x, y, X, Y) {
 
     // ---------- ulica ----------
     case 'ę': pave(); break;
-    case 'ó': pave(); break; // tu parkuje Opelek (auto rysuje js/render.js)
+    case 'ó': // tu parkuje Opelek (auto rysuje js/render.js): na chodniku albo na parkingu z liniami
+      if (!'x='.includes(below)) { pave(); break; }
+      asphalt(false);
+      if (tile(x - 1, y) !== 'ó') R('#f4f4f4', X, Y + 1, 1, 15);
+      if (tile(x + 1, y) !== 'ó') R('#f4f4f4', X + 15, Y + 1, 1, 15);
+      break;
     case '-': // jezdnia; między pasami ruchu przerywana linia
       street();
       if (tile(x, y + 1) === '-') R('#f4f4f4', X + 4, Y + 15, 8, 1);
@@ -821,6 +841,118 @@ export function drawTile(cx, c, x, y, X, Y) {
       break;
     }
 
+    // ---------- nad morzem: parking w lesie, wydmy, molo, plaża i morze ----------
+    case 'Ť': // sosna: rudy pień i ciemna, nierówna korona z kępek igieł
+      grass();
+      R('#0002', X + 3, Y + 13, 10, 3);
+      R('#8a4a2a', X + 7, Y + 8, 2, 8); R('#c0602a', X + 7, Y + 8, 1, 5); R('#8a4a2a', X + 9, Y + 9, 2, 1);
+      R('#1f5a32', X + 2, Y + 1, 12, 7); R('#1f5a32', X + 4, Y, 8, 1); R('#1f5a32', X + 1, Y + 3, 1, 4); R('#1f5a32', X + 14, Y + 2, 1, 4);
+      R('#1f5a32', X + 2, Y + 8, 5, 2); R('#1f5a32', X + 9, Y + 7, 6, 2);
+      R('#2f7a44', X + 3, Y + 1, 4, 2); R('#2f7a44', X + 9, Y + 2, 4, 2); R('#2f7a44', X + 2, Y + 5, 3, 1); R('#2f7a44', X + 10, Y + 7, 3, 1);
+      R('#174a28', X + 6, Y + 5, 5, 2); R('#174a28', X + 3, Y + 9, 3, 1);
+      break;
+    case 'ţ': // drogowskaz: na tabliczce morskie fale i strzałka w prawo, na ścieżkę przez las
+      grass();
+      R('#0002', X + 5, Y + 14, 6, 2);
+      R('#6b4226', X + 7, Y + 6, 2, 10);
+      R('#8b5a34', X + 1, Y + 1, 14, 8); R('#f4f0e6', X + 2, Y + 2, 12, 6);
+      R('#3b82f6', X + 3, Y + 3, 2, 1); R('#3b82f6', X + 5, Y + 4, 2, 1); R('#3b82f6', X + 3, Y + 5, 2, 1); R('#3b82f6', X + 5, Y + 6, 2, 1);
+      R('#e5484d', X + 8, Y + 4, 4, 2); R('#e5484d', X + 11, Y + 3, 1, 4); R('#e5484d', X + 12, Y + 4, 1, 2);
+      break;
+    case 'ş': { // wydma: piasek z kępkami trawy, która kołysze się na wietrze
+      sand();
+      const h = hash(x, y), sw = Math.round(Math.sin(G.clock * 2 + x * 0.7 + y));
+      R('#ead08a', X, Y + 12, 16, 4);
+      for (const [a, b] of [[h % 5 + 1, 7], [(h * 3) % 6 + 8, 11], [(h * 5) % 9 + 3, 15]]) { // kępka trawy
+        R('#8fae3a', X + a, Y + b - 4, 1, 4); R('#6b8f2a', X + a + 1, Y + b - 5, 1, 5); R('#a8c84a', X + a + 2, Y + b - 3, 1, 3);
+        R('#6b8f2a', X + a + 1 + sw, Y + b - 6, 1, 1);
+      }
+      break;
+    }
+    case 'Ŵ': { // głębokie morze: fale płyną w stronę brzegu
+      R('#2a7fd0', X, Y, 16, 16);
+      if (tile(x, y - 1) === 'ŵ') { R('#4aa6e0', X, Y, 16, 3); R('#3a94da', X, Y + 3, 16, 2); }
+      const k = (Math.floor(G.clock * 2) + x + y) % 4;
+      R('#9fd8ff', X + 2 + k * 2, Y + 4 + (k % 2) * 6, 5, 1); R('#4f9fe0', X + 3 + k * 2, Y + 5 + (k % 2) * 6, 3, 1);
+      R('#6cbcf0', X + 10 - k, Y + 12 - (k % 2) * 8, 3, 1);
+      break;
+    }
+    case 'ŵ': { // płycizna: przez wodę widać piasek, a przy brzegu fala raz podpływa, raz się cofa
+      R('#7fd3e3', X, Y, 16, 16);
+      const h = hash(x, y);
+      R('#a6e3ec', X + h + 1, Y + ((h * 3) % 10) + 3, 4, 1); R('#a6e3ec', X + ((h * 5) % 10) + 2, Y + ((h * 7) % 8) + 6, 3, 1);
+      if (below === 'Ŵ') { R('#62c3dd', X, Y + 12, 16, 4); R('#4aa6e0', X, Y + 15, 16, 1); }
+      if (tile(x, y - 1) === 'S') { // biała piana na brzegu
+        const f = Math.round((Math.sin(G.clock * 1.6 + x * 0.4) + 1) * 1.5);
+        R('#ffffff', X, Y, 16, 1 + f); R('#d8f4f8', X, Y + 1 + f, 16, 1);
+        for (let i = (x + Math.floor(G.clock * 2)) % 4; i < 16; i += 4) R('#ffffff', X + i, Y + 1 + f, 2, 1);
+      }
+      const k = (Math.floor(G.clock * 2) + x + y) % 4;
+      R('#c9f0f6', X + 3 + k * 2, Y + 7 + (k % 2) * 4, 3, 1); // błysk słońca na wodzie
+      break;
+    }
+    case '≡': { // deski mola; brzeg pomostu od strony wydm (tam, gdzie nie ma barierki ani ścieżki)
+      deck();
+      const edge = (dx, dy) => !'≡ĦŝpĽ'.includes(tile(x + dx, y + dy));
+      if (edge(0, -1)) R('#8b5a34', X, Y, 16, 2);
+      if (edge(0, 1)) R('#8b5a34', X, Y + 14, 16, 2);
+      if (edge(-1, 0)) R('#8b5a34', X, Y, 2, 16);
+      if (edge(1, 0)) R('#8b5a34', X + 14, Y, 2, 16);
+      break;
+    }
+    case 'Ħ': { // barierka mola: drewniana poręcz na słupkach od strony plaży i morza
+      deck();
+      const out = (dx, dy) => !'≡Ħŝ'.includes(tile(x + dx, y + dy));
+      const bar = (a, b, w, h) => { R('#6b4226', X + a, Y + b, w, h); R('#a46c40', X + a + (w > 3 ? 0 : 1), Y + b + (w > 3 ? 1 : 0), w > 3 ? w : 1, w > 3 ? 1 : h); };
+      const post = (a, b) => { R('#4a2e1a', X + a, Y + b, 3, 3); R('#8b5a34', X + a, Y + b, 3, 1); };
+      if (out(0, -1)) { bar(0, 0, 16, 3); post(1, 0); post(9, 0); }
+      if (out(0, 1)) { bar(0, 13, 16, 3); post(1, 13); post(9, 13); }
+      if (out(-1, 0)) { bar(0, 0, 3, 16); post(0, 1); post(0, 9); }
+      if (out(1, 0)) { bar(13, 0, 3, 16); post(13, 1); post(13, 9); }
+      // narożnik od zewnątrz (barierka skręca): sam słupek
+      for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]])
+        if (out(dx, dy) && !out(dx, 0) && !out(0, dy)) post(dx < 0 ? 0 : 13, dy < 0 ? 0 : 13);
+      break;
+    }
+    case 'ŝ': { // schodki z mola na plażę: stopnie coraz niżej, po bokach belki z poręczą
+      const cols = ['#e0b072', '#cf9c5e', '#bd8a4e', '#a8773f'];
+      for (let i = 0; i < 4; i++) { R(cols[i], X + 2, Y + i * 4, 12, 4); R('#7a4a22', X + 2, Y + i * 4 + 3, 12, 1); }
+      R('#6b4226', X, Y, 2, 16); R('#6b4226', X + 14, Y, 2, 16);
+      R('#a46c40', X, Y, 1, 16); R('#a46c40', X + 15, Y, 1, 16);
+      break;
+    }
+    case 'Ľ': { // budka z lodami 3×2: górny rząd stoi na wydmie, dolny na molo; każdy kafelek rysuje swój kawałek
+      const c0 = blockCol('Ľ', x, y), r0 = blockRow('Ľ', x, y);
+      if (r0 === 0) sand(); else deck();
+      // gdy Helenka ma już wszystkie monety, a lodów jeszcze nie kupiła, szyld mruga na złoto
+      const blink = G.S.q.lody === 0 && beachCoins() >= ICE_NEED && Math.floor(G.clock * 3) % 2;
+      cx.save(); cx.beginPath(); cx.rect(X, Y, 16, 16); cx.clip();
+      iceKiosk(cx, X - c0 * 16, Y - r0 * 16, blink);
+      cx.restore();
+      break;
+    }
+    case 'ŕ': { // parawan w paski na drewnianych kijkach (każdy parawan ma swój kolor)
+      sand();
+      const col = WINDBREAK[(x - blockCol('ŕ', x, y) + y) % WINDBREAK.length];
+      R('#0002', X, Y + 13, 16, 3);
+      for (let i = 0; i < 16; i += 4) R((x * 4 + i / 4) % 2 ? '#ffffff' : col, X + i, Y + 3, 4, 10);
+      R(shade(col, 0.78), X, Y + 12, 16, 1);
+      R('#8b5a34', X + 1, Y + 1, 1, 14); R('#8b5a34', X + 9, Y + 1, 1, 14);
+      if (tile(x + 1, y) !== 'ŕ') R('#8b5a34', X + 15, Y + 1, 1, 14);
+      break;
+    }
+    case 'ž': // zamek z piasku: trzy wieże, mur z bramą i różowa chorągiewka
+      sand();
+      R('#0002', X + 1, Y + 14, 15, 2);
+      R('#d9b45a', X + 2, Y + 8, 12, 7); R('#e8c873', X + 2, Y + 8, 12, 1);
+      R('#d9b45a', X + 1, Y + 5, 4, 10); R('#d9b45a', X + 11, Y + 5, 4, 10); R('#d9b45a', X + 6, Y + 2, 4, 13);
+      for (const a of [1, 3, 11, 13]) R('#d9b45a', X + a, Y + 4, 1, 1);
+      R('#d9b45a', X + 6, Y + 1, 1, 1); R('#d9b45a', X + 9, Y + 1, 1, 1);
+      R('#e8c873', X + 1, Y + 5, 4, 1); R('#e8c873', X + 11, Y + 5, 4, 1); R('#e8c873', X + 6, Y + 2, 4, 1);
+      R('#a8853a', X + 7, Y + 11, 2, 4); R('#a8853a', X + 2, Y + 8, 1, 1); R('#a8853a', X + 13, Y + 9, 1, 1);
+      R('#6b4226', X + 8, Y - 4, 1, 6); R('#ff6fa5', X + 9, Y - 4, 3, 2); R('#ff6fa5', X + 9, Y - 2, 1, 1);
+      break;
+
     default:
       if (SHELVES[c]) { on(); shelf(cx, R, c, x, y, X, Y); break; }
       if (STOCK[c]) { on(); stockTile(cx, R, c, x, y, X, Y); break; }
@@ -857,6 +989,47 @@ function schoolWall(cx, R, x, X, Y, top) {
 const LOCKERS = ['#ff9fc8', '#9fd8ff', '#b5f0a0', '#ffd27a', '#c9b8ff', '#ffb38a'];
 // Drzwi do sal w przedszkolu: kolor i obrazek grupy (ITEM w js/sprites.js).
 const DOOR_SIGN = { 'ì': ['#d6336c', 'raspberry'], 'í': ['#8bbf3a', 'firefly'], 'î': ['#4aa3f0', 'plush'] };
+
+// Kolory pasków parawanów na plaży (drugi pasek zawsze biały).
+const WINDBREAK = ['#e5484d', '#3b82f6', '#3fae5a', '#f2a541'];
+// Napis LODY na szyldzie budki z lodami (litery 3×5 pikseli).
+const LODY = [
+  ['#..', '#..', '#..', '#..', '###'],
+  ['###', '#.#', '#.#', '#.#', '###'],
+  ['##.', '#.#', '#.#', '#.#', '##.'],
+  ['#.#', '#.#', '.#.', '.#.', '.#.'],
+];
+
+// BUDKA Z LODAMI na molo: 48×32 px (3×2 kafelki), ox, oy – lewy górny róg.
+// Na górze niebieski szyld LODY z rożkami po bokach (blink – mruga na złoto), niżej daszek
+// w różowo-białe paski, a w okienku pani z lodami i pojemniki z lodami w ladzie.
+function iceKiosk(cx, ox, oy, blink) {
+  const R = (col, a, b, w, h) => { cx.fillStyle = col; cx.fillRect(ox + a, oy + b, w, h); };
+  R('#0002', 4, 29, 42, 3);                                     // cień
+  R('#f6f1e6', 3, 12, 42, 18); R('#e0d8c6', 3, 28, 42, 2);      // ściany budki
+  for (const a of [5, 42]) R('#e8e0cf', a, 13, 1, 15);          // deski po bokach okienka
+  R('#5a4a5e', 9, 14, 30, 11); R('#2e2434', 10, 15, 28, 9);      // okienko
+  // pani z lodami: brązowe włosy, buzia, biały fartuszek z różowym brzegiem
+  R('#6b3f22', 21, 15, 7, 3); R('#6b3f22', 21, 17, 1, 3); R('#6b3f22', 27, 17, 1, 3);
+  R('#f3cfb3', 22, 17, 5, 4); R('#2a1a2e', 23, 18, 1, 1); R('#2a1a2e', 25, 18, 1, 1); R('#d0506a', 24, 20, 1, 1);
+  R('#ffffff', 21, 21, 7, 3); R('#ff7eb6', 21, 21, 7, 1);
+  // pojemniki z lodami: truskawkowe, czekoladowe, waniliowe i miętowe
+  ['#ff8fb8', '#7a4a2a', '#fff1c6', '#9ee0b0'].forEach((c, i) => {
+    const a = i < 2 ? 12 + i * 4 : 30 + (i - 2) * 4;
+    R(c, a, 21, 3, 3); R('#ffffff88', a, 21, 3, 1);
+  });
+  R('#b5793f', 7, 25, 34, 3); R('#d9995a', 7, 25, 34, 1);        // lada
+  for (let i = 0; i < 12; i++) R(i % 2 ? '#ffffff' : '#ff6fa5', i * 4, 7, 4, 5); // daszek w paski
+  for (let i = 0; i < 12; i++) R(i % 2 ? '#ffffff' : '#ff6fa5', i * 4 + 1, 12, 2, 1); // falbanka
+  R('#d9497f', 0, 7, 48, 1);
+  R(blink ? '#ffd23f' : '#ffffff', 11, 0, 26, 7); R('#3b82f6', 12, 1, 24, 5); // szyld
+  let lx = 17;
+  for (const g of LODY) {
+    for (let r = 0; r < 5; r++) for (let i = 0; i < 3; i++) if (g[r][i] === '#') R('#ffffff', lx + i, 1 + r, 1, 1);
+    lx += 4;
+  }
+  blit(cx, ITEM.ice, ox + 2, oy, IPAL); blit(cx, ITEM.ice, ox + 38, oy, IPAL); // rożki po bokach szyldu
+}
 
 // Regał z tabliczką (2 kafelki). Na tabliczce obrazek produktu, który tu pasuje.
 // Pusty, dopóki Helenka nie odłoży towaru; potem pełny tego produktu, a na tabliczce ptaszek.

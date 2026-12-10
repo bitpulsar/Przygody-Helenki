@@ -55,6 +55,12 @@
 //         ù leżaczek z maluszkiem (dostaje przytulankę i zasypia)
 //         drzwi do sal z obrazkiem grupy: ì Malinki  í Świetliki  î maluszki babci Dorotki
 //         a także: ^ schody na piętro, v schody na parter, D drzwi wyjściowe, J drzwi, M okno
+//  Nad morzem (parking, las, molo i plaża):
+//         Ť sosna  ţ drogowskaz do mola  ş wydma z trawą (nie wolno na nią wchodzić)
+//         ≡ deski mola  Ħ barierka mola  ŝ schodki z mola na plażę (zejście na plażę)
+//         Ľ budka z lodami (3×2, rysuje ją iceKiosk() w js/tiles.js)
+//         ŕ parawan w paski  ž zamek z piasku  ŵ płycizna (można brodzić)  Ŵ głębokie morze
+//         a także: x = j parking (jak przy Aldiku), S piasek, p ścieżka, E przejście na sąsiednią mapę
 // Wszystkie wiersze jednej mapy muszą mieć tę samą długość.
 
 export const MAPS = {
@@ -270,11 +276,60 @@ export const MAPS = {
     'WôôôôvvôôôôôôôôôôôôôôôvvôôW',
     'WWWWWWWWWWWWWWWWWWWWWWWWWWW',
   ],
+  // NAD MORZEM: parking w lesie. Przez parking biegnie droga (tędy przyjeżdża i odjeżdża Opelek).
+  // Przy drogowskazie zaczyna się ścieżka przez sosnowy las, która prowadzi na molo.
+  plazaParking: [
+    'ŤŤŤŤŤŤŤŤŤŤŤŤŤŤŤŤŤŤŤŤŤŤŤŤ',
+    'ŤgFŤggggŤgggŤggggŤgFgŤgŤ',
+    'Ť=j=j==óó=j=j==j=ŤŤggŤgŤ',
+    'xxxxxxxxxxxxxxxxxxxxxxxx',
+    'Ť==j=j==j=j=ţpggŤgŤggFŤŤ',
+    'ŤŤŤŤŤŤŤŤŤŤŤŤŤpŤŤgŤggŤgŤŤ',
+    'ŤgFgŤggŤgŤgggpgŤggggŤgŤŤ',
+    'ŤgŤggggŤggŤgppgTgŤgggŤgŤ',
+    'ŤggŤgTgggŤggpggŤgggTggŤŤ',
+    'ŤŤggggŤgggggpgŤgggŤggFgŤ',
+    'ŤgggŤggŤFggppggggŤgggŤgŤ',
+    'ŤgŤgggggŤggpgŤggŤggggŤŤŤ',
+    'ŤggFgŤgggggpggggŤgŤgggŤŤ',
+    'ŤŤgggŤggŤggpgŤggggŤgFgŤŤ',
+    'ŤŤŤŤŤŤŤŤŤŤŤEŤŤŤŤŤŤŤŤŤŤŤŤ',
+  ],
+  // NAD MORZEM: ścieżka z lasu wychodzi między wydmami na molo. Przy lewym zejściu na plażę
+  // stoi budka z lodami. Molo biegnie nad plażą i płycizną daleko w morze.
+  // Plażę po obu stronach mola łączą tylko schodki z mola (pod barierką nie da się przejść).
+  plaza: [
+    'ŤŤŤŤŤŤŤŤŤŤŤŤEŤŤŤŤŤŤŤŤŤŤŤŤŤ',
+    'ŤŤşşŤşşşşşşŤpşşşŤşşşşşŤŤŤŤ',
+    'şşşşşĽĽĽşşşşpşşşşşşşşşşşşş',
+    'şşş≡≡ĽĽĽ≡≡≡≡≡≡≡≡≡≡≡≡≡≡şşşş',
+    'şşş≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡şşşş',
+    'şşşĦĦĦĦĦŝĦĦĦ≡≡ĦĦĦŝĦĦĦĦşşşş',
+    'SŕŕŕŕŕSSSSSĦ≡≡ĦSSSSŕŕŕŕSSS',
+    'SSSSSSSSSSSĦ≡≡ĦSSSSSSSSSSS',
+    'SSSSSSSSSSSĦ≡≡ĦSSSSSSSžSSS',
+    'SSSSSSSSSSSĦ≡≡ĦSSSSSSSSSSS',
+    'SSSSSSSSSSSĦ≡≡ĦSSSSSSSSSSS',
+    'ŵŵŵŵŵŵŵŵŵŵŵĦ≡≡Ħŵŵŵŵŵŵŵŵŵŵŵ',
+    'ŵŵŵŵŵŵŵŵŵŵŵĦ≡≡Ħŵŵŵŵŵŵŵŵŵŵŵ',
+    'ŵŵŵŵŵŵŵŵŵŵŵĦ≡≡Ħŵŵŵŵŵŵŵŵŵŵŵ',
+    'ŴŴŴŴŴŴŴŴŴŴŴĦ≡≡ĦŴŴŴŴŴŴŴŴŴŴŴ',
+    'ŴŴŴŴŴŴŴŴŴŴŴĦ≡≡ĦŴŴŴŴŴŴŴŴŴŴŴ',
+    'ŴŴŴŴŴŴŴŴŴĦĦĦ≡≡ĦĦĦŴŴŴŴŴŴŴŴŴ',
+    'ŴŴŴŴŴŴŴŴŴĦ≡≡≡≡≡≡ĦŴŴŴŴŴŴŴŴŴ',
+    'ŴŴŴŴŴŴŴŴŴĦ≡≡≡≡≡≡ĦŴŴŴŴŴŴŴŴŴ',
+    'ŴŴŴŴŴŴŴŴŴĦĦĦĦĦĦĦĦŴŴŴŴŴŴŴŴŴ',
+    'ŴŴŴŴŴŴŴŴŴŴŴŴŴŴŴŴŴŴŴŴŴŴŴŴŴŴ',
+  ],
 };
 
 // Kafelki, przez które nie da się przejść.
 export const SOLID = 'WktsbLPHTfwBCcZXKMGOouyhzlNYURVAQ|jqi0+%$&@*()[]~ąśżńćł-ó!ĄĘÓŚŻŹŃĆ"ź<?>{}/'
-  + 'üöäêÊøñåëïõœÜŸÿùú'; // przedszkole
+  + 'üöäêÊøñåëïõœÜŸÿùú' // przedszkole
+  + 'ŤţşĦĽŕžŴ';         // nad morzem
+
+// Kafelki, na które nie wolno wejść: zamiast tego na chwilę pojawia się ostrzeżenie (TOAST w dialogs.js).
+export const WARN = { '-': 'road', 'Ŵ': 'sea', 'ş': 'dune' };
 
 // Wanna i prysznic: wejście w nie to kąpiel (teksty bathDone / showerDone w dialogs.js).
 // Kąpać się można tylko na mapie WASH_MAP (łazienka Helenki); u babci jest tekst bathAway.
@@ -296,6 +351,8 @@ export const TOUCH = {
   'ü': 'school', 'ö': 'school', 'ä': 'school', 'ê': 'emblem', 'Ê': 'schoolSign', 'ø': 'ramp',
   'ñ': 'schoolFence', 'å': 'spruce', 'ë': 'lockers', 'ï': 'bench', 'õ': 'desk', 'œ': 'schoolPlant',
   'Ü': 'artWall', 'Ÿ': 'board', 'ú': 'toyShelf',
+  // nad morzem (budkę z lodami obsługuje js/story.js: iceShop)
+  'ţ': 'signpost', 'ŕ': 'windbreak', 'ž': 'sandcastle',
 };
 
 // Przejścia między mapami: wejście na kafelek `tile` na mapie `map`
@@ -327,12 +384,16 @@ export const DOORS = [
   { map: 'przedszkoleParter', tile: '^', at: [[23, 2], [24, 2]], to: 'przedszkolePietro', x: 22, y: 8, dir: 'up' },
   { map: 'przedszkolePietro', tile: 'v', at: [[5, 9], [6, 9]],   to: 'przedszkoleParter', x: 2,  y: 3, dir: 'down' },
   { map: 'przedszkolePietro', tile: 'v', at: [[22, 9], [23, 9]], to: 'przedszkoleParter', x: 23, y: 3, dir: 'down' },
+  // nad morzem: ścieżką przez las z parkingu na molo i z powrotem
+  { map: 'plazaParking', tile: 'E', to: 'plaza',        x: 12, y: 1,  dir: 'down' },
+  { map: 'plaza',        tile: 'E', to: 'plazaParking', x: 11, y: 13, dir: 'up' },
 ];
 
 // OPELEK – nasze auto. Stoi na chodniku przy ulicy (2 kafelki ó obok siebie).
 // Na każdej mapie, gdzie parkuje: x, y – lewy kafelek auta, exit – gdzie wysiada Helenka,
 // to – dokąd Opelek zwykle jedzie z tej mapy (spod domu rano najpierw do przedszkola:
-// SCHOOL niżej). col – kolor auta.
+// SCHOOL niżej, a po przedszkolu nad morze: BEACH niżej). col – kolor auta.
+// Wiersz pod autem to droga: tędy Opelek przyjeżdża z lewej i odjeżdża w prawo.
 export const OPELEK = {
   // col: '#e5484d',
   col: '#b9b9b9',
@@ -340,7 +401,18 @@ export const OPELEK = {
     out:    { x: 7, y: 8, exit: [7, 7], to: 'babcia' },
     babcia: { x: 8, y: 9, exit: [8, 8], to: 'out' },
     przedszkole: { x: 8, y: 17, exit: [8, 16], to: 'out' },
+    plazaParking: { x: 7, y: 2, exit: [7, 3], to: 'out' },
   },
+};
+
+// NAD MORZEM: po przedszkolu mama, tata i Helenka jadą Opelkiem na parking `parking`,
+// a stamtąd przez las idą na molo i plażę (mapa `map`).
+// kiosk – kafelek budki z lodami. towel – lewy górny róg ręcznika (3×2 kafelki), który mama
+// rozkłada na piasku, kiedy wszyscy mają już lody. seats – kto siedzi na ręczniku (od lewej;
+// 'hela' to bohaterka) i jakiego koloru ma gałkę lodów. Lodów jest tyle, ile miejsc na ręczniku.
+export const BEACH = {
+  parking: 'plazaParking', map: 'plaza', kiosk: 'Ľ', towel: [2, 7],
+  seats: [['tataPl', '#fff1c6'], ['hela', '#ff8fb8'], ['mamaPl', '#7a4a2a']],
 };
 
 // PRZEDSZKOLE nr 14: tata przywozi Helenkę Opelkiem na mapę `map` i odprowadza ją

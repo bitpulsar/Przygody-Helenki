@@ -1,6 +1,8 @@
 // Interfejs: panel boczny, okno dialogowe, kreator postaci, ekran końcowy.
-import { G, fresh, saveCfg, needBath } from './state.js';
-import { NAMES, TOTAL_STARS, FLOWERS_NEEDED, SHELVES, KIDS, LIKE_MAX, FORT_NEED, CRAYON_NEED, PLUSH_NEED } from './data/items.js';
+import { G, fresh, saveCfg, needBath, beachCoins } from './state.js';
+import {
+  NAMES, TOTAL_STARS, FLOWERS_NEEDED, SHELVES, KIDS, LIKE_MAX, FORT_NEED, CRAYON_NEED, PLUSH_NEED, SHELL_NEED, ICE_NEED,
+} from './data/items.js';
 import { TOYS } from './data/rides.js';
 import { T, QUESTS, COUNTER, MUSIC_BTN, fill, lines } from './data/dialogs.js';
 import { musicOn, startMusic, toggleMusic } from './music.js';
@@ -17,6 +19,8 @@ export const vars = () => ({
   fort: G.S.fort, fortneed: FORT_NEED,
   crayons: Math.min(CRAYON_NEED, G.S.inv.crayon), crayonneed: CRAYON_NEED,
   naps: Object.keys(G.S.naps).length, plushneed: PLUSH_NEED,
+  shells: Math.min(SHELL_NEED, G.S.inv.shell), shellneed: SHELL_NEED,
+  coins: beachCoins(), iceneed: ICE_NEED,
 });
 
 // W nocy na górze listy zadań: co jeszcze trzeba zrobić przed snem.
@@ -76,6 +80,17 @@ export function hud() {
     [mz === 2, mz === 1 && v.naps >= v.plushneed ? QUESTS.maluszkiBack : QUESTS['maluszki' + mz]],
   );
   q.splice(1, 0, ...school);
+  // nad morzem (po przedszkolu): sama wycieczka, a na plaży zadania mamy i dziewczynki;
+  // lody pojawiają się, kiedy Helenka ma już wszystkie monety
+  const pl = S.q.plaza, mu = S.q.muszelki, bu = S.q.bursztyn, pi = S.q.pilka, lo = S.q.lody;
+  const beach = pl ? [[pl === 4, QUESTS['plaza' + pl]]] : [];
+  if (pl >= 2) {
+    beach.push([mu === 2, mu === 1 && v.shells >= v.shellneed ? QUESTS.muszelkiBack : QUESTS['muszelki' + mu]]);
+    if (bu) beach.push([bu === 2, bu === 1 && S.inv.amber ? QUESTS.bursztynBack : QUESTS['bursztyn' + bu]]);
+    if (pi) beach.push([pi === 2, pi === 1 && S.inv.beachball ? QUESTS.pilkaBack : QUESTS['pilka' + pi]]);
+    if (lo || v.coins >= v.iceneed) beach.push([lo === 2, QUESTS['lody' + lo]]);
+  }
+  q.splice(1 + school.length, 0, ...beach);
   if (S.night) q.unshift([false, bedtime(S)]);
   const ul = $('quests');
   ul.innerHTML = '';

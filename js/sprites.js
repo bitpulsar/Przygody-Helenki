@@ -102,6 +102,9 @@ function armsUp(base) {
 }
 // Bohaterka podnosi znalezioną rzecz oburącz nad głowę (patrzy na nas).
 export const personCheer = (c, pack) => armsUp(person('down', 0, c, pack));
+// Postać siedzi (patrzy na nas): nóżek nie widać, spod ubranka wystają tylko bose stópki.
+// Szablon ma 14 wierszy zamiast 16.
+export const personSit = c => [...person('down', 0, c).slice(0, 13), [...'..ss....ss..']];
 // Bohaterka sięga po coś wysoko (stoi tyłem, np. pod wieszakiem z plecakiem).
 export const personReach = c => armsUp(person('up', 0, c));
 
@@ -170,6 +173,15 @@ NPC_LOOK.mamaP = NPC_LOOK.mama;
 NPC_LOOK.mamaA = NPC_LOOK.mama;
 NPC_LOOK.tataP = { cfg: NPC_LOOK.tata.cfg, pal: { ...NPC_LOOK.tata.pal, o: '#3f6b4f', d: '#2c4f39' } };
 
+// NAD MORZEM wszyscy chodzą boso ('k' – stopy w kolorze skóry).
+// Mama w swojej czerwonej sukience, tata w turkusowej koszulce.
+NPC_LOOK.mamaPl = { cfg: NPC_LOOK.mama.cfg, pal: { ...NPC_LOOK.mama.pal, k: NPC_LOOK.mama.pal.s } };
+NPC_LOOK.tataPl = { cfg: NPC_LOOK.tata.cfg, pal: { ...NPC_LOOK.tata.pal, o: '#1fb6a8', d: '#178f84', k: NPC_LOOK.tata.pal.s } };
+NPC_LOOK.mamaPa = NPC_LOOK.mamaPl;
+NPC_LOOK.tataPa = NPC_LOOK.tataPl;
+// mała dziewczynka: jasne kucyki, różowy strój kąpielowy z błękitnym paskiem
+NPC_LOOK.dziewczynka = { cfg: { style: 'kucyki', gl: false }, pal: { h: '#f2d27a', s: '#f8dcc6', e: '#2f6fd8', p: '#f39ab0', o: '#ff7eb6', d: '#3fc0e0', k: '#f8dcc6' } };
+
 // Serduszko sympatii (nad dziećmi i przy przytulaniu)
 export const HEART = ['.h.h.', 'hhhhh', '.hhh.', '..h..'];
 
@@ -209,10 +221,16 @@ export const ITEM = {
   // obrazki na drzwiach sal: malinka (Malinki) i świetlik (Świetliki)
   raspberry: ['....g...', '..gggg..', '.rvrvrv.', '.vrvrvr.', '.rvrvrv.', '..vrvr..', '...rv...', '........'],
   firefly:   ['........', '..e..e..', '.eekkee.', '..kkkk..', '..kkkk..', '..yyyy..', '...yy...', '........'],
+  // nad morzem: muszelka, bursztyn, piłka plażowa i lody w waflu
+  shell:     ['........', '.spspsp.', 'spspspsp', 'spspspsp', 'spspspsp', '.spspsp.', '..ssss..', '.ss..ss.'],
+  amber:     ['...uu...', '..uuuu..', '.uwwuuu.', '.uwuuuu.', 'uuuuuuuo', 'uuuuuuoo', '.uuuuoo.', '..oooo..'],
+  beachball: ['..rwym..', '.rrwymm.', 'rrrwyymm', 'rrwwyymm', 'rrwwyymm', 'rrrwyymm', '.rrwymm.', '..rwym..'],
+  ice:       ['..pppp..', '.pwpppp.', '.pppppp.', '.bbbbbb.', '..bcbb..', '..bbcb..', '...bb...', '...b....'],
 };
 export const IPAL = {
   y: '#ffd23f', p: '#ff7eb6', g: '#3fae5a', r: '#e5484d', w: '#ffffff', b: '#d39a5a', c: '#6b3f1f', t: '#6b7cf0', l: '#8a6a4a', m: '#4aa3f0', o: '#c9961a',
   n: '#f28c28', k: '#2b2226', x: '#5a4a50', e: '#9fd8ff', d: '#1f3f9a', a: '#a8d64a', v: '#e05a9a',
+  s: '#ffe1c4', u: '#f5a623', // muszelka (kremowa) i bursztyn
 };
 
 // Opcje w kreatorze postaci

@@ -1,11 +1,13 @@
 // Rysowanie klatki: mapa, zabawki, przedmioty, postacie, bohaterka.
-import { TS, VW, VH, WEAR, HANG, BRUSH } from './config.js';
+import { TS, VW, VH, WEAR, HANG, BRUSH, PICNIC } from './config.js';
 import { G, map, tile, npcHidden, npcWaiting, carParked } from './state.js';
 import { NPCS, KIDS, LIKE_MAX, FORT_NEED } from './data/items.js';
-import { OPELEK } from './data/maps.js';
+import { OPELEK, BEACH } from './data/maps.js';
 import { drawTile, tub, car, fortPic } from './tiles.js';
 import { drawToys, ridePose } from './rides.js';
-import { blit, shade, person, personCheer, personReach, personPal, ANIM, ITEM, IPAL, NPC_LOOK, HEART, PACK, PACK_PAL } from './sprites.js';
+import {
+  blit, shade, person, personCheer, personReach, personSit, personPal, ANIM, ITEM, IPAL, NPC_LOOK, HEART, PACK, PACK_PAL,
+} from './sprites.js';
 
 const LOVE = { h: '#ff4f86' }, NOLOVE = { h: '#ffffff88' };
 
@@ -317,6 +319,79 @@ function drawPaint(cx, camX, camY) {
   else blit(cx, HEART, X + 2, Math.round(Y - 4 - (u - 0.95) * 60), LOVE); // gotowe!
 }
 
+// LODY NA PLAŻY (S.picnic, części: PICNIC w config.js). Mama rozwija ręcznik w paski od prawej do lewej
+// (rolka toczy się przed nią), a potem wszyscy siadają na nim (BEACH.seats w maps.js) i jedzą lody:
+// gałka maleje, a co chwilę rożek wędruje do buzi. Na koniec nad ręcznikiem lecą serduszka.
+const TOWEL = ['#1fb6a8', '#ffffff', '#ffd23f', '#ffffff', '#ff7eb6', '#ffffff']; // paski ręcznika
+function drawPicnic(cx, camX, camY) {
+  const S = G.S, A = S.picnic;
+  if (!A || S.map !== BEACH.map) return;
+  const R = (c, a, b, w, h) => { cx.fillStyle = c; cx.fillRect(a, b, w, h); };
+  const u = Math.min(1, A.t / A.dur), [tx, ty] = BEACH.towel;
+  const X = tx * TS - camX, Y = ty * TS - camY, W = 3 * TS, H = 2 * TS;
+  const k = ease(Math.min(1, u / PICNIC.unroll)), left = X + W - Math.round(W * k); // lewy brzeg rozwiniętej części
+  const look = id => (id === 'hela' ? { cfg: G.cfg, pal: personPal(G.cfg) } : NPC_LOOK[id]);
+  // ręcznik: paski w poprzek i frędzle na krótszych brzegach
+  R('#0002', left + 1, Y + 3, X + W - left, H - 2);
+  for (let i = 0; left + i * 4 < X + W; i++) {
+    const a = Math.max(left, X + W - (i + 1) * 4);
+    R(TOWEL[i % TOWEL.length], a, Y + 2, X + W - i * 4 - a, H - 4);
+  }
+  for (let i = 1; i < H - 4; i += 3) { R('#ffffff', X + W, Y + 2 + i, 1, 1); if (k >= 1) R('#ffffff', X - 1, Y + 2 + i, 1, 1); }
+  if (u < PICNIC.sit) {
+    if (k < 1) { R('#1a8f84', left - 2, Y + 1, 4, H - 2); R('#5fd6c9', left - 1, Y + 1, 1, H - 2); } // rolka
+    // ręcznik rozwija ta osoba, która siedzi z prawej (mama): pcha rolkę przed sobą.
+    // Pozostali jeszcze stoją tam, gdzie stali.
+    const roller = BEACH.seats[BEACH.seats.length - 1][0], fr = k < 1 ? Math.floor(A.t * 8) % 2 : 0;
+    for (const [id] of BEACH.seats) {
+      const p = look(id);
+      if (id === roller) blit(cx, person('left', fr, p.cfg), left - 1, Y - 4 - fr, p.pal, true);
+      else if (id === 'hela') blit(cx, person(S.dir, 0, G.cfg, S.pack), S.x * TS - camX + 2, S.y * TS - camY - 1, p.pal, S.dir === 'left');
+      else { const n = NPCS.find(n => n.id === id); blit(cx, person('down', 0, p.cfg), n.x * TS - camX + 2, n.y * TS - camY - 1, p.pal); }
+    }
+    return;
+  }
+  const e = Math.min(1, (u - PICNIC.sit) / (PICNIC.done - PICNIC.sit)); // ile lodów już zjedzonych
+  BEACH.seats.forEach(([id, col], i) => {
+    const p = look(id), sx = X + 2 + i * 16, sy = Y + 1;
+    blit(cx, personSit(p.cfg), sx, sy, p.pal);
+    if (e >= 1) return;
+    const lick = Math.floor(A.t * 1.5 + i * 0.4) % 2, cy = sy + (lick ? 4 : 6); // rożek przy buzi albo niżej
+    const h = Math.ceil(3 * Math.max(0, 1 - e / 0.75));                         // gałka maleje
+    if (h) { R(col, sx + 8, cy + 3 - h, 4, h); if (h > 1) R('#ffffff99', sx + 8, cy + 3 - h, 1, 1); }
+    const c = e < 0.75 ? 4 : Math.ceil(4 * (1 - e) / 0.25);                     // na końcu znika wafelek
+    R('#d39a5a', sx + 8, cy + 3, 4, Math.min(2, c)); if (c > 2) R('#d39a5a', sx + 9, cy + 5, 2, c - 2);
+    R('#a8703a', sx + 9, cy + 3, 1, 1);
+    R(p.pal.s, sx + 9, cy + 6, 2, 2); // rączka trzyma rożek
+  });
+  if (u > PICNIC.done - 0.05) // mniam! serduszka nad ręcznikiem
+    for (let i = 0; i < 3; i++) {
+      const ph = (A.t * 0.9 + i / 3) % 1;
+      cx.globalAlpha = 1 - ph;
+      blit(cx, HEART, Math.round(X + 10 + i * 13 + Math.sin((A.t + i) * 3) * 3), Math.round(Y - 4 - ph * 16), LOVE);
+    }
+  cx.globalAlpha = 1;
+}
+
+// Mała dziewczynka nad morzem: płacze (spod oczu kapią łzy), dopóki Helenka nie odda jej piłki.
+// Potem podrzuca piłkę obok siebie. (X, Y) – lewy górny róg jej postaci na ekranie.
+function drawGirl(cx, X, Y) {
+  if (G.S.q.pilka < 2) {
+    cx.fillStyle = '#4aa3f0';
+    for (const [i, ex] of [[0, 3], [1, 8]]) {
+      const ph = (G.clock * 1.8 + i * 0.5) % 1;
+      cx.globalAlpha = 1 - ph * 0.6;
+      cx.fillRect(X + ex, Y + 5 + Math.round(ph * 5), 1, 2);
+    }
+    cx.globalAlpha = 1;
+    return;
+  }
+  const hop = Math.abs(Math.sin(G.clock * 4)) * 7;
+  cx.fillStyle = '#0003';
+  cx.fillRect(X + 12, Y + 15, 7, 2);
+  blit(cx, ITEM.beachball, X + 11, Math.round(Y + 7 - hop), IPAL);
+}
+
 export function draw(cv, cx) {
   const S = G.S, m = map();
   const W = m[0].length * TS, H = m.length * TS;
@@ -358,6 +433,7 @@ export function draw(cv, cx) {
     cx.fillRect(X + 3, Y + 14, 10, 2);
     if (look.cfg) blit(cx, person('down', 0, look.cfg), X + 2, Y - 1 + b, look.pal);
     else blit(cx, ANIM[n.id], X + 2, Y + 5 + b, look.pal);
+    if (n.id === 'dziewczynka') drawGirl(cx, X + 2, Y - 1 + b);
     const like = n.id in KIDS ? S.like[n.id] : 0;
     if (like) // sympatia dziecka: serduszka nad głową
       for (let i = 0; i < LIKE_MAX; i++) blit(cx, HEART, X - 1 + i * 6, Y - 6 + b, i < like ? LOVE : NOLOVE);
@@ -384,6 +460,7 @@ export function draw(cv, cx) {
   // tata, kiedy wyszedł z sypialni albo odprowadza Helenkę do przedszkola
   if (S.dad && S.dad.map === S.map) drawDad(cx, camX, camY);
   if (S.escort && S.escort.map === S.map) drawEscort(cx, camX, camY);
+  drawPicnic(cx, camX, camY); // lody na ręczniku nad morzem (rysuje też mamę, tatę i Helenkę)
 
   // bohaterka (na zabawce i na rękach ma swoje miejsce i nie przebiera nóżkami)
   const hug = hugPose(), wash = washPose();
@@ -393,8 +470,8 @@ export function draw(cv, cx) {
   const hx = Math.round(pose ? pose.px - camX : fx - camX + 2);
   const hy = Math.round(pose ? pose.py - camY : fy - camY - 1 - (fr ? 1 : 0));
   // Helenki nie widać, kiedy śpi w łóżeczku (rysuje ją kafelek łóżeczka w js/tiles.js),
-  // jedzie Opelkiem albo siedzi w domku z poduszek (rysuje ją domek).
-  const hidden = S.sleep || inCar || S.inFort;
+  // jedzie Opelkiem, siedzi w domku z poduszek (rysuje ją domek) albo je lody na ręczniku (drawPicnic).
+  const hidden = S.sleep || inCar || S.inFort || S.picnic;
   if (hidden) { /* nie rysujemy */ }
   else if (!pose) {
     cx.fillStyle = '#0003';
