@@ -1,5 +1,5 @@
 // Stan gry współdzielony przez wszystkie moduły.
-import { MAPS, SOLID, START, SCHOOL, BEACH, XMAS } from './data/maps.js';
+import { MAPS, SOLID, START, SCHOOL, BEACH, XMAS, SKIP_XMAS } from './data/maps.js';
 import { ITEMS, NPCS, KIDS, LIKE_MAX, CRAYON_NEED, PLUSH_NEED, SHELL_NEED } from './data/items.js';
 import { OPT } from './sprites.js';
 import { SAVE_KEY, DEFAULT_NAME } from './config.js';
@@ -107,6 +107,18 @@ export function fresh() {
     supper: null,      // wigilijna kolacja przy stole (animacja)
   };
   G.ended = false;
+}
+
+// Skrót do Wigilii (SKIP_XMAS w maps.js): adres gry z ?wigilia.
+export const skipXmas = () => new URLSearchParams(globalThis.location?.search || '').has(SKIP_XMAS.param);
+// Nowa gra: od początku albo – ze skrótem – od rana w dniu Wigilii.
+export function newGame() {
+  fresh();
+  if (!skipXmas()) return;
+  const S = G.S, K = SKIP_XMAS;
+  Object.assign(S.q, K.done);
+  for (const it of S.items) if (K.maps.includes(it.m)) { it.got = true; if (it.t === 'star') S.stars++; }
+  S.stars += K.rewards;
 }
 
 export const map = () => MAPS[G.S.map];

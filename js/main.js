@@ -1,6 +1,6 @@
 // Punkt startowy gry.
 import { TS, VW, VH } from './config.js';
-import { G, fresh } from './state.js';
+import { G, newGame } from './state.js';
 import { update } from './game.js';
 import { draw } from './render.js';
 import { bindInput } from './input.js';
@@ -12,7 +12,7 @@ cv.width = VW * TS;
 cv.height = VH * TS;
 const cx = cv.getContext('2d');
 
-fresh();
+newGame();
 bindUI();
 bindInput();
 hud();

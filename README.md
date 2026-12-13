@@ -126,6 +126,10 @@ js/
   na tych etapach Wigilii, a z `sit: true` siedzi na krześle przy stole. Czasy animacji: `DRESS_TIME`,
   `LIFT_TIME`, `THROW_TIME` i `SUPPER_TIME` w `config.js`. Wygląd Wiktorii, wujka i cioci – `NPC_LOOK`
   w `sprites.js` (kolory czapek i szalików na dworze: `x` i `z` w ich palecie, domyślne w `WARM_PAL`).
+- **Skrót do Wigilii:** adres gry z `?wigilia` na końcu (np. `http://localhost:5500/?wigilia` albo
+  `https://bitpulsar.github.io/Przygody-Helenki/?wigilia`) zaczyna grę rano w dniu Wigilii: przedszkole, morze
+  i obiad u babci są już zrobione (razem z gwiazdkami), a mama od razu zaprasza do wujka Ernesta.
+  Zadania w domu i na osiedlu czekają jak na początku. Co jest wtedy zrobione – `SKIP_XMAS` w `maps.js`.
 - **Wzrost postaci:** `tall` w `cfg` postaci w `NPC_LOOK` mówi, o ile pikseli jest wyższa od Helenki
   (ujemne: niższa). Tata ma `tall: 2`, wujek Ernest `1`, a Wiktoria `-1`; reszta jest wzrostu Helenki.
 - **Ulica:** chodnik `ę`, jezdnia `-` i pasy `:`. Przez jezdnię przechodzi się tylko po pasach.

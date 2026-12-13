@@ -27,6 +27,12 @@ export const T = {
     ['', 'SŁYSZYSZ? W KORYTARZU DZWONI TELEFON. KTO TO MOŻE BYĆ?'],
   ],
   reset: [['', 'NOWA PRZYGODA! WSZYSTKIE GWIAZDKI WRÓCIŁY NA SWOJE MIEJSCA.']],
+  // skrót do Wigilii (adres gry z ?wigilia, SKIP_XMAS w maps.js); potem mama zaprasza (xmasInvite)
+  skipXmas: [
+    ['', 'CZEŚĆ, {name}! BUDZISZ SIĘ W SYPIALNI.'],
+    ['', 'PRZEDSZKOLE, MORZE I OBIAD U BABCI DOROTKI MASZ JUŻ ZA SOBĄ.'],
+    ['', 'PLECAK CZEKA NA WIESZAKU W KORYTARZU.'],
+  ],
 
   mamaStart: [
     ['MAMA', 'DZIEŃ DOBRY, CÓRECZKO! W OGRODZIE I W PARKU ZAKWITŁY KWIATKI.'],

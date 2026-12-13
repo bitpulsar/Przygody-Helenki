@@ -503,6 +503,18 @@ export const XMAS = {
   tree: 'Č', table: 'Ţ', pile: 'Ì', seat: [3, 4], lifter: 'tataW', snow: ['wiktoria', 'ernest', 'tataW'],
 };
 
+// SKRÓT DO WIGILII: adres gry z ?wigilia (np. https://bitpulsar.github.io/Przygody-Helenki/?wigilia) zaczyna grę
+// rano w dniu Wigilii. Przedszkole, morze i obiad u babci są już wtedy za Helenką: zadania mają etapy z `done`,
+// rzeczy z map `maps` są zebrane (razem z gwiazdkami), a do gwiazdek dochodzą nagrody z tych wypraw (`rewards`:
+// rysunek malinki, uśpione maluszki, lody na plaży, domek z poduszek i obiad u babci).
+// Zadania w domu i na osiedlu czekają jak na początku gry.
+export const SKIP_XMAS = {
+  param: 'wigilia',
+  maps: ['przedszkole', 'przedszkoleParter', 'przedszkolePietro', 'plazaParking', 'plaza', 'babcia', 'babciaDom'],
+  done: { przedszkole: 5, malinki: 4, maluszki: 2, plaza: 4, muszelki: 2, bursztyn: 2, pilka: 2, lody: 2, babcia: 6, wiktoria: 1 },
+  rewards: 5,
+};
+
 // NAD MORZEM: po przedszkolu mama, tata i Helenka jadą Opelkiem na parking `parking`,
 // a stamtąd przez las idą na molo i plażę (mapa `map`).
 // kiosk – kafelek budki z lodami. towel – lewy górny róg ręcznika (3×2 kafelki), który mama

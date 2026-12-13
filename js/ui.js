@@ -1,5 +1,5 @@
 // Interfejs: panel boczny, okno dialogowe, kreator postaci, ekran końcowy.
-import { G, fresh, saveCfg, needBath, beachCoins } from './state.js';
+import { G, newGame, skipXmas, saveCfg, needBath, beachCoins } from './state.js';
 import {
   NAMES, TOTAL_STARS, FLOWERS_NEEDED, SHELVES, KIDS, LIKE_MAX, FORT_NEED, CRAYON_NEED, PLUSH_NEED, SHELL_NEED, ICE_NEED,
   BAUBLE_NEED, CLOTHES,
@@ -291,17 +291,17 @@ export function bindUI() {
     hud();
     beep(523, 0.1);
     startMusic();
-    if (!G.started) { G.started = true; say(lines('intro', vars())); }
+    if (!G.started) { G.started = true; say(skipXmas() ? [...lines('skipXmas', vars()), ...lines('xmasInvite', vars())] : lines('intro', vars())); }
   });
   $('bLook').addEventListener('click', openCreator);
   $('bReset').addEventListener('click', () => {
-    fresh(); closeDialog(); hud();
-    say(lines('reset', vars()));
+    newGame(); closeDialog(); hud();
+    say([...lines('reset', vars()), ...(skipXmas() ? lines('xmasInvite', vars()) : [])]);
   });
   $('bAgain').addEventListener('click', () => {
     cancelAnimationFrame(skyRaf);
     $('ending').classList.remove('on');
-    fresh(); hud();
+    newGame(); hud();
   });
   $('abtn').addEventListener('click', next);
   $('dlg').addEventListener('click', next);
