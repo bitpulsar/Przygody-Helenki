@@ -10,7 +10,12 @@
 // {crayons} i {crayonneed} – kredki dla pani Joanny w przedszkolu (zebrane i potrzebne),
 // {naps} i {plushneed} – maluszki, które już śpią, i ile jest przytulanek (i maluszków),
 // {shells} i {shellneed} – muszelki dla mamy nad morzem (zebrane i potrzebne),
-// {coins} – monety zarobione na plaży, {iceneed} – ile lodów trzeba kupić (i ile to monet).
+// {coins} – monety zarobione na plaży, {iceneed} – ile lodów trzeba kupić (i ile to monet),
+// {tree} i {treeneed} – bombki na choince u wujka Ernesta (powieszone i potrzebne),
+// {baubles} – bombki znalezione (te na choince i te w plecaku),
+// {clothes} i {clothesneed} – znalezione ciepłe rzeczy (czapka, szalik, rękawiczki),
+// {hits} i {hitneed} – kogo Helenka trafiła już śnieżką i w ile osób trzeba trafić,
+// {snowballs} – ile śnieżek Helenka trzyma w rękach.
 // Zmienne działają też w imieniu mówiącego, np. ['{name}', '…'] – mówi sama bohaterka.
 export const T = {
   intro: [
@@ -408,6 +413,176 @@ export const T = {
   mamaPa: [['MAMA', 'WSIADAJ DO OPELKA, KOCHANIE. WRACAMY DO DOMU!']],
   tataPa: [['TATA', 'ALE BYŁO FAJNIE NAD MORZEM! WSIADAJ, JEDZIEMY.']],
 
+  // WIGILIA U WUJKA ERNESTA, CIOCI DANIELI I WIKTORII (rano po obiedzie u babci Dorotki).
+  // Choinka, bitwa na śnieżki w ogrodzie i wigilijna kolacja.
+  xmasInvite: [
+    ['MAMA', 'DZIŚ WIGILIA, CÓRECZKO!'],
+    ['MAMA', 'JEDZIEMY OPELKIEM DO WUJKA ERNESTA, CIOCI DANIELI I WIKTORII.'],
+    ['TATA', 'U NICH SPADŁO DUŻO ŚNIEGU. BĘDZIE BITWA NA ŚNIEŻKI!'],
+    ['', 'OPELEK STOI PRZED DOMEM. PODEJDŹ DO NIEGO, KIEDY BĘDZIESZ GOTOWA.'],
+  ],
+  carXmas: [
+    ['', 'MAMA I TATA JUŻ CZEKAJĄ PRZY OPELKU. WSIADASZ I ZAPINASZ PASY. KLIK!'],
+    ['TATA', 'JEDZIEMY NA WIGILIĘ DO WUJKA ERNESTA! BRUM, BRUM!'],
+  ],
+  arriveXmas: [
+    ['', 'JESTEŚCIE U WUJKA ERNESTA, CIOCI DANIELI I WIKTORII!'],
+    ['', 'WSZĘDZIE LEŻY ŚNIEG. NA DACHU MIGAJĄ ŚWIĄTECZNE LAMPKI.'],
+    ['TATA', 'BRRR, ALE MRÓZ! SZYBKO, WCHODZIMY DO DOMU.'],
+    ['', 'DRZWI Z WIEŃCEM SĄ NA KOŃCU PODJAZDU.'],
+  ],
+  carXmasWait: [['', 'TO NASZ OPELEK. JESZCZE NIE WRACAMY. DZIŚ WIGILIA!']],
+  carXmasBack: [
+    ['', 'WSIADASZ DO OPELKA I ZAPINASZ PASY. KLIK!'],
+    ['WIKTORIA', 'PA, PA, {name}! WESOŁYCH ŚWIĄT!'],
+    ['TATA', 'WRACAMY DO DOMU. BRUM, BRUM!'],
+  ],
+  homeXmas: [
+    ['', 'WRÓCILIŚCIE OD WUJKA ERNESTA. JEST JUŻ CIEMNO.'],
+    ['MAMA', 'ALE PIĘKNA BYŁA TA WIGILIA! CZAS SIĘ MYĆ I SPAĆ, {name}.'],
+    ['', 'ZAWIEŚ PLECAK NA WIESZAKU. WYKĄP SIĘ I UMYJ ZĄBKI W ŁAZIENCE NA GÓRZE.'],
+    ['', 'POTEM POŁÓŻ SIĘ W SWOIM ŁÓŻECZKU. JUTRO DOKOŃCZYSZ PRZYGODY!'],
+  ],
+  starsLeftXmas: [
+    ['MAMA', 'POCZEKAJ, {name}! NIE ZEBRAŁAŚ JESZCZE WSZYSTKICH GWIAZDEK U WUJKA ERNESTA.'],
+    ['MAMA', 'POSZUKAJ ICH. MY POCZEKAMY PRZY OPELKU.'],
+  ],
+  starsLeftXmasTata: [
+    ['TATA', 'POCZEKAJ, {name}! NIE ZEBRAŁAŚ JESZCZE WSZYSTKICH GWIAZDEK U WUJKA ERNESTA.'],
+    ['TATA', 'POSZUKAJ ICH. MY POCZEKAMY PRZY OPELKU.'],
+  ],
+  // Choinka: Wiktoria pochowała bombki w różnych pokojach, a gwiazdę na czubek zakłada się z rąk taty.
+  treeStart: [
+    ['WIKTORIA', 'CZEŚĆ, {name}! WESOŁYCH ŚWIĄT!'],
+    ['WIKTORIA', 'UBIERAMY Z TATĄ CHOINKĘ. POMOŻESZ NAM?'],
+    ['WIKTORIA', 'TYLKO… RANO BAWIŁAM SIĘ BOMBKAMI W CHOWANEGO. SĄ W RÓŻNYCH POKOJACH!'],
+    ['WUJEK ERNEST', 'ZNAJDŹ {treeneed} BOMBEK I POWIEŚ JE NA CHOINCE. SZUKAJ NA PARTERZE I NA PIĘTRZE.'],
+  ],
+  wiktoriaTree: [['WIKTORIA', 'NA CHOINCE WISI JUŻ {tree} Z {treeneed} BOMBEK. SZUKAJ DALEJ!']],
+  ernestTree: [
+    ['WUJEK ERNEST', 'ZAJRZYJ DO SALONU, DO POKOJU WIKTORII, DO HOLU I DO SIŁOWNI.'],
+    ['WUJEK ERNEST', 'SCHODY NA PIĘTRO SĄ W SIŁOWNI. TAM TEŻ COŚ BŁYSZCZY!'],
+  ],
+  tataTree: [['TATA', 'KIEDY BOMBKI BĘDĄ JUŻ NA CHOINCE, PODNIOSĘ CIĘ DO SAMEGO CZUBKA. ZAŁOŻYSZ GWIAZDĘ!']],
+  mamaKitchen: [['MAMA', 'GOTUJEMY Z CIOCIĄ WIGILIJNĄ KOLACJĘ: BARSZCZ Z USZKAMI I PIEROGI. MNIAM!']],
+  danielaKitchen: [
+    ['CIOCIA DANIELA', 'CZEŚĆ, {name}! ALE UROSŁAŚ!'],
+    ['CIOCIA DANIELA', 'KOLACJA BĘDZIE, KIEDY NA NIEBIE ZAŚWIECI PIERWSZA GWIAZDKA.'],
+  ],
+  treeLook: [
+    ['', 'DUŻA ZIELONA CHOINKA. PACHNIE LASEM!'],
+    ['', 'JESZCZE NIE JEST UBRANA. MOŻE WIKTORIA POTRZEBUJE POMOCY?'],
+  ],
+  treeNeed: [['', 'NA CHOINCE WISI {tree} Z {treeneed} BOMBEK. POSZUKAJ RESZTY W DOMU!']],
+  treeHang: [['', 'WIESZASZ BOMBKI NA GAŁĄZKACH. DZYŃ! ({tree}/{treeneed})']],
+  treeAll: [
+    ['', 'WSZYSTKIE BOMBKI WISZĄ NA CHOINCE!'],
+    ['WUJEK ERNEST', 'BRAKUJE JESZCZE GWIAZDY NA CZUBKU.'],
+    ['TATA', 'CHODŹ, {name}! PODNIOSĘ CIĘ WYSOKO. HOP!'],
+  ],
+  treeStar: [
+    ['', 'ZAKŁADASZ GWIAZDĘ NA CZUBEK CHOINKI. ZAPALAJĄ SIĘ LAMPKI!'],
+    ['WIKTORIA', 'ALE PIĘKNA CHOINKA! DZIĘKUJĘ, {name}!'],
+    ['WUJEK ERNEST', 'ZA POMOC DOSTAJESZ GWIAZDKĘ!'],
+    ['WIKTORIA', 'A TERAZ CHODŹMY NA DWÓR! RZUCIMY SIĘ ŚNIEŻKAMI!'],
+    ['', 'WIKTORIA, WUJEK ERNEST I TATA IDĄ DO OGRODU PRZED DOMEM.'],
+    ['CIOCIA DANIELA', 'TYLKO UBIERZ SIĘ CIEPŁO, {name}! ZAJRZYJ DO MNIE DO KUCHNI.'],
+  ],
+  treeDone: [['', 'CHOINKA ŚWIECI KOLOROWYMI LAMPKAMI. NA CZUBKU BŁYSZCZY GWIAZDA!']],
+  treeGifts: [['', 'POD CHOINKĄ LEŻĄ PREZENTY! OTWORZYMY JE PO KOLACJI.']],
+  // Ciepłe ubrania: zapasowe rzeczy Wiktorii. Helenka ubiera się przy drzwiach, a w domu je zdejmuje.
+  needWarm: [
+    ['CIOCIA DANIELA WOŁA Z KUCHNI', 'NIE WYCHODŹ BEZ CZAPKI, SZALIKA I RĘKAWICZEK! NA DWORZE JEST MRÓZ.'],
+    ['', 'WIKTORIA MA ZAPASOWE RZECZY. SĄ GDZIEŚ W DOMU. ({clothes}/{clothesneed})'],
+  ],
+  dressFirst: [
+    ['', 'ZAKŁADASZ KURTKĘ, CZAPKĘ, SZALIK I RĘKAWICZKI.'],
+    ['{name}', 'JESTEM CIEPŁO UBRANA. MRÓZ MI NIESTRASZNY!'],
+  ],
+  mamaSnow: [['MAMA', 'UBIERZ SIĘ CIEPŁO, ZANIM WYJDZIESZ NA ŚNIEG!']],
+  danielaClothes: [
+    ['CIOCIA DANIELA', 'IDZIESZ NA ŚNIEG? WEŹ ZAPASOWE RZECZY WIKTORII.'],
+    ['CIOCIA DANIELA', 'CZAPKA JEST W JEJ POKOJU, RĘKAWICZKI W ŁAZIENCE, A SZALIK NA PIĘTRZE.'],
+  ],
+  danielaDress: [['CIOCIA DANIELA', 'MASZ JUŻ CZAPKĘ, SZALIK I RĘKAWICZKI WIKTORII. UBIERZ SIĘ PRZY DRZWIACH W HOLU!']],
+  danielaSnow: [['CIOCIA DANIELA', 'BAWCIE SIĘ DOBRZE NA ŚNIEGU! A POTEM KOLACJA.']],
+  // Bitwa na śnieżki w ogrodzie: śnieżki lepi się z zasp, trzeba trafić w każdego (XMAS.snow w maps.js).
+  snowPile: [['', 'ZASPA ŚNIEGU. BIAŁA I PUSZYSTA!']],
+  snowFull: [['', 'MASZ JUŻ PEŁNE RĘCE ŚNIEŻEK. RZUĆ NIMI!']],
+  wiktoriaSnow: [['WIKTORIA', 'ULEP ŚNIEŻKĘ Z ZASPY I RZUĆ WE MNIE. NIE TRAFISZ!']],
+  ernestSnow: [['WUJEK ERNEST', 'ŚNIEŻKI LEPI SIĘ Z ZASP. PODEJDŹ DO KUPKI ŚNIEGU!']],
+  tataWSnow: [['TATA', 'NAJPIERW ULEP ŚNIEŻKĘ, {name}. ZASPY SĄ W OGRODZIE.']],
+  wiktoriaHit: [
+    ['WIKTORIA', 'AJ! HA, HA, HA! TRAFIŁAŚ MNIE!'],
+    ['WIKTORIA', 'A MASZ ODE MNIE! PAC!'],
+  ],
+  ernestHit: [
+    ['WUJEK ERNEST', 'OJ! ŚNIEG ZA KOŁNIERZEM! HO, HO!'],
+    ['WUJEK ERNEST', 'MOJA KOLEJ! PAC!'],
+  ],
+  tataWHit: [
+    ['TATA', 'HA, HA! PROSTO W CZAPKĘ!'],
+    ['TATA', 'ŁAP TĘ! PAC!'],
+  ],
+  snowAgain: [['', 'PAC, PAC! ALE BITWA! TRAF TEŻ KOGOŚ INNEGO.']],
+  snowDone: [
+    ['', 'WSZYSCY SĄ CALI W ŚNIEGU I ŚMIEJĄ SIĘ GŁOŚNO.'],
+    ['WUJEK ERNEST', 'WYGRAŁAŚ BITWĘ NA ŚNIEŻKI! ZA TO DOSTAJESZ GWIAZDKĘ!'],
+    ['', 'ROBI SIĘ CIEMNO…'],
+    ['WIKTORIA', 'PATRZCIE! NA NIEBIE ŚWIECI PIERWSZA GWIAZDKA!'],
+    ['CIOCIA DANIELA WOŁA Z DOMU', 'WIGILIJNA KOLACJA GOTOWA! WSZYSCY DO STOŁU!'],
+  ],
+  // Wigilijna kolacja: opłatek, barszcz z uszkami i pierogi, a potem prezenty pod choinką.
+  tableWait: [
+    ['', 'STÓŁ NAKRYTY BIAŁYM OBRUSEM. NA KOŃCU STOŁU JEST DODATKOWE NAKRYCIE – DLA NIESPODZIEWANEGO GOŚCIA.'],
+    ['', 'KOLACJA ZACZNIE SIĘ, KIEDY NA NIEBIE ZAŚWIECI PIERWSZA GWIAZDKA.'],
+  ],
+  supperStart: [
+    ['', 'SIADASZ NA WOLNYM KRZEŚLE, RAZEM Z CAŁĄ RODZINĄ.'],
+    ['WUJEK ERNEST', 'NAJPIERW PODZIELMY SIĘ OPŁATKIEM.'],
+    ['', 'ŁAMIESZ SIĘ OPŁATKIEM Z MAMĄ, TATĄ, CIOCIĄ, WUJKIEM I WIKTORIĄ.'],
+    ['MAMA', 'WESOŁYCH ŚWIĄT, CÓRECZKO! DUŻO ZDROWIA I UŚMIECHU!'],
+    ['{name}', 'WESOŁYCH ŚWIĄT!'],
+  ],
+  supperDone: [
+    ['', 'MNIAM! BARSZCZ Z USZKAMI I PIEROGI. WSZYSTKO PYSZNE!'],
+    ['CIOCIA DANIELA', 'ALE ŁADNIE ZJADŁAŚ! ZA TO DOSTAJESZ GWIAZDKĘ.'],
+    ['WIKTORIA', 'PATRZ, {name}! POD CHOINKĄ SĄ PREZENTY!'],
+    ['', 'WSZYSCY ROZPAKOWUJĄ PREZENTY. ALE RADOŚĆ!'],
+    ['MAMA', 'ROBI SIĘ PÓŹNO. CZAS WRACAĆ DO DOMU.'],
+    ['TATA', 'CZEKAMY PRZY OPELKU. UBIERZ SIĘ CIEPŁO, {name}!'],
+  ],
+  supperAfter: [['', 'PUSTE TALERZE. WIGILIJNA KOLACJA BYŁA PYSZNA!']],
+  wiktoriaSupper: [['WIKTORIA', 'CHODŹ DO STOŁU, {name}! WOLNE KRZESŁO JEST DLA CIEBIE.']],
+  ernestSupper: [['WUJEK ERNEST', 'SIADAJ, {name}! ZARAZ PODZIELIMY SIĘ OPŁATKIEM.']],
+  danielaSupper: [['CIOCIA DANIELA', 'BARSZCZ JUŻ PARUJE. SIADAJ DO STOŁU!']],
+  mamaSupper: [['MAMA', 'USIĄDŹ Z NAMI, KOCHANIE. TWOJE KRZESŁO JEST MIĘDZY WUJKIEM A CIOCIĄ.']],
+  tataSupper: [['TATA', 'ALE PACHNIE! SIADAJ, {name}!']],
+  wiktoriaBye: [['WIKTORIA', 'WESOŁYCH ŚWIĄT, {name}! PRZYJEDŹ DO NAS ZNOWU!']],
+  ernestBye: [['WUJEK ERNEST', 'WESOŁYCH ŚWIĄT! UWAŻAJCIE NA DRODZE!']],
+  danielaBye: [['CIOCIA DANIELA', 'PA, PA, KOCHANIE! WESOŁYCH ŚWIĄT!']],
+  mamaXmasCar: [['MAMA', 'WSIADAJ DO OPELKA, KOCHANIE. WRACAMY DO DOMU!']],
+  tataXmasCar: [['TATA', 'ALE BYŁA WIGILIA! WSIADAJ, JEDZIEMY.']],
+  // U wujka Ernesta (kafelki z TOUCH w maps.js)
+  wujekHouse: [['', 'DOM WUJKA ERNESTA, CIOCI DANIELI I WIKTORII. BIAŁY, Z CIEMNYM DACHEM.']],
+  neighborHouse: [['', 'BIAŁY BUDYNEK OBOK. NA PŁASKIM DACHU LEŻY ŚNIEG.']],
+  gate: [['', 'CIEMNA FURTKA. OBOK JEST SZEROKI PODJAZD DLA AUT.']],
+  concreteFence: [['', 'BETONOWY PŁOT Z OKRĄGŁYMI DZIURKAMI. ZA NIM JEST OGRÓD.']],
+  powerBox: [['', 'BIAŁA SKRZYNKA. W ŚRODKU JEST PRĄD. NIE DOTYKAMY!']],
+  snowman: [['', 'BAŁWAN Z MARCHEWKOWYM NOSEM. NA GŁOWIE MA GARNEK!']],
+  snowSpruce: [['', 'ŚWIERK PRZYKRYTY ŚNIEGIEM. WYGLĄDA JAK Z BAJKI!']],
+  wersalka: [['', 'DUŻA WERSALKA. ZMIEŚCI SIĘ NA NIEJ CAŁA RODZINA!']],
+  tvXmas: [['', 'TELEWIZOR. LECI BAJKA O ŚWIĘTYM MIKOŁAJU I JEGO SANIACH!']],
+  fridgeXmas: [['', 'LODÓWKA PEŁNA PYSZNOŚCI NA WIGILIĘ.']],
+  kitchenSink: [['', 'ZLEW I KRAN. TU MYJE SIĘ GARNKI PO GOTOWANIU.']],
+  wikiBed: [['', 'ŁÓŻKO WIKTORII. NA PODUSZCE ŚPI PLUSZOWY JEDNOROŻEC.']],
+  wardrobeW: [['', 'SZAFA PEŁNA UBRAŃ.']],
+  pouf: [['', 'MIĘCIUTKA PUFA. HOP! SIADASZ NA NIEJ.']],
+  komoda: [['', 'KOMODA W HOLU. STOI NA NIEJ ŚWIĄTECZNY STROIK ZE ŚWIECZKĄ.']],
+  bike: [['', 'ROWEREK DO ĆWICZEŃ. KRĘCISZ PEDAŁAMI: RAZ, DWA, RAZ, DWA!']],
+  dumbbells: [['', 'HANTLE WUJKA ERNESTA. OJ, ALE CIĘŻKIE!']],
+  wujekBed: [['', 'DUŻE ŁÓŻKO WUJKA ERNESTA I CIOCI DANIELI.']],
+
   // Zakupy w Aldiku (po kwiatkach)
   mamaShop: [
     ['MAMA', '{name}, MAM JESZCZE JEDNĄ PROŚBĘ.'],
@@ -716,7 +891,7 @@ export const T = {
     ['', 'KŁADZIESZ SIĘ DO SWOJEGO ŁÓŻECZKA I PRZYKRYWASZ SIĘ KOŁDERKĄ.'],
     ['{name}', 'DOBRANOC! ALE TO BYŁ PIĘKNY DZIEŃ…'],
   ],
-  ending: '{name} ZEBRAŁA WSZYSTKIE {total} GWIAZDEK, POJECHAŁA Z TATĄ DO PRZEDSZKOLA, NARYSOWAŁA MALINKĘ, UŚPIŁA MALUSZKI BABCI DOROTKI, POJECHAŁA Z RODZICAMI NAD MORZE, ZNALAZŁA MUSZELKI I BURSZTYN, ODDAŁA PIŁKĘ MAŁEJ DZIEWCZYNCE, KUPIŁA LODY DLA MAMY I TATY, POMOGŁA MAMIE, GACKOWI, ZUZI I PANI Z ALDIKA, ZROBIŁA ZAKUPY, POJECHAŁA OPELKIEM DO BABCI DOROTKI, ZBUDOWAŁA DOMEK Z PODUSZEK, ZJADŁA PYSZNY OBIAD, WYKĄPAŁA SIĘ, UMYŁA ZĄBKI, ZAPRZYJAŹNIŁA SIĘ Z GARGAMELEM, ZUZIĄ I MACIUSIEM I POPATRZYŁA PRZEZ TELESKOP W NIEBO. TERAZ ŚPI SŁODKO W SWOIM ŁÓŻECZKU I ŚNI O GWIAZDOZBIORZE, KTÓRY UŁOŻYŁ SIĘ Z JEJ GWIAZDEK. DOBRANOC, {name}!',
+  ending: '{name} ZEBRAŁA WSZYSTKIE {total} GWIAZDEK, POJECHAŁA Z TATĄ DO PRZEDSZKOLA, NARYSOWAŁA MALINKĘ, UŚPIŁA MALUSZKI BABCI DOROTKI, POJECHAŁA Z RODZICAMI NAD MORZE, ZNALAZŁA MUSZELKI I BURSZTYN, ODDAŁA PIŁKĘ MAŁEJ DZIEWCZYNCE, KUPIŁA LODY DLA MAMY I TATY, POMOGŁA MAMIE, GACKOWI, ZUZI I PANI Z ALDIKA, ZROBIŁA ZAKUPY, POJECHAŁA OPELKIEM DO BABCI DOROTKI, ZBUDOWAŁA DOMEK Z PODUSZEK, ZJADŁA PYSZNY OBIAD, UBRAŁA CHOINKĘ U WUJKA ERNESTA, WYGRAŁA BITWĘ NA ŚNIEŻKI Z WIKTORIĄ, ZJADŁA WIGILIJNĄ KOLACJĘ, WYKĄPAŁA SIĘ, UMYŁA ZĄBKI, ZAPRZYJAŹNIŁA SIĘ Z GARGAMELEM, ZUZIĄ I MACIUSIEM I POPATRZYŁA PRZEZ TELESKOP W NIEBO. TERAZ ŚPI SŁODKO W SWOIM ŁÓŻECZKU I ŚNI O GWIAZDOZBIORZE, KTÓRY UŁOŻYŁ SIĘ Z JEJ GWIAZDEK. DOBRANOC, {name}!',
 };
 
 // Licznik gwiazdek: w panelu bocznym i w komunikacie po podniesieniu gwiazdki.
@@ -734,14 +909,21 @@ export const STAR_HINT = {
   babciaDom: 'ZAJRZYJ JESZCZE DO WSZYSTKICH POKOI W DOMU BABCI.',
   plazaParking: 'ZAJRZYJ JESZCZE DO LASU MIĘDZY SOSNAMI.',
   plaza: 'ZAJRZYJ JESZCZE NA PLAŻĘ I DO PŁYTKIEJ WODY PO OBU STRONACH MOLA.',
+  wujek: 'ZAJRZYJ JESZCZE DO OGRODU, KOŁO ŚWIERKÓW.',
+  wujekDom: 'ZAJRZYJ JESZCZE DO WSZYSTKICH POKOI NA PARTERZE.',
+  wujekPietro: 'ZAJRZYJ JESZCZE NA PIĘTRO, DO SYPIALNI I ŁAZIENKI.',
 };
 
 // Krótkie komunikaty na ekranie (znikają same). road, sea i dune – ostrzeżenia z WARN w maps.js.
+// dress i undress – ubieranie się i rozbieranie przy drzwiach u wujka Ernesta, snowball – lepienie śnieżki.
 export const TOAST = {
   road: 'UWAGA, ULICA! PRZECHODŹ TYLKO PO PASACH.',
   sea: 'TAM JEST GŁĘBOKO! ZOSTAŃ NA PŁYCIŹNIE.',
   dune: 'NIE WCHODZIMY NA WYDMY! CHODŹ PO ŚCIEŻCE.',
   fort: 'W DOMKU Z PODUSZEK JEST NAJLEPIEJ!',
+  dress: 'CIEPŁO UBRANA! MOŻESZ WYJŚĆ NA ŚNIEG.',
+  undress: 'ZDEJMUJESZ CIEPŁE UBRANIA. W DOMU JEST CIEPLUTKO!',
+  snowball: 'LEPISZ ŚNIEŻKĘ! W RĘKACH: {snowballs}',
 };
 
 // Napis na przycisku muzyki: mówi, co się stanie po kliknięciu.
@@ -824,6 +1006,20 @@ export const QUESTS = {
   lody0: 'KUP {iceneed} LODY W BUDCE NA MOLO',
   lody1: 'ZANIEŚ LODY MAMIE I TACIE',
   lody2: 'LODY NA RĘCZNIKU Z MAMĄ I TATĄ',
+  wiktoria1: 'JEDŹ OPELKIEM NA WIGILIĘ DO WUJKA ERNESTA',
+  wiktoria5: 'WRÓĆ OPELKIEM DO DOMU',
+  wiktoria6: 'WIGILIA U WUJKA ERNESTA',
+  choinka0: 'PRZYWITAJ SIĘ Z WIKTORIĄ',
+  choinka1: 'ZNAJDŹ BOMBKI NA CHOINKĘ ({baubles}/{treeneed})',
+  choinkaBack: 'POWIEŚ BOMBKI NA CHOINCE (STOI W SALONIE)',
+  choinka2: 'UBRANA CHOINKA',
+  clothes: 'ZNAJDŹ CZAPKĘ, SZALIK I RĘKAWICZKI ({clothes}/{clothesneed})',
+  clothesGo: 'IDŹ DO DRZWI W HOLU I UBIERZ SIĘ CIEPŁO',
+  clothesDone: 'CIEPŁE UBRANIA',
+  sniezki1: 'TRAF ŚNIEŻKĄ WIKTORIĘ, WUJKA I TATĘ ({hits}/{hitneed})',
+  sniezki2: 'BITWA NA ŚNIEŻKI',
+  kolacja0: 'USIĄDŹ DO WIGILIJNEJ KOLACJI',
+  kolacja1: 'WIGILIJNA KOLACJA',
 };
 
 export function fill(text, vars) {

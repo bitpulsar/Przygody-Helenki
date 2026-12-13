@@ -2,7 +2,9 @@
 import { G, fresh, saveCfg, needBath, beachCoins } from './state.js';
 import {
   NAMES, TOTAL_STARS, FLOWERS_NEEDED, SHELVES, KIDS, LIKE_MAX, FORT_NEED, CRAYON_NEED, PLUSH_NEED, SHELL_NEED, ICE_NEED,
+  BAUBLE_NEED, CLOTHES,
 } from './data/items.js';
+import { XMAS } from './data/maps.js';
 import { TOYS } from './data/rides.js';
 import { T, QUESTS, COUNTER, MUSIC_BTN, fill, lines } from './data/dialogs.js';
 import { musicOn, startMusic, toggleMusic } from './music.js';
@@ -21,6 +23,9 @@ export const vars = () => ({
   naps: Object.keys(G.S.naps).length, plushneed: PLUSH_NEED,
   shells: Math.min(SHELL_NEED, G.S.inv.shell), shellneed: SHELL_NEED,
   coins: beachCoins(), iceneed: ICE_NEED,
+  tree: G.S.tree, treeneed: BAUBLE_NEED, baubles: Math.min(BAUBLE_NEED, G.S.tree + G.S.inv.bauble),
+  clothes: G.S.warmKit ? CLOTHES.length : CLOTHES.filter(k => G.S.inv[k]).length, clothesneed: CLOTHES.length,
+  hits: XMAS.snow.filter(k => G.S.hits[k]).length, hitneed: XMAS.snow.length, snowballs: G.S.inv.snowball,
 });
 
 // W nocy na górze listy zadań: co jeszcze trzeba zrobić przed snem.
@@ -91,6 +96,18 @@ export function hud() {
     if (lo || v.coins >= v.iceneed) beach.push([lo === 2, QUESTS['lody' + lo]]);
   }
   q.splice(1 + school.length, 0, ...beach);
+  // Wigilia u wujka Ernesta (rano po obiedzie u babci): sama wyprawa, a na miejscu choinka,
+  // potem ciepłe ubrania i bitwa na śnieżki, a na koniec wigilijna kolacja
+  const w = S.q.wiktoria, ch = S.q.choinka, sn = S.q.sniezki;
+  const xmas = w ? [[w === 6, QUESTS[w === 1 || w === 5 ? 'wiktoria' + w : 'wiktoria6']]] : [];
+  if (w >= 2) xmas.push([ch === 2, ch === 2 ? QUESTS.choinka2 : !ch ? QUESTS.choinka0
+    : v.baubles >= v.treeneed ? QUESTS.choinkaBack : QUESTS.choinka1]);
+  if (w >= 3) xmas.push(
+    [S.warmKit, S.warmKit ? QUESTS.clothesDone : v.clothes >= v.clothesneed ? QUESTS.clothesGo : QUESTS.clothes],
+    [sn === 2, QUESTS['sniezki' + sn]],
+  );
+  if (w >= 4) xmas.push([w >= 5, QUESTS[w >= 5 ? 'kolacja1' : 'kolacja0']]);
+  q.splice(1 + school.length + beach.length + 1, 0, ...xmas); // zaraz po wyprawie do babci
   if (S.night) q.unshift([false, bedtime(S)]);
   const ul = $('quests');
   ul.innerHTML = '';

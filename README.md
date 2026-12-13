@@ -7,7 +7,9 @@ jedzie z rodzicami Opelkiem nad morze (szuka muszelek i bursztynu, oddaje małej
 kupuje w budce na molo lody dla siebie, mamy i taty i je je z nimi na ręczniku),
 pomaga mamie, kotu Gackowi, Zuzi i ulubionej pani z Aldika, zaprzyjaźnia się z pieskiem,
 częstuje dzieci ciastkami Reoreo, odbiera telefon od babci Dorotki i jedzie z rodzicami Opelkiem
-na obiad do jej domu (tam buduje domek z poduszek i głaszcze rudego kotka Wicia), na prośbę taty odwiesza plecak na wieszak, kąpie się w wannie albo pod prysznicem i przed snem myje zęby, bawi się na huśtawce, zjeżdżalni i karuzeli, otwiera skrzynię skarbów
+na obiad do jej domu (tam buduje domek z poduszek i głaszcze rudego kotka Wicia), następnego dnia jedzie
+na Wigilię do wujka Ernesta, cioci Danieli i kuzynki Wiktorii (ubiera choinkę, ubiera się ciepło, wygrywa bitwę
+na śnieżki w ogrodzie i je z całą rodziną wigilijną kolację), na prośbę taty odwiesza plecak na wieszak, kąpie się w wannie albo pod prysznicem i przed snem myje zęby, bawi się na huśtawce, zjeżdżalni i karuzeli, otwiera skrzynię skarbów
 patrzy przez teleskop w gwiazdy, a na koniec zasypia w swoim łóżeczku i śni o własnym gwiazdozbiorze.
 
 Gra to czysty HTML, CSS i JavaScript (moduły ES). Nie trzeba niczego budować ani instalować bibliotek.
@@ -72,7 +74,8 @@ js/
 ## Jak rozbudować grę
 
 - **Zmiana tekstów:** `js/data/dialogs.js`. Można używać m.in. `{name}`, `{stars}`, `{total}`, `{flowers}`, `{need}`,
-  `{shells}`, `{shellneed}`, `{coins}` i `{iceneed}` (pełna lista na górze pliku).
+  `{shells}`, `{shellneed}`, `{coins}`, `{iceneed}`, `{tree}`, `{treeneed}`, `{clothes}`, `{hits}`
+  i `{snowballs}` (pełna lista na górze pliku).
 - **Nowy przedmiot na mapie:** dopisz `['out', x, y, 'star']` w `js/data/items.js`. Licznik gwiazdek przelicza się sam.
 - **Nowa mapa** (np. plac zabaw):
   1. Dopisz tablicę wierszy w `MAPS` (`js/data/maps.js`).
@@ -108,6 +111,23 @@ js/
   czas pikniku – `PICNIC_TIME` i `PICNIC` w `config.js`. Postać z `beach: [etapy]` w `NPCS` widać tylko
   na tych etapach wycieczki (`q.plaza`), a z `ride: true` znika, gdy jedzie Opelkiem. Gwiazdki nad morzem
   też trzeba zebrać przed odjazdem (`STAR_HINT`).
+- **Wigilia u wujka Ernesta:** pierwszego ranka po obiedzie u babci Dorotki mama zaprasza na Wigilię
+  (`q.wiktoria`). Opelek jedzie na mapę `wujek` (dom z zewnątrz według zdjęć: biały, z grafitowym dachem,
+  lampkami pod okapem i ogrodem w śniegu), a w środku są mapy `wujekDom` (parter według rysunku: salon
+  z choinką `Č` i stołem `Ţ`, kuchnia, pokój Wiktorii, hol, łazienka i siłownia ze schodami) i `wujekPietro`
+  (sypialnia i łazienka). Wszystko o Wigilii – mapy, choinka, stół, zaspy, wolne krzesło Helenki, kto podnosi
+  ją do czubka choinki i w kogo trzeba trafić śnieżką – jest w `XMAS` w `maps.js`.
+  Zadania po kolei: bombki (`bauble`, ich liczba to `BAUBLE_NEED`) na choinkę, potem tata podnosi Helenkę
+  i ona zakłada gwiazdę na czubek; zapasowe rzeczy Wiktorii (`CLOTHES`: `hat`, `scarf`, `mittens`) – bez nich
+  Helenka nie wyjdzie na mróz (drzwi z `warm: true` w `DOORS`; w domu drzwi z `undress: true` zdejmują ubrania);
+  bitwa na śnieżki w ogrodzie: śnieżki lepi się z zasp `Ì` (najwyżej `SNOW_MAX` naraz) i trzeba trafić każdego
+  z `XMAS.snow`; po pierwszej gwiazdce robi się wieczór i wszyscy siadają do wigilijnej kolacji, a potem
+  Helenka z rodzicami wraca Opelkiem do domu (w nocy). Postać z `xmas: [etapy]` w `NPCS` widać tylko
+  na tych etapach Wigilii, a z `sit: true` siedzi na krześle przy stole. Czasy animacji: `DRESS_TIME`,
+  `LIFT_TIME`, `THROW_TIME` i `SUPPER_TIME` w `config.js`. Wygląd Wiktorii, wujka i cioci – `NPC_LOOK`
+  w `sprites.js` (kolory czapek i szalików na dworze: `x` i `z` w ich palecie, domyślne w `WARM_PAL`).
+- **Wzrost postaci:** `tall` w `cfg` postaci w `NPC_LOOK` mówi, o ile pikseli jest wyższa od Helenki
+  (ujemne: niższa). Tata ma `tall: 2`, wujek Ernest `1`, a Wiktoria `-1`; reszta jest wzrostu Helenki.
 - **Ulica:** chodnik `ę`, jezdnia `-` i pasy `:`. Przez jezdnię przechodzi się tylko po pasach.
 - **Przed snem:** w nocy łóżeczko wpuści Helenkę dopiero wtedy, gdy jest wykąpana i wytarta (`clean`)
   i ma umyte zęby (`teeth`). Kąpiel przestaje się liczyć po wyjściu na dwór (drzwi z `dirt: true`

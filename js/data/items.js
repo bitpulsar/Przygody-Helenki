@@ -1,7 +1,7 @@
 // PRZEDMIOTY do zebrania: [mapa, x, y, typ]
 // Typy: star, flower, ball, key, cookie, shovel, milk, banana,
 //       bread, cheese, carrot, juice, lollipop, pillow, crayon, plush,
-//       shell, amber, beachball (grafika w js/sprites.js → ITEM)
+//       shell, amber, beachball, bauble, hat, scarf, mittens (grafika w js/sprites.js → ITEM)
 export const ITEMS = [
   ['pietro', 3, 6, 'star'],
   ['pietro', 19, 7, 'star'],
@@ -59,12 +59,27 @@ export const ITEMS = [
   ['plaza', 24, 10, 'shell'],
   ['plaza', 6, 12, 'amber'],
   ['plaza', 15, 18, 'beachball'],
+  // u wujka Ernesta: gwiazdki, bombki na choinkę (tyle, ile BAUBLE_NEED) w różnych pokojach
+  // i zapasowe ciepłe rzeczy Wiktorii (CLOTHES niżej) – bez nich nie wychodzi się na mróz
+  ['wujek', 21, 1, 'star'],
+  ['wujekDom', 23, 12, 'star'],
+  ['wujekPietro', 8, 6, 'star'],
+  ['wujekDom', 8, 6, 'bauble'],
+  ['wujekDom', 20, 4, 'bauble'],
+  ['wujekDom', 13, 9, 'bauble'],
+  ['wujekDom', 21, 13, 'bauble'],
+  ['wujekPietro', 13, 5, 'bauble'],
+  ['wujekDom', 15, 5, 'hat'],
+  ['wujekPietro', 6, 3, 'scarf'],
+  ['wujekDom', 21, 9, 'mittens'],
 ];
 
 // POSTACIE: id musi pasować do obsługi w js/story.js
 // school: [etapy] – postać jest widoczna tylko na tych etapach wyprawy do przedszkola (q.przedszkole).
 // beach: [etapy] – tak samo dla wycieczki nad morze (q.plaza).
 // ride: true – jedzie z Helenką Opelkiem: kiedy auto rusza, postaci już nie widać.
+// xmas: [etapy] – tak samo dla Wigilii u wujka Ernesta (q.wiktoria). Ta sama osoba może mieć kilka wpisów:
+// na każdym etapie stoi gdzie indziej. sit: true – siedzi na krześle przy stole.
 export const NPCS = [
   { map: 'pietro', x: 17, y: 3, id: 'mama' },
   { map: 'house',  x: 6, y: 3, id: 'cat' },
@@ -96,6 +111,30 @@ export const NPCS = [
   { map: 'plaza', x: 21, y: 8, id: 'dziewczynka' },
   { map: 'plazaParking', x: 6, y: 2, id: 'mamaPa', beach: [3], ride: true },
   { map: 'plazaParking', x: 9, y: 2, id: 'tataPa', beach: [3], ride: true },
+  // WIGILIA u wujka Ernesta. Przy choince: Wiktoria, wujek Ernest i tata (podniesie Helenkę do czubka);
+  // w kuchni mama i ciocia Daniela gotują kolację.
+  // (pod choinką zostaje wolny kafelek, z którego Helenka wiesza bombki)
+  { map: 'wujekDom', x: 1, y: 4, id: 'wiktoria', xmas: [2] },
+  { map: 'wujekDom', x: 1, y: 5, id: 'ernest', xmas: [2] },
+  { map: 'wujekDom', x: 3, y: 2, id: 'tataW', xmas: [2] },
+  { map: 'wujekDom', x: 3, y: 12, id: 'mamaW', xmas: [2, 3] },
+  { map: 'wujekDom', x: 5, y: 12, id: 'daniela', xmas: [2, 3] },
+  // bitwa na śnieżki w ogrodzie przed domem
+  { map: 'wujek', x: 14, y: 7, id: 'wiktoria', xmas: [3] },
+  { map: 'wujek', x: 20, y: 6, id: 'ernest', xmas: [3] },
+  { map: 'wujek', x: 17, y: 5, id: 'tataW', xmas: [3] },
+  // wigilijna kolacja: wszyscy siedzą przy stole, a wolne krzesło czeka na Helenkę (XMAS.seat w maps.js)
+  { map: 'wujekDom', x: 3, y: 3, id: 'ernest', xmas: [4], sit: true },
+  { map: 'wujekDom', x: 3, y: 5, id: 'daniela', xmas: [4], sit: true },
+  { map: 'wujekDom', x: 6, y: 3, id: 'wiktoria', xmas: [4], sit: true },
+  { map: 'wujekDom', x: 6, y: 4, id: 'tataW', xmas: [4], sit: true },
+  { map: 'wujekDom', x: 6, y: 5, id: 'mamaW', xmas: [4], sit: true },
+  // po kolacji mama i tata czekają przy Opelku, a gospodarze machają na pożegnanie przed domem
+  { map: 'wujek', x: 10, y: 10, id: 'mamaW', xmas: [5], ride: true },
+  { map: 'wujek', x: 13, y: 10, id: 'tataW', xmas: [5], ride: true },
+  { map: 'wujek', x: 11, y: 5, id: 'daniela', xmas: [5] },
+  { map: 'wujek', x: 12, y: 5, id: 'wiktoria', xmas: [5] },
+  { map: 'wujek', x: 14, y: 5, id: 'ernest', xmas: [5] },
 ];
 
 // Nazwy przedmiotów wyświetlane w plecaku i komunikatach.
@@ -127,6 +166,11 @@ export const NAMES = {
   amber: 'BURSZTYN',
   beachball: 'PIŁKA PLAŻOWA',
   ice: 'LODY',
+  bauble: 'BOMBKA',
+  hat: 'CZAPKA',
+  scarf: 'SZALIK',
+  mittens: 'RĘKAWICZKI',
+  snowball: 'ŚNIEŻKA',
 };
 
 // KOSZE Z OWOCAMI I LODÓWKA Z MLEKIEM w sklepie Aldik: kafelek mapy → towar.
@@ -186,9 +230,15 @@ export const SHELL_NEED = ITEMS.filter(i => i[3] === 'shell').length;
 // Ile lodów Helenka kupuje w budce (dla siebie, mamy i taty – tyle, ile miejsc na ręczniku w BEACH.seats).
 // Jedne lody kosztują jedną monetę, a monety dają: mama za muszelki, mama za bursztyn i dziewczynka za piłkę.
 export const ICE_NEED = 3;
+// U wujka Ernesta: ile bombek trzeba powiesić na choince – tyle, ile leży ich w ITEMS.
+export const BAUBLE_NEED = ITEMS.filter(i => i[3] === 'bauble').length;
+// Ciepłe rzeczy, bez których Helenka nie wyjdzie na mróz (każda leży gdzieś w domu wujka).
+export const CLOTHES = ['hat', 'scarf', 'mittens'];
+// Ile śnieżek Helenka może naraz trzymać w rękach.
+export const SNOW_MAX = 3;
 // Gwiazdki dawane w nagrodę, nie leżące na mapie:
 // Gacek, Zuzia, Gargamel, wypróbowanie wszystkich zabawek na placu, zakupy dla mamy, wieczorna kąpiel,
-// domek z poduszek, obiad u babci Dorotki, rysunek malinki w przedszkolu, uśpione maluszki
-// i lody z mamą i tatą na plaży.
-export const REWARD_STARS = 11;
+// domek z poduszek, obiad u babci Dorotki, rysunek malinki w przedszkolu, uśpione maluszki,
+// lody z mamą i tatą na plaży, ubrana choinka, bitwa na śnieżki i wigilijna kolacja u wujka Ernesta.
+export const REWARD_STARS = 14;
 export const TOTAL_STARS = ITEMS.filter(i => i[3] === 'star').length + REWARD_STARS;

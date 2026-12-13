@@ -1,12 +1,13 @@
 // Rysowanie klatki: mapa, zabawki, przedmioty, postacie, bohaterka.
-import { TS, VW, VH, WEAR, HANG, BRUSH, PICNIC } from './config.js';
-import { G, map, tile, npcHidden, npcWaiting, carParked } from './state.js';
+import { TS, VW, VH, WEAR, HANG, BRUSH, PICNIC, DRESS, LIFT, THROW } from './config.js';
+import { G, map, tile, npcHidden, npcWaiting, carParked, evening } from './state.js';
 import { NPCS, KIDS, LIKE_MAX, FORT_NEED } from './data/items.js';
-import { OPELEK, BEACH } from './data/maps.js';
-import { drawTile, tub, car, fortPic } from './tiles.js';
+import { OPELEK, BEACH, XMAS } from './data/maps.js';
+import { drawTile, tub, car, fortPic, xmasTree, TREE_STAR, glowTile, candle } from './tiles.js';
 import { drawToys, ridePose } from './rides.js';
 import {
   blit, shade, person, personCheer, personReach, personSit, personPal, ANIM, ITEM, IPAL, NPC_LOOK, HEART, PACK, PACK_PAL,
+  WARM_PAL,
 } from './sprites.js';
 
 const LOVE = { h: '#ff4f86' }, NOLOVE = { h: '#ffffff88' };
@@ -392,6 +393,177 @@ function drawGirl(cx, X, Y) {
   blit(cx, ITEM.beachball, X + 11, Math.round(Y + 7 - hop), IPAL);
 }
 
+// ---------- WIGILIA U WUJKA ERNESTA ----------
+
+// Helenka w ciepłych ubraniach (czapka, szalik, rękawiczki), kiedy wyszła na śnieg.
+const heroCfg = () => (G.S.warm ? { ...G.cfg, warm: true } : G.cfg);
+// O ile pikseli postać jest wyższa od Helenki (cfg.tall w NPC_LOOK; tata, wujek Ernest, Wiktoria).
+const tallOf = id => NPC_LOOK[id]?.cfg?.tall || 0;
+// Na dworze u wujka (XMAS.outdoor) wszyscy mają czapki, szaliki i rękawiczki (kolory: WARM_PAL i pal postaci).
+function outdoorLook(look) {
+  if (!look.cfg || !XMAS.outdoor.includes(G.S.map)) return look;
+  return { cfg: { ...look.cfg, warm: true }, pal: { ...WARM_PAL, ...look.pal } };
+}
+// Lewy górny kafelek obiektu z kafelków c na bieżącej mapie (albo null).
+function anchor(c) {
+  const m = map();
+  for (let y = 0; y < m.length; y++) { const x = m[y].indexOf(c); if (x >= 0) return [x, y]; }
+  return null;
+}
+
+// CHOINKA (rysunek: xmasTree w js/tiles.js). Gwiazda i lampki pojawiają się, kiedy Helenka założy gwiazdę
+// na czubek, a prezenty – od pierwszej gwiazdki do kolacji. lightsOnly – wieczorem tylko to, co świeci.
+function drawTree(cx, camX, camY, lightsOnly) {
+  const S = G.S, A = S.lift;
+  if (S.map !== XMAS.home) return;
+  const a = anchor(XMAS.tree);
+  if (!a) return;
+  const done = S.q.choinka === 2 || (!!A && A.t / A.dur >= LIFT.place + LIFT.fly);
+  xmasTree(cx, a[0] * TS - camX, a[1] * TS - camY, S.tree, done, done, S.q.wiktoria === 4, G.clock, lightsOnly);
+}
+
+// TATA PODNOSI HELENKĘ do czubka choinki (S.lift, części: LIFT w config.js): Helenka przenosi się
+// nad głowę taty (XMAS.lifter stoi przy choince), gwiazda leci z jej rąk na czubek, a potem tata ją stawia.
+function liftPose() {
+  const S = G.S, A = S.lift;
+  if (!A) return null;
+  const u = Math.min(1, A.t / A.dur), k = ease(Math.min(1, Math.min(u, 1 - u) / 0.15));
+  const bx = S.x * TS + 2, by = S.y * TS - 1;
+  const tx = A.n.x * TS - 2, ty = A.n.y * TS - 15 - tallOf(A.n.id) - Math.round(Math.abs(Math.sin(A.t * 3)));
+  return { px: bx + (tx - bx) * k, py: by + (ty - by) * k, dir: 'down', k, u };
+}
+function drawLift(cx, hx, hy, P, camX, camY) {
+  const A = G.S.lift, c = heroCfg(), pal = personPal(G.cfg), on = LIFT.place + LIFT.fly;
+  const a = anchor(XMAS.tree), sx = a[0] * TS - camX + TREE_STAR[0], sy = a[1] * TS - camY + TREE_STAR[1];
+  if (P.u < on) blit(cx, personCheer(c, G.S.pack), hx - 1, hy - 2, pal);
+  else blit(cx, person('down', 0, c, G.S.pack), hx, hy, pal);
+  if (P.u < LIFT.place) blit(cx, ITEM.star, hx + 2, hy - 8, IPAL); // gwiazda w rękach Helenki
+  else if (P.u < on) { // gwiazda leci łukiem na czubek choinki
+    const k = ease((P.u - LIFT.place) / LIFT.fly);
+    blit(cx, ITEM.star, Math.round(hx + 2 + (sx - hx - 2) * k), Math.round(hy - 8 + (sy - hy + 8) * k - Math.sin(k * Math.PI) * 6), IPAL);
+  }
+  else if (P.u < on + 0.25) sparkles(cx, sx + 4, sy + 3, A.t, 1 - (P.u - on) / 0.25, 9);
+  if (P.k > 0.6) { // ręce taty trzymają Helenkę w pasie
+    const T = NPC_LOOK[A.n.id].pal, X = A.n.x * TS - camX + 2, Y = A.n.y * TS - camY - 1, top = hy + 11, len = Y + 9 - tallOf(A.n.id) - top;
+    if (len > 0) for (const ax of [X, X + 10]) { cx.fillStyle = T.o; cx.fillRect(ax, top + 2, 2, len - 2); cx.fillStyle = T.s; cx.fillRect(ax, top, 2, 2); }
+  }
+}
+
+// CIEPŁE UBIERANIE przy drzwiach (S.dress, części: DRESS w config.js): Helenka przestępuje z nogi na nogę,
+// po kolei pojawiają się czapka, szalik i rękawiczki, a na końcu Helenka podskakuje.
+function drawDress(cx, hx, hy) {
+  const S = G.S, A = S.dress, u = Math.min(1, A.t / A.dur), pal = personPal(G.cfg);
+  const marks = [DRESS.cap, DRESS.scarf, DRESS.mitts];
+  const c = { ...G.cfg, warm: marks.filter(p => u >= p).length };
+  if (u < DRESS.hop) {
+    const w = Math.floor(A.t * 8) % 4;
+    blit(cx, person('down', w % 2, c, S.pack), hx, hy - (w % 2), pal);
+    [[6, 1], [6, 9], [6, 11]].forEach(([a, b], i) => {
+      const p = marks[i];
+      if (u >= p && u < p + 0.1) sparkles(cx, hx + a, hy + b, A.t, 1 - (u - p) / 0.1, 7);
+    });
+    return;
+  }
+  const h = (u - DRESS.hop) / (1 - DRESS.hop), jump = Math.abs(Math.sin(h * Math.PI * 2)), up = Math.round(jump * 4);
+  if (jump > 0.25) blit(cx, personCheer(c, S.pack), hx - 1, hy - 2 - up, pal);
+  else blit(cx, person('down', 0, c, S.pack), hx, hy - up, pal);
+}
+
+// BITWA NA ŚNIEŻKI (S.throw, części: THROW w config.js): śnieżka leci łukiem od Helenki do postaci,
+// plask!, a potem postać odrzuca śnieżkę i plask na Helence.
+function drawThrow(cx, hx, hy, camX, camY) {
+  const A = G.S.throw, u = Math.min(1, A.t / A.dur);
+  const nx = A.n.x * TS - camX + 8, ny = A.n.y * TS - camY + 3 - tallOf(A.n.id), mx = hx + 6, my = hy + 4;
+  const R = (c, a, b, w, h) => { cx.fillStyle = c; cx.fillRect(a, b, w, h); };
+  const ball = (ax, ay, bx, by, k) => {
+    const x = Math.round(ax + (bx - ax) * k), y = Math.round(ay + (by - ay) * k - Math.sin(k * Math.PI) * 10);
+    R('#7f95ad', x - 1, y - 2, 3, 5); R('#7f95ad', x - 2, y - 1, 5, 3); // szary obrys: śnieżkę widać też na tle śniegu
+    R('#ffffff', x - 1, y - 1, 3, 3); R('#cfdceb', x, y + 1, 2, 1);
+  };
+  const splat = (x, y, k) => {
+    cx.globalAlpha = 1 - k;
+    for (let i = 0; i < 8; i++) {
+      const a = i * Math.PI / 4, r = 2 + k * 6;
+      const px = Math.round(x + Math.cos(a) * r), py = Math.round(y + Math.sin(a) * r);
+      R('#9fb3c8', px + 1, py + 1, 2, 2); R('#ffffff', px, py, 2, 2);
+    }
+    R('#9fb3c8', x - 1, y - 1, 4, 4); R('#ffffff', x - 2, y - 2, 4, 4);
+    cx.globalAlpha = 1;
+  };
+  if (u < THROW.hit) ball(mx, my, nx, ny, u / THROW.hit);
+  else if (u < THROW.back) splat(nx, ny, (u - THROW.hit) / (THROW.back - THROW.hit));
+  else if (u < THROW.home) ball(nx, ny, mx, my, (u - THROW.back) / (THROW.home - THROW.back));
+  else splat(mx, my, (u - THROW.home) / (1 - THROW.home));
+}
+
+// STÓŁ WIGILIJNY (kafelki XMAS.table, 2×3): biały obrus z sianem pod spodem, czerwony bieżnik, świeca i opłatek,
+// nakrycia przy krzesłach i dodatkowe nakrycie dla niespodziewanego gościa na końcu stołu.
+// Od pierwszej gwiazdki w talerzach paruje barszcz z uszkami, a na bieżniku stoją pierogi; w czasie kolacji
+// (S.supper) jedzenia ubywa, a Helenka siedzi na wolnym krześle (XMAS.seat). glow – wieczorem tylko świeca.
+function drawTable(cx, camX, camY, glow) {
+  const S = G.S, A = S.supper, w = S.q.wiktoria;
+  if (S.map !== XMAS.home) return;
+  const a = anchor(XMAS.table);
+  if (!a) return;
+  const R = (c, x, y, ww, h) => { cx.fillStyle = c; cx.fillRect(x, y, ww, h); };
+  const X = a[0] * TS - camX, Y = a[1] * TS - camY, lit = w >= 4;
+  if (glow) {
+    if (!lit) return;
+    cx.globalAlpha = 0.3; R('#ffd23f', X + 12, Y + 13, 8, 8); cx.globalAlpha = 1;
+    return candle(cx, X + 15, Y + 15);
+  }
+  const u = A ? Math.min(1, A.t / A.dur) : w > 4 ? 1 : 0; // ile kolacji zjedzone
+  const food = w === 4 ? 1 - u : 0;
+  R('#0002', X + 2, Y + 46, 30, 3);
+  R('#e3e3da', X + 1, Y + 1, 30, 46); R('#f7f7f2', X + 1, Y + 1, 30, 44);              // obrus
+  R('#e8d27a', X + 4, Y + 46, 2, 2); R('#e8d27a', X + 26, Y + 46, 3, 1);               // sianko spod obrusa
+  R('#c0303a', X + 13, Y + 9, 6, 34); R('#a3213c', X + 13, Y + 9, 1, 34); R('#a3213c', X + 18, Y + 9, 1, 34); // bieżnik
+  const plate = (px, py, f, spoonLeft) => {
+    R('#dfe3ea', px, py, 8, 7); R('#ffffff', px + 1, py + 1, 6, 5);
+    if (f > 0) { R('#a3213c', px + 2, py + 2, 4, f > 0.5 ? 3 : 2); if (f > 0.3) R('#f3e1b8', px + 3, py + 3, 1, 1); }
+    R('#c7ccd6', spoonLeft ? px - 2 : px + 9, py + 1, 1, 5);
+  };
+  for (let r = 0; r < 3; r++) { plate(X + 3, Y + 4 + r * 16, food, true); plate(X + 21, Y + 4 + r * 16, food, false); }
+  plate(X + 12, Y + 1, 0, false);                                                       // dla niespodziewanego gościa
+  if (w < 5) { R('#fffbe8', X + 14, Y + 10, 4, 3); R('#e8e0c0', X + 14, Y + 12, 4, 1); }  // opłatek
+  R('#2f7a4a', X + 12, Y + 22, 8, 2); R('#e5484d', X + 13, Y + 22, 1, 1); R('#e5484d', X + 18, Y + 23, 1, 1); // stroik pod świecą
+  R('#f2f0e6', X + 15, Y + 17, 2, 6); if (lit) candle(cx, X + 15, Y + 15);              // świeca
+  const pierogi = Math.ceil(5 * food);                                                   // półmisek z pierogami
+  if (w >= 4) {
+    R('#ffffff', X + 12, Y + 30, 8, 8); R('#dfe3ea', X + 12, Y + 37, 8, 1);
+    [[13, 31], [16, 31], [14, 34], [17, 34], [13, 36]].slice(0, pierogi).forEach(([px, py]) => { R('#f3e1b8', X + px, Y + py, 3, 2); R('#d9b980', X + px, Y + py + 1, 3, 1); });
+  }
+  if (food > 0.2) // para nad gorącym barszczem
+    for (let i = 0; i < 6; i++) {
+      const ph = (G.clock * 1.2 + i / 6) % 1, px = i < 3 ? X + 5 : X + 23;
+      cx.globalAlpha = (1 - ph) * 0.8;
+      R('#ffffff', px + Math.round(Math.sin(G.clock * 4 + i) * 2), Math.round(Y + 4 + (i % 3) * 16 - ph * 7), 1, 2);
+    }
+  cx.globalAlpha = 1;
+  if (!A) return;
+  // Helenka siedzi na swoim krześle i je barszcz łyżką; na koniec serduszko
+  const hx = XMAS.seat[0] * TS - camX + 2, hy = XMAS.seat[1] * TS - camY + 1;
+  blit(cx, personSit(G.cfg), hx, hy, personPal(G.cfg));
+  const sy = Math.round(hy + 10 - Math.sin(((A.t * 1.5) % 1) * Math.PI) * 4);
+  R('#c7ccd6', hx + 9, sy, 3, 2); R('#8a8f99', hx + 11, sy + 2, 4, 1);
+  if (u > 0.8) blit(cx, HEART, hx + 3, Math.round(hy - 4 - (u - 0.8) * 40), LOVE);
+}
+
+// Padający śnieg na dworze u wujka Ernesta (płatki w miejscach ekranu, każdy spada swoim tempem).
+function snowfall(cx, cv) {
+  if (!XMAS.outdoor.includes(G.S.map)) return;
+  const t = G.clock, W = cv.width + 8, H = cv.height + 8;
+  cx.fillStyle = '#ffffff';
+  for (let i = 0; i < 46; i++) {
+    const y = (i * 37 + t * (10 + (i % 5) * 4)) % H - 4;
+    const x = (((i * 53 + Math.sin(t * 0.9 + i) * 6 + t * 5) % W) + W) % W - 4;
+    cx.globalAlpha = i % 3 ? 0.9 : 0.55;
+    const s = i % 4 ? 1 : 2;
+    cx.fillRect(Math.round(x), Math.round(y), s, s);
+  }
+  cx.globalAlpha = 1;
+}
+
 export function draw(cv, cx) {
   const S = G.S, m = map();
   const W = m[0].length * TS, H = m.length * TS;
@@ -413,6 +585,8 @@ export function draw(cv, cx) {
   // ruchome części zabawek na placu (siedziska, tarcza karuzeli, deska ważki)
   drawToys(cx, camX, camY);
   drawFort(cx, camX, camY); // domek z poduszek u babci
+  drawTree(cx, camX, camY); // choinka u wujka Ernesta
+  drawTable(cx, camX, camY); // stół wigilijny (z Helenką przy kolacji)
   drawCar(cx, camX, camY);  // Opelek
 
   // przedmioty (lekko podskakują)
@@ -428,17 +602,20 @@ export function draw(cv, cx) {
   for (const n of NPCS) {
     if (n.map !== S.map || npcHidden(n)) continue;
     const X = n.x * TS - camX, Y = n.y * TS - camY, b = Math.floor(G.clock * 2) % 2;
-    const look = NPC_LOOK[n.id];
-    cx.fillStyle = '#0003';
-    cx.fillRect(X + 3, Y + 14, 10, 2);
-    if (look.cfg) blit(cx, person('down', 0, look.cfg), X + 2, Y - 1 + b, look.pal);
-    else blit(cx, ANIM[n.id], X + 2, Y + 5 + b, look.pal);
+    const look = outdoorLook(NPC_LOOK[n.id]), hi = n.sit ? 0 : tallOf(n.id); // wysokim głowa wystaje wyżej
+    if (n.sit) blit(cx, personSit(look.cfg), X + 2, Y + 1 + b, look.pal); // siedzi na krześle przy stole
+    else {
+      cx.fillStyle = '#0003';
+      cx.fillRect(X + 3, Y + 14, 10, 2);
+      if (look.cfg) blit(cx, person('down', 0, look.cfg), X + 2, Y - 1 + b, look.pal);
+      else blit(cx, ANIM[n.id], X + 2, Y + 5 + b, look.pal);
+    }
     if (n.id === 'dziewczynka') drawGirl(cx, X + 2, Y - 1 + b);
     const like = n.id in KIDS ? S.like[n.id] : 0;
     if (like) // sympatia dziecka: serduszka nad głową
-      for (let i = 0; i < LIKE_MAX; i++) blit(cx, HEART, X - 1 + i * 6, Y - 6 + b, i < like ? LOVE : NOLOVE);
+      for (let i = 0; i < LIKE_MAX; i++) blit(cx, HEART, X - 1 + i * 6, Y - 6 - hi + b, i < like ? LOVE : NOLOVE);
     if (npcWaiting(n)) { // wykrzyknik, dopóki zadanie postaci nie jest skończone
-      const up = like ? 6 : 0;
+      const up = (like ? 6 : 0) + hi;
       cx.fillStyle = '#ffd23f';
       cx.fillRect(X + 7, Y - 8 - up + b, 2, 5);
       cx.fillRect(X + 7, Y - 2 - up + b, 2, 2);
@@ -463,15 +640,17 @@ export function draw(cv, cx) {
   drawPicnic(cx, camX, camY); // lody na ręczniku nad morzem (rysuje też mamę, tatę i Helenkę)
 
   // bohaterka (na zabawce i na rękach ma swoje miejsce i nie przebiera nóżkami)
-  const hug = hugPose(), wash = washPose();
-  const pose = ridePose() || hug || wash;
+  const hug = hugPose(), wash = washPose(), lift = liftPose();
+  const pose = ridePose() || hug || wash || lift;
+  const hc = heroCfg(), hpal = personPal(G.cfg);
   const fr = !pose && S.moving ? Math.floor(S.step * 2) % 2 : 0;
   const dir = pose ? pose.dir : S.dir;
   const hx = Math.round(pose ? pose.px - camX : fx - camX + 2);
   const hy = Math.round(pose ? pose.py - camY : fy - camY - 1 - (fr ? 1 : 0));
   // Helenki nie widać, kiedy śpi w łóżeczku (rysuje ją kafelek łóżeczka w js/tiles.js),
   // jedzie Opelkiem, siedzi w domku z poduszek (rysuje ją domek) albo je lody na ręczniku (drawPicnic).
-  const hidden = S.sleep || inCar || S.inFort || S.picnic;
+  // Przy wigilijnej kolacji siedzi przy stole (drawTable).
+  const hidden = S.sleep || inCar || S.inFort || S.picnic || S.supper;
   if (hidden) { /* nie rysujemy */ }
   else if (!pose) {
     cx.fillStyle = '#0003';
@@ -481,13 +660,17 @@ export function draw(cv, cx) {
   else if (S.wear) (S.wear.off ? drawHang : drawWear)(cx, hx, hy, camX, camY);
   else if (S.get) { // ręce w górze, dopóki gwiazdka nie odleci
     drawGetBack(cx, hx, hy);
-    if (S.get.t / S.get.dur < 0.9) blit(cx, personCheer(G.cfg, S.pack), hx - 1, hy - 2, personPal(G.cfg));
-    else blit(cx, person('down', 0, G.cfg, S.pack), hx, hy, personPal(G.cfg));
+    if (S.get.t / S.get.dur < 0.9) blit(cx, personCheer(hc, S.pack), hx - 1, hy - 2, hpal);
+    else blit(cx, person('down', 0, hc, S.pack), hx, hy, hpal);
     drawGetFront(cx, hx, hy);
   }
   else if (S.dry) drawDry(cx, hx, hy);
   else if (S.brush) drawBrush(cx, hx, hy);
-  else blit(cx, person(dir, fr, G.cfg, S.pack), hx, hy, personPal(G.cfg), dir === 'left');
+  else if (S.dress) drawDress(cx, hx, hy);
+  else if (lift) drawLift(cx, hx, hy, lift, camX, camY);
+  else if (S.throw && S.throw.t / S.throw.dur < 0.12) blit(cx, personCheer(hc, S.pack), hx - 1, hy - 2, hpal); // zamach!
+  else blit(cx, person(dir, fr, hc, S.pack), hx, hy, hpal, dir === 'left');
+  if (S.throw) drawThrow(cx, hx, hy, camX, camY);
   if (wash) drawWash(cx, hx, hy, wash.k, camX, camY);
   else if (S.wet && !S.dry) drips(cx, hx, hy);
   drawLunch(cx, camX, camY); // talerz i łyżka nad Helenką przy stole
@@ -508,11 +691,22 @@ export function draw(cv, cx) {
     cx.globalAlpha = 1;
   }
 
+  snowfall(cx, cv); // u wujka Ernesta na dworze pada śnieg
+
   // Noc po spojrzeniu przez teleskop; przy zasypianiu robi się całkiem ciemno.
-  if (S.night) {
+  // Wigilijny wieczór u wujka: ciemno na dworze, w domu trochę jaśniej, a lampki i okna świecą.
+  const eve = evening();
+  if (S.night || eve) {
     const k = S.sleep ? Math.min(1, S.sleep.t / S.sleep.dur) : 0;
-    cx.fillStyle = 'rgba(16,12,48,' + (0.35 + 0.65 * k * k) + ')';
+    const base = S.night || XMAS.outdoor.includes(S.map) ? 0.35 : 0.2;
+    cx.fillStyle = 'rgba(16,12,48,' + (base + (1 - base) * k * k) + ')';
     cx.fillRect(0, 0, cv.width, cv.height);
+    if (eve) {
+      for (let y = y0; y <= y0 + VH; y++)
+        for (let x = x0; x <= x0 + VW; x++) glowTile(cx, tile(x, y), x, y, x * TS - camX, y * TS - camY);
+      drawTree(cx, camX, camY, true);
+      drawTable(cx, camX, camY, true);
+    }
   }
 
   if (G.flash > 0) {

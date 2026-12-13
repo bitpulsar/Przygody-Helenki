@@ -1,5 +1,5 @@
 // Stan gry współdzielony przez wszystkie moduły.
-import { MAPS, SOLID, START, SCHOOL, BEACH } from './data/maps.js';
+import { MAPS, SOLID, START, SCHOOL, BEACH, XMAS } from './data/maps.js';
 import { ITEMS, NPCS, KIDS, LIKE_MAX, CRAYON_NEED, PLUSH_NEED, SHELL_NEED } from './data/items.js';
 import { OPT } from './sprites.js';
 import { SAVE_KEY, DEFAULT_NAME } from './config.js';
@@ -39,6 +39,7 @@ export function fresh() {
       flower: 0, ball: 0, key: 0, cookie: 0, shovel: 0, telescope: 0, banana: 0, milk: 0, coin: 0, bag: 0,
       bread: 0, cheese: 0, carrot: 0, juice: 0, lollipop: 0, coupon: 0, oreo: 0, lens: 0, skymap: 0, pillow: 0,
       crayon: 0, plush: 0, drawing: 0, shell: 0, amber: 0, beachball: 0, ice: 0,
+      bauble: 0, hat: 0, scarf: 0, mittens: 0, snowball: 0,
     },
     // zakupy: 0 brak, 1 lista, 2 zapłacone, 3 oddane
     // mycie: 0 brak, 1 trzeba się wykąpać, 2 umyta, ale mokra, 3 wytarta, 4 pokazała się mamie
@@ -54,9 +55,15 @@ export function fresh() {
     //        3 po lodach – wracamy Opelkiem, 4 po powrocie do domu
     // muszelki, bursztyn (mama na plaży) i pilka (mała dziewczynka): 0 brak, 1 szukanie, 2 oddane (moneta)
     // lody: 0 nie kupione, 1 kupione – zanieś mamie i tacie, 2 zjedzone na ręczniku
+    // wiktoria (Wigilia u wujka Ernesta, rano po obiedzie u babci): 0 jeszcze nie, 1 jedź Opelkiem,
+    //          2 choinka, 3 bitwa na śnieżki w ogrodzie, 4 wigilijna kolacja, 5 wracamy Opelkiem,
+    //          6 po powrocie do domu
+    // choinka: 0 brak, 1 szukanie bombek, 2 ubrana (z gwiazdą na czubku)
+    // sniezki: 0 brak, 1 bitwa trwa, 2 wszyscy trafieni
     q: {
       mama: 0, cat: 0, dog: 0, zuzia: 0, chest: 0, zakupy: 0, mycie: 0, sprzedawczyni: 0, tata: 0, babcia: 0,
       przedszkole: 0, malinki: 0, maluszki: 0, plaza: 0, muszelki: 0, bursztyn: 0, pilka: 0, lody: 0,
+      wiktoria: 0, choinka: 0, sniezki: 0,
     },
     iceFor: {},        // komu Helenka dała już lody na plaży ('mama', 'tata' → true)
     picnic: null,      // mama rozkłada ręcznik i cała rodzina je lody na plaży (animacja)
@@ -89,6 +96,15 @@ export function fresh() {
     spin: 0,           // obrót karuzeli
     toys: {},          // wypróbowane zabawki na placu
     pet: null,         // Gargamel, kiedy już chodzi za Helenką
+    // u wujka Ernesta
+    tree: 0,           // ile bombek wisi już na choince
+    lift: null,        // tata trzyma Helenkę w górze, a ona zakłada gwiazdę na czubek choinki (animacja)
+    warmKit: false,    // Helenka ma już komplet ciepłych rzeczy (czapka, szalik, rękawiczki)
+    warm: false,       // jest ciepło ubrana (na dworze u wujka); w domu zdejmuje ubrania
+    dress: null,       // Helenka ubiera się ciepło przy drzwiach (animacja)
+    hits: {},          // kogo Helenka trafiła już śnieżką (id postaci → true)
+    throw: null,       // wymiana śnieżek z jedną z postaci (animacja)
+    supper: null,      // wigilijna kolacja przy stole (animacja)
   };
   G.ended = false;
 }
@@ -99,12 +115,14 @@ export function tile(x, y) {
   return y < 0 || y >= m.length || x < 0 || x >= m[0].length ? '#' : m[y][x];
 }
 // Gargamela nie ma już w parku, kiedy chodzi za Helenką.
-// Postać z `school` jest widoczna tylko na tych etapach wyprawy do przedszkola, a z `beach` – wycieczki nad morze.
+// Postać z `school` jest widoczna tylko na tych etapach wyprawy do przedszkola, z `beach` – wycieczki nad morze,
+// a z `xmas` – Wigilii u wujka Ernesta.
 // Postać z `ride` znika, kiedy Opelek rusza (siedzi w aucie). Mama i tata na plaży siedzą na ręczniku,
 // kiedy wszyscy jedzą lody (rysuje ich wtedy js/render.js).
 export const npcHidden = n => (n.id === 'dog' && G.S.q.dog === 2)
   || (n.school && !n.school.includes(G.S.q.przedszkole))
   || (n.beach && !n.beach.includes(G.S.q.plaza))
+  || (n.xmas && !n.xmas.includes(G.S.q.wiktoria))
   || (n.ride && !!G.S.drive)
   || (!!G.S.picnic && BEACH.seats.some(([id]) => id === n.id));
 // Przedszkole: wszystkie kredki zebrane, wszystkie maluszki śpią.
@@ -120,6 +138,9 @@ export function carParked(m) {
   const S = G.S, p = S.q.przedszkole;
   return m !== SCHOOL.map || !!S.drive || !!S.escort || p === 1 || p === 3 || p === 4;
 }
+// Wigilijny wieczór u wujka Ernesta: od pierwszej gwiazdki na niebie robi się ciemno (ale to jeszcze nie noc
+// – do łóżeczka idzie się dopiero po powrocie do domu).
+export const evening = () => XMAS.maps.includes(G.S.map) && G.S.q.wiktoria >= 4 && G.S.q.wiktoria <= 5;
 // W nocy mama nie daje zadań, z którymi trzeba wyjść z domu (kwiatki, zakupy).
 export const mamaSleeps = () => G.S.q.mama === 0 || (G.S.q.mama === 2 && G.S.q.zakupy === 0);
 // Przed snem Helenka musi być wykąpana i wytarta: po wyjściu na dwór, rano albo gdy kąpiel każe mama.
@@ -146,6 +167,12 @@ export function npcWaiting(n) {
     || (q.bursztyn === 1 && S.inv.amber > 0) || (q.lody === 1 && !S.iceFor.mama);
   if (n.id === 'tataPl') return q.lody === 1 && !S.iceFor.tata;
   if (n.id === 'dziewczynka') return q.pilka < 2;
+  // u wujka Ernesta: Wiktoria zaprasza do ubierania choinki, ciocia mówi, gdzie są ciepłe rzeczy,
+  // a w bitwie na śnieżki wykrzyknik mają ci, w których Helenka jeszcze nie trafiła
+  const w = q.wiktoria;
+  if (n.id === 'wiktoria') return (w === 2 && !q.choinka) || (w === 3 && !S.hits.wiktoria);
+  if (n.id === 'ernest' || n.id === 'tataW') return w === 3 && !S.hits[n.id];
+  if (n.id === 'daniela') return w === 3 && !S.warmKit;
   return n.id in q && q[n.id] < 2;
 }
 export const npcAt = (x, y) =>

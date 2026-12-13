@@ -64,8 +64,46 @@ const PACK_ON = {
   ],
 };
 
-// pack = true: Helenka ma na plecach plecak.
+// CIEPŁE UBRANIA na śnieg (u wujka Ernesta): [wiersz, kolumna, kolor, od którego poziomu].
+// 'x' – czapka, 'y' – biały pompon i brzeg czapki, 'z' – szalik, 'm' – rękawiczki.
+// Poziom: 1 – sama czapka, 2 – czapka i szalik, 3 (albo warm: true) – wszystko.
+const CAP = [
+  [0, 3, 'x'], [0, 4, 'x'], [0, 5, 'y'], [0, 6, 'y'], [0, 7, 'x'], [0, 8, 'x'],
+  ...[2, 3, 4, 5, 6, 7, 8, 9].map(i => [1, i, 'x']),
+  ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(i => [2, i, 'y']),
+].map(p => [...p, 1]);
+const SCARF = [2, 3, 4, 5, 6, 7, 8, 9].map(i => [8, i, 'z', 2]);
+const MITTS = [[9, 1, 'm', 3], [10, 1, 'm', 3], [9, 10, 'm', 3], [10, 10, 'm', 3]];
+const WARM_ON = {
+  down: [...CAP, ...SCARF, [9, 3, 'z', 2], [10, 3, 'z', 2], ...MITTS],
+  side: [...CAP, ...SCARF, [9, 3, 'z', 2], [10, 3, 'z', 2], ...MITTS],
+  up:   [...CAP, ...SCARF, [9, 6, 'z', 2], [10, 6, 'z', 2], ...MITTS],
+};
+// Kolory ciepłych ubrań Helenki: czerwona czapka z białym pomponem, zielony szalik, niebieskie rękawiczki.
+export const WARM_PAL = { x: '#e5484d', y: '#ffffff', z: '#3fae5a', m: '#4aa3f0' };
+const warmLevel = c => (c.warm === true ? 3 : c.warm || 0);
+
+// WZROST: c.tall – o ile pikseli postać jest wyższa od Helenki (ujemne: niższa). Najpierw zmienia się
+// tułów (dłuższe albo krótsze rączki), od 2 pikseli także nogi. Szablon dostaje wtedy g.dy i blit rysuje go
+// o tyle wyżej (albo niżej), więc stopy zawsze stoją w tym samym miejscu kafelka.
+const TORSO_ROW = 10, LEG_ROW = 13;
+const stature = t => { const torso = Math.sign(t) * Math.ceil(Math.abs(t) / 2); return [torso, t - torso]; };
+function grow(g, torso, legs) {
+  for (const [row, n] of [[LEG_ROW, legs], [TORSO_ROW, torso]]) { // najpierw nogi: są niżej w szablonie
+    if (n > 0) g.splice(row, 0, ...Array.from({ length: n }, () => [...g[row]]));
+    else if (n < 0) g.splice(row, -n);
+  }
+  g.dy = -(torso + legs);
+  return g;
+}
+
+// pack = true: Helenka ma na plecach plecak. c.warm – ciepłe ubrania (WARM_ON), c.tall – wzrost.
 export function person(dir, frame, c, pack) {
+  const [torso, legs] = stature(c.tall || 0);
+  return grow(figure(dir, frame, c, pack), torso, legs);
+}
+// Postać zwykłego wzrostu (jak Helenka): głowa, tułów i nogi, fryzura, okulary, broda, ubrania i plecak.
+function figure(dir, frame, c, pack) {
   const key = dir === 'left' || dir === 'right' ? 'side' : dir;
   const g = [...HEAD[key], ...BODY, ...LEGS[frame]].map(r => r.split(''));
   for (const [r, cc] of HAIRX[c.style][key]) {
@@ -82,6 +120,10 @@ export function person(dir, frame, c, pack) {
       : [[6,6],[6,8],[6,9],[7,4],[7,5],[7,6],[7,7],[7,8]];
     for (const [r, cc] of cells) g[r][cc] = 'h';
   }
+  const warm = warmLevel(c);
+  if (warm) { // czapka przykrywa włosy, a szalik i rękawiczki nie zasłaniają długich włosów
+    for (const [r, cc, ch, n] of WARM_ON[key]) if (n <= warm && (r < 3 || g[r][cc] !== 'h')) g[r][cc] = ch;
+  }
   if (pack) for (const [r, cc, ch] of PACK_ON[key]) if (g[r][cc] !== 'h') g[r][cc] = ch;
   return g;
 }
@@ -93,27 +135,30 @@ const CHEER_ARMS = [
   [10, 2, 'o'], [9, 1, 'o'], [8, 0, 's'], [7, 0, 's'], [6, 0, 's'], [5, 0, 's'], [4, 0, 's'], [3, 1, 's'], [2, 2, 's'],
   [10, 11, 'o'], [9, 12, 'o'], [8, 13, 's'], [7, 13, 's'], [6, 13, 's'], [5, 13, 's'], [4, 13, 's'], [3, 12, 's'], [2, 11, 's'],
 ];
-function armsUp(base) {
+function armsUp(base, mitts) {
   const g = base.map(r => ['.', ...r, '.']);
   g.unshift(Array(14).fill('.'), Array(14).fill('.'));
   for (const r of [11, 12]) { g[r][2] = '.'; g[r][11] = '.'; } // ręce nie wiszą już przy tułowiu
   for (const [r, cc, ch] of CHEER_ARMS) g[r][cc] = ch;
+  if (mitts) for (const [r, cc] of [[2, 2], [3, 1], [2, 11], [3, 12]]) g[r][cc] = 'm'; // dłonie w rękawiczkach
   return g;
 }
 // Bohaterka podnosi znalezioną rzecz oburącz nad głowę (patrzy na nas).
-export const personCheer = (c, pack) => armsUp(person('down', 0, c, pack));
+export const personCheer = (c, pack) => armsUp(person('down', 0, c, pack), warmLevel(c) >= 3);
 // Postać siedzi (patrzy na nas): nóżek nie widać, spod ubranka wystają tylko bose stópki.
-// Szablon ma 14 wierszy zamiast 16.
-export const personSit = c => [...person('down', 0, c).slice(0, 13), [...'..ss....ss..']];
+// Szablon ma 14 wierszy zamiast 16 (wyższa albo niższa postać ma dłuższy albo krótszy tułów).
+export const personSit = c => grow([...figure('down', 0, c).slice(0, 13), [...'..ss....ss..']], stature(c.tall || 0)[0], 0);
 // Bohaterka sięga po coś wysoko (stoi tyłem, np. pod wieszakiem z plecakiem).
 export const personReach = c => armsUp(person('up', 0, c));
 
 export function personPal(c) {
-  return { ...PACK_PAL, h: c.hair, s: c.skin, e: c.eyes || '#3a2418', p: '#f39ab0', o: c.out, d: shade(c.out, 0.72), k: '#4a2e3a', g: '#1b1b2b' };
+  return { ...PACK_PAL, ...WARM_PAL, h: c.hair, s: c.skin, e: c.eyes || '#3a2418', p: '#f39ab0', o: c.out, d: shade(c.out, 0.72), k: '#4a2e3a', g: '#1b1b2b' };
 }
 
-// Rysuje szablon na kontekście canvas; flip = odbicie w poziomie.
+// Rysuje szablon na kontekście canvas; flip = odbicie w poziomie. g.dy – przesunięcie w pionie
+// (wysokie i niskie postacie, zob. grow).
 export function blit(ctx, g, x, y, pal, flip) {
+  y += g.dy || 0;
   for (let r = 0; r < g.length; r++) {
     const row = g[r];
     for (let i = 0; i < row.length; i++) {
@@ -145,8 +190,9 @@ export const NPC_LOOK = {
   sprzedawczyni: { cfg: { style: 'dlugie', gl: false }, pal: { h: '#d4471f', s: '#f8dcc6', e: '#2f8f4f', p: '#e08a5a', o: '#1f3f9a', d: '#f2a541', k: '#2a2a3a' } },
   // Maciuś z parku: krótkie jasne włosy, zielona bluza
   macius: { cfg: { style: 'krotkie', gl: false }, pal: { h: '#e8c060', s: '#f3cfb3', e: '#2f6fd8', p: '#f39ab0', o: '#3fae5a', d: '#2b8a45', k: '#3a3a5a' } },
-  // tata Grześ: długie ciemnobrązowe włosy, broda, okrągłe okulary, niebieska piżama, kapcie
-  tata: { cfg: { style: 'dlugie', gl: 'okragle', beard: true }, pal: { h: '#4a2a16', s: '#f3cfb3', e: '#2a1a2e', p: '#f39ab0', o: '#3f7fd0', d: '#2a5aa0', k: '#4a2e3a', g: '#5b6070' } },
+  // tata Grześ: długie ciemnobrązowe włosy, broda, okrągłe okulary, niebieska piżama, kapcie.
+  // Jest wyższy od Helenki (tall: 2) i trochę wyższy od wujka Ernesta. Tak samo we wszystkich strojach taty.
+  tata: { cfg: { style: 'dlugie', gl: 'okragle', beard: true, tall: 2 }, pal: { h: '#4a2a16', s: '#f3cfb3', e: '#2a1a2e', p: '#f39ab0', o: '#3f7fd0', d: '#2a5aa0', k: '#4a2e3a', g: '#5b6070' } },
   // babcia Dorotka: krótkie siwe włosy, okulary, fioletowa sukienka (jak postacie na rysunku Helenki)
   babcia: { cfg: { style: 'krotkie', gl: true }, pal: { h: '#d8d2dc', s: '#f3cfb3', e: '#2a1a2e', p: '#f39ab0', o: '#8a5cf0', d: '#6b3fc8', k: '#4a2e3a', g: '#3a2a4a' } },
   // rudy kotek Wiciu
@@ -181,6 +227,19 @@ NPC_LOOK.mamaPa = NPC_LOOK.mamaPl;
 NPC_LOOK.tataPa = NPC_LOOK.tataPl;
 // mała dziewczynka: jasne kucyki, różowy strój kąpielowy z błękitnym paskiem
 NPC_LOOK.dziewczynka = { cfg: { style: 'kucyki', gl: false }, pal: { h: '#f2d27a', s: '#f8dcc6', e: '#2f6fd8', p: '#f39ab0', o: '#ff7eb6', d: '#3fc0e0', k: '#f8dcc6' } };
+
+// WIGILIA U WUJKA ERNESTA. Na dworze wszyscy mają czapki ('x'), szaliki ('z') i rękawiczki
+// (WARM_PAL, a w pal można podać własne kolory).
+// Wiktoria: 5 lat, jasne kucyki (blondynka), trochę niższa od Helenki, pomarańczowy sweter (tego koloru
+// nie ma w kreatorze, więc nie pomyli się z Helenką), na dworze fioletowa czapka i malinowy szalik;
+// wujek Ernest: krótkie czarne włosy, bez brody i okularów, trochę niższy od taty, zielony sweter;
+// ciocia Daniela: brunetka z długimi włosami, niebieska sukienka.
+NPC_LOOK.wiktoria = { cfg: { style: 'kucyki', gl: false, tall: -1 }, pal: { h: '#f2d27a', s: '#f3cfb3', e: '#2a1a2e', p: '#f39ab0', o: '#f28c28', d: '#c96a14', k: '#4a2e3a', x: '#8a5cf0', z: '#d6336c' } };
+NPC_LOOK.ernest = { cfg: { style: 'krotkie', gl: false, tall: 1 }, pal: { h: '#1a181d', s: '#f3cfb3', e: '#2a1a2e', p: '#f39ab0', o: '#2f8f4f', d: '#1f6b3f', k: '#2a2a3a', x: '#1f3f9a', z: '#e5484d' } };
+NPC_LOOK.daniela = { cfg: { style: 'dlugie', gl: false }, pal: { h: '#3d2417', s: '#f3cfb3', e: '#2a1a2e', p: '#f39ab0', o: '#3b82f6', d: '#2a5fae', k: '#4a2e3a', x: '#3fae5a', z: '#ff7eb6' } };
+// Mama w czerwonej sukience, tata w zielonym swetrze (jak w przedszkolu).
+NPC_LOOK.mamaW = { cfg: NPC_LOOK.mama.cfg, pal: { ...NPC_LOOK.mama.pal, x: '#ff7eb6', z: '#ffffff' } };
+NPC_LOOK.tataW = { cfg: NPC_LOOK.tataP.cfg, pal: { ...NPC_LOOK.tataP.pal, x: '#f2b632', z: '#1f3f9a' } };
 
 // Serduszko sympatii (nad dziećmi i przy przytulaniu)
 export const HEART = ['.h.h.', 'hhhhh', '.hhh.', '..h..'];
@@ -226,6 +285,12 @@ export const ITEM = {
   amber:     ['...uu...', '..uuuu..', '.uwwuuu.', '.uwuuuu.', 'uuuuuuuo', 'uuuuuuoo', '.uuuuoo.', '..oooo..'],
   beachball: ['..rwym..', '.rrwymm.', 'rrrwyymm', 'rrwwyymm', 'rrwwyymm', 'rrrwyymm', '.rrwymm.', '..rwym..'],
   ice:       ['..pppp..', '.pwpppp.', '.pppppp.', '.bbbbbb.', '..bcbb..', '..bbcb..', '...bb...', '...b....'],
+  // u wujka Ernesta: bombka, czapka z pomponem, szalik, rękawiczki i śnieżka
+  bauble:    ['...oo...', '..oyyo..', '..rrrr..', '.rwrrrr.', 'rwwrrrrr', 'rrrrrrrr', '.rrrrrr.', '..rrrr..'],
+  hat:       ['...ww...', '...ww...', '..rrrr..', '.rrrrrr.', '.rwrrrr.', 'rrrrrrrr', 'wwwwwwww', 'wwwwwwww'],
+  scarf:     ['........', 'gggggggg', 'gaagaagg', 'gggggggg', '.....gg.', '.....ag.', '.....gg.', '.....g.g'],
+  mittens:   ['.mmm.mmm', '.mmm.mmm', 'mmmmmmmm', 'mmmmmmmm', '.mmm.mmm', '.eee.eee', '.eee.eee', '........'],
+  snowball:  ['........', '..wwww..', '.wwwwww.', '.wwwwwe.', '.wwwwee.', '.wweeee.', '..eeee..', '........'],
 };
 export const IPAL = {
   y: '#ffd23f', p: '#ff7eb6', g: '#3fae5a', r: '#e5484d', w: '#ffffff', b: '#d39a5a', c: '#6b3f1f', t: '#6b7cf0', l: '#8a6a4a', m: '#4aa3f0', o: '#c9961a',

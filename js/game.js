@@ -1,7 +1,7 @@
 // Logika ruchu: chodzenie, zbieranie, drzwi, wpadanie na postacie i zabawki.
 import { SPEED, GET_TIME } from './config.js';
 import { G, tile, npcAt, walkable } from './state.js';
-import { DOORS, TOUCH, WASH, SINK, LUNCH, SCHOOL, WARN, BEACH } from './data/maps.js';
+import { DOORS, TOUCH, WASH, SINK, LUNCH, SCHOOL, WARN, BEACH, XMAS } from './data/maps.js';
 import { NAMES, SHELVES, STOCK, TOWELS } from './data/items.js';
 import { COUNTER, fill } from './data/dialogs.js';
 import { RIDES } from './data/rides.js';
@@ -11,6 +11,7 @@ import {
   wash, tickWash, towel, tickDry, teeth, tickBrush, bed, tickSleep, dadComes, tickDad, nightStay,
   tickPhone, phone, warn, car, tickDrive, fort, tickFort, lunch, tickLunch,
   tickEscort, paint, tickPaint, nap, iceShop, tickPicnic,
+  tree, tickLift, dressUp, tickDress, undress, snowPile, tickThrow, supper, tickSupper,
 } from './story.js';
 import { hud, toast, modalOpen, vars } from './ui.js';
 import { beep, fanfare } from './audio.js';
@@ -39,6 +40,7 @@ function go(door) {
   S.map = door.to; S.x = S.tx = door.x; S.y = S.ty = door.y;
   S.dir = door.dir; S.moving = false;
   if (door.dirt) S.clean = false; // na dworze Helenka się brudzi: przed snem znowu kąpiel
+  if (door.undress) undress();    // w ciepłym domu zdejmuje czapkę, szalik i rękawiczki
   if (S.pet) { S.pet.x = S.pet.tx = door.x; S.pet.y = S.pet.ty = door.y; S.pet.moving = false; }
   G.flash = 0.4;
   beep(330, 0.1, 'triangle');
@@ -99,12 +101,16 @@ export function update(dt) {
   tickEscort(dt);              // tata odprowadza Helenkę pod drzwi przedszkola
   tickPaint(dt);               // rysowanie malinki w przedszkolu
   tickPicnic(dt);              // lody na ręczniku z mamą i tatą nad morzem
+  tickLift(dt);                // tata podnosi Helenkę do czubka choinki
+  tickDress(dt);               // ciepłe ubieranie się przed wyjściem na śnieg
+  tickThrow(dt);               // wymiana śnieżek w ogrodzie
+  tickSupper(dt);              // wigilijna kolacja
   if (tickGet(dt)) checkWin(); // po gwiazdce: może to już była ostatnia?
   const dadIn = S.dad && !S.dad.back; // Helenka czeka, aż tata do niej podejdzie
   const inCar = S.drive && !S.drive.alone; // Helenka jedzie Opelkiem (a nie tylko patrzy, jak tata odjeżdża)
   const led = S.escort && S.escort.phase !== 'back'; // tata prowadzi Helenkę pod drzwi przedszkola
   if (S.ride || S.hug || S.get || S.wear || S.bath || S.dry || S.brush || S.sleep || inCar || S.inFort || S.lunch
-    || S.draw || S.picnic || led || dadIn || G.dialog || G.ended) return;
+    || S.draw || S.picnic || S.lift || S.dress || S.throw || S.supper || led || dadIn || G.dialog || G.ended) return;
 
   if (S.moving) {
     S.t += dt * SPEED; S.step += dt * SPEED;
@@ -143,10 +149,14 @@ export function update(dt) {
   if (c === LUNCH.tile && S.map === LUNCH.map) return lunch(nx, ny);
   if (c === SCHOOL.table) return paint(nx, ny);
   if (c === SCHOOL.cot) return nap(nx, ny);
+  if (c === XMAS.tree) return tree();
+  if (c === XMAS.table || (c === 'h' && S.map === XMAS.home && nx === XMAS.seat[0] && ny === XMAS.seat[1])) return supper();
+  if (c === XMAS.pile) return snowPile();
   if (TOUCH[c]) return look(TOUCH[c]);
   const door = doorAt(nx, ny);
   if (door?.day && S.night) return nightStay();
   if (door?.pack && !S.pack) return forgotPack();
+  if (door?.warm && !S.warm) return dressUp();
   if (walkable(nx, ny)) {
     petFollow(d);
     S.tx = nx; S.ty = ny; S.moving = true; S.t = 0;

@@ -1,5 +1,5 @@
 // Rysowanie kafelków map (kod zamiast plików graficznych).
-import { G, tile, beachCoins } from './state.js';
+import { G, tile, beachCoins, evening } from './state.js';
 import { shade, blit, ITEM, IPAL, PACK, PACK_PAL, NPC_LOOK } from './sprites.js';
 import { blockCol, blockRow } from './rides.js';
 import { SHELVES, STOCK, TOWELS, ICE_NEED } from './data/items.js';
@@ -26,6 +26,14 @@ const FL = {
   'à': ['#ffd0dc', '#f7b3c6', '#e0607e', 'dywan'],  // sala Malinek – malinowy dywan
   'â': ['#f3f0c0', '#e3dc96', '#c8d63a', 'dywan'],  // sala Świetlików – żółtozielony dywan
   'á': ['#cfe9f7', '#b2daf0', '#7fc0e6', 'dywan'],  // sala maluszków babci Dorotki – błękitny dywan
+  // u wujka Ernesta (według rysunku): zielone ściany w salonie i kuchni
+  'ā': ['#ecd3a4', '#d9b984', '#7fb08a', 'deski'],  // salon z jadalnią – jasne deski
+  'ă': ['#f3eadc', '#e2d6c2', '#7fb08a', 'plytki'], // kuchnia – kremowe płytki
+  'ē': ['#e3d9c6', '#cbbfa6', '#b58a5a', 'plytki'], // hol – beżowe płytki
+  'ė': ['#e6d3f7', '#d2b8ee', '#b48ae0', 'dywan'],  // pokój Wiktorii – liliowy dywan
+  'ī': ['#cfe6f7', '#acd2ef', '#5aa0d8', 'plytki'], // łazienki – błękitne płytki
+  'ō': ['#a9b0b8', '#959ca5', '#6f8aa3', 'beton'],  // siłownia – szara podłoga
+  'ū': ['#f2e2c4', '#e3cda6', '#c99a6a', 'dywan'],  // sypialnia wujka i cioci – beżowy dywan
 };
 // Na jakiej podłodze stoją meble i ozdoby.
 const ON = {
@@ -39,6 +47,8 @@ const ON = {
   '!': '4',
   s: ',', '<': ',', L: ',', P: ',', '/': ',', '?': '3', '>': '3',
   'ë': 'ô', 'ï': 'ô', 'œ': 'ô', 'õ': 'ò', 'ÿ': 'à', 'ú': 'à', 'ù': 'á',
+  'Č': 'ā', 'Ţ': 'ā', 'š': 'ā', 'ť': 'ā', 'đ': 'ă', 'ď': 'ă', 'ĝ': 'ė', 'ğ': 'ė', 'ġ': 'ė', 'ħ': 'ē',
+  'ŭ': 'ō', 'ů': 'ō', 'ň': 'ū',
 };
 // Meble stoją na podłodze pokoju obok (np. kuchenka u babci na płytkach babci);
 // gdy obok nie ma podłogi, na podłodze z ON.
@@ -48,6 +58,8 @@ const floorOf = c => (FL[c] ? c : ON[c]);
 const WALLISH = 'WGMOD#a{ÜŸìíî' + Object.keys(TOWELS).join(''); // ręczniki, kurtka, rysunki i drzwi sal w ścianie
 const BH = 'ĄĘÓŁ';  // kafelki domu babci Dorotki (z zewnątrz)
 const RUG = 'rź';   // dywan u babci (z miejscem na domek z poduszek)
+const XWALL = 'ÈÉËÕÂ'; // biała ściana domu wujka Ernesta (z zewnątrz)
+const XROOF = 'ÃÕÂÈÉË'; // dach i ściany domu wujka: przy nich dach nie ma brzegu
 
 // Napis ALDIK na szyldzie sklepu (piksele powiększone 2×, litery co 4 px).
 const LOGO = [
@@ -148,6 +160,18 @@ export function drawTile(cx, c, x, y, X, Y) {
     if (edge(0, 1)) R('#f2b632', X, Y + 14, 16, 2);
     if (edge(-1, 0)) R('#f2b632', X, Y, 2, 16);
     if (edge(1, 0)) R('#f2b632', X + 14, Y, 2, 16);
+  };
+  // ŚNIEG u wujka Ernesta: biały, z błękitnymi cieniami i iskierkami
+  const snow = () => {
+    const h = hash(x, y);
+    R('#eef4fb', X, Y, 16, 16);
+    R('#dbe6f2', X + h + 1, Y + ((h * 3) % 12) + 2, 4, 1); R('#dbe6f2', X + ((h * 5) % 11) + 2, Y + ((h * 7) % 12) + 1, 3, 1);
+    R('#ffffff', X + ((h * 7) % 14) + 1, Y + ((h * 2) % 13) + 1, 1, 1);
+  };
+  // biała ściana domu wujka (jak na zdjęciach): gładki tynk, na dole grafitowy cokół
+  const xWall = () => {
+    R('#f3f2ee', X, Y, 16, 16); R('#e4e3de', X + (hash(x, y) % 9) + 3, Y + 5, 2, 1);
+    if (!XWALL.includes(tile(x, y + 1))) { R('#5a5e66', X, Y + 13, 16, 3); R('#6f747d', X, Y + 13, 16, 1); }
   };
   const zz = (col, a, b) => { R(col, a, b, 3, 1); R(col, a + 1, b + 1, 1, 1); R(col, a, b + 2, 3, 1); };
   const below = tile(x, y + 1);
@@ -268,7 +292,7 @@ export function drawTile(cx, c, x, y, X, Y) {
     }
     case 'h': { // krzesło (oparcie z dala od stołu)
       on();
-      const left = tile(x + 1, y) === 't';
+      const left = 'tŢ'.includes(tile(x + 1, y));
       R('#7a4a2a', X + 4, Y + 5, 8, 8); R('#a46c40', X + 4, Y + 5, 8, 2);
       R('#5a3a22', left ? X + 3 : X + 11, Y + 1, 2, 13);
       break;
@@ -953,6 +977,235 @@ export function drawTile(cx, c, x, y, X, Y) {
       R('#6b4226', X + 8, Y - 4, 1, 6); R('#ff6fa5', X + 9, Y - 4, 3, 2); R('#ff6fa5', X + 9, Y - 2, 1, 1);
       break;
 
+    // ---------- u wujka Ernesta, z zewnątrz (zimą, w śniegu) ----------
+    case 'ç': snow(); break;
+    case 'Ç': // świerk przykryty śniegiem
+      snow(); R('#0002', X + 3, Y + 14, 10, 2); R('#5a3a22', X + 7, Y + 13, 2, 3);
+      for (let i = 0; i < 4; i++) {
+        const w = 4 + i * 3, a = X + 8 - Math.ceil(w / 2), b = Y + 1 + i * 3;
+        R('#1f5a3a', a, b, w, 3); R('#2f7a4a', a + 1, b + 1, Math.max(1, w - 3), 1); R('#ffffff', a + 1, b, w - 2, 1);
+      }
+      R('#ffffff', X + 7, Y, 2, 1);
+      break;
+    case 'Ì': // zaspa: z niej Helenka lepi śnieżki (obok leży już jedna gotowa)
+      snow(); R('#d5e1ee', X + 1, Y + 12, 14, 3);
+      R('#ffffff', X + 2, Y + 6, 12, 8); R('#ffffff', X + 4, Y + 4, 8, 2); R('#ffffff', X + 6, Y + 3, 4, 1);
+      R('#e3ecf6', X + 9, Y + 6, 4, 7); R('#f4f8fc', X + 4, Y + 5, 3, 2);
+      R('#ffffff', X + 12, Y + 11, 3, 3); R('#cfdceb', X + 13, Y + 13, 2, 1);
+      break;
+    case 'Î': { // bałwan z garnkiem na głowie, marchewkowym nosem i rękami z patyków
+      snow();
+      const ball = (a, b, r) => { cx.fillStyle = '#ffffff'; cx.beginPath(); cx.arc(X + a, Y + b, r, 0, Math.PI * 2); cx.fill(); };
+      R('#0002', X + 2, Y + 14, 12, 2);
+      ball(8, 10.5, 5); ball(8, 3.5, 3.8); ball(8, -2.5, 3);
+      R('#dfe8f3', X + 11, Y + 8, 1, 5); R('#dfe8f3', X + 10, Y + 2, 1, 3);
+      for (const b of [2, 5, 9]) R('#2a2a34', X + 7, Y + b, 2, 1);                // guziki z węgielków
+      R('#2a2a34', X + 6, Y - 4, 1, 1); R('#2a2a34', X + 9, Y - 4, 1, 1);         // oczy
+      R('#f28c28', X + 8, Y - 2, 4, 1); R('#f28c28', X + 8, Y - 3, 2, 1);         // nos z marchewki
+      R('#6b7078', X + 4, Y - 6, 8, 1); R('#8a8f99', X + 5, Y - 9, 6, 3); R('#a3a8b0', X + 5, Y - 9, 6, 1); // garnek
+      R('#6b4226', X + 1, Y + 3, 3, 1); R('#6b4226', X, Y + 2, 1, 1); R('#6b4226', X + 12, Y + 3, 3, 1); R('#6b4226', X + 15, Y + 2, 1, 1);
+      break;
+    }
+    case 'Ã': { // grafitowy dach w śniegu; nad ścianą wiszą kolorowe lampki
+      const h = hash(x, y);
+      R('#3c4048', X, Y, 16, 16);
+      for (let j = 0; j < 4; j++) {
+        R('#2f333a', X, Y + j * 4 + 3, 16, 1);
+        for (let k = (j + x) % 2 ? 4 : 0; k < 16; k += 8) R('#2f333a', X + k, Y + j * 4, 1, 3);
+      }
+      if (!XROOF.includes(tile(x, y - 1))) { // na górze dachu gruba czapa śniegu
+        R('#ffffff', X, Y, 16, 5); R('#e3ecf6', X, Y + 5, 16, 1); R('#ffffff', X + (h % 6) + 2, Y + 5, 4, 2);
+      } else R('#e9eef5', X + h + 1, Y + 6, 4, 1);
+      if (!XROOF.includes(tile(x - 1, y))) { R('#2a2d33', X, Y, 2, 16); R('#ffffff', X, Y, 2, 5); }
+      if (!XROOF.includes(tile(x + 1, y))) { R('#2a2d33', X + 14, Y, 2, 16); R('#ffffff', X + 14, Y, 2, 5); }
+      if (!XROOF.includes(tile(x, y + 1)) || XWALL.includes(tile(x, y + 1))) { // okap nad ścianą i lampki
+        R('#2a2d33', X, Y + 11, 16, 2);
+        roofLights(cx, X, Y, x, G.clock);
+      }
+      break;
+    }
+    case 'Â': { // szczyt domu: biały trójkąt (2 kafelki) z grafitowym brzegiem przykrytym śniegiem
+      snow();
+      const left = tile(x + 1, y) === 'Â';
+      for (let i = 0; i < 16; i++) {
+        const top = left ? 15 - i : i; // tu w tej kolumnie biegnie brzeg dachu
+        if (top < 14) R('#f3f2ee', X + i, Y + top + 2, 1, 14 - top);
+        R('#2a2d33', X + i, Y + top, 1, 2); if (top > 0) R('#ffffff', X + i, Y + top - 1, 1, 1);
+      }
+      break;
+    }
+    case 'Õ': { // szczyt z okienkiem na poddaszu (okno na środku dwóch kafelków)
+      xWall();
+      const left = tile(x + 1, y) === 'Õ', wx = left ? X + 10 : X - 6;
+      R('#2a2d33', left ? X : X + 14, Y, 2, 16);
+      R('#2e3138', wx, Y + 3, 12, 11); xGlass(cx, wx + 1, Y + 4, 10, 9); R('#2e3138', wx + 5, Y + 4, 2, 9);
+      R('#d8d6d0', wx - 1, Y + 14, 14, 1);
+      break;
+    }
+    case 'È': // biała ściana (przy dachu z grafitowym brzegiem szczytu)
+      xWall();
+      if (tile(x - 1, y) === 'Ã') R('#2a2d33', X, Y, 2, 16);
+      if (tile(x + 1, y) === 'Ã') R('#2a2d33', X + 14, Y, 2, 16);
+      break;
+    case 'É': // okno w ciemnej ramie (wieczorem świeci się w nim ciepłe światło)
+      xWall(); R('#2e3138', X + 3, Y + 1, 10, 11); xGlass(cx, X + 4, Y + 2, 8, 9); R('#2e3138', X + 7, Y + 2, 2, 9);
+      R('#d8d6d0', X + 2, Y + 12, 12, 1);
+      break;
+    case 'Ë': { // grafitowe drzwi z przeszkleniem i świątecznym wieńcem
+      xWall(); R('#33363e', X + 3, Y + 1, 10, 15); R('#3f434c', X + 4, Y + 2, 8, 14);
+      R(evening() ? '#ffd98a' : '#8fb3cf', X + 10, Y + 3, 1, 10); R('#c7ccd6', X + 5, Y + 10, 2, 1);
+      for (const [a, b] of [[6, 2], [7, 2], [8, 2], [9, 2], [5, 3], [10, 3], [5, 4], [10, 4], [5, 5], [10, 5], [6, 6], [9, 6], [7, 6], [8, 6]])
+        R('#2f7a4a', X + a, Y + b, 1, 1);
+      R('#e5484d', X + 6, Y + 3, 1, 1); R('#ffd23f', X + 9, Y + 4, 1, 1); R('#e5484d', X + 9, Y + 2, 1, 1);
+      R('#e5484d', X + 7, Y + 7, 2, 2); R('#e5484d', X + 6, Y + 9, 1, 2); R('#e5484d', X + 9, Y + 9, 1, 2); // kokarda
+      break;
+    }
+    case 'Ò': { // biały budynek obok: płaski dach w śniegu, okienka, cokół
+      R('#ecebe6', X, Y, 16, 16);
+      const top = tile(x, y - 1) !== 'Ò', bot = tile(x, y + 1) !== 'Ò';
+      if (top) { R('#ffffff', X, Y, 16, 4); R('#9aa0aa', X, Y + 4, 16, 1); }
+      if (tile(x - 1, y) !== 'Ò') R('#d6d4ce', X, Y, 1, 16);
+      if (tile(x + 1, y) !== 'Ò') R('#c9c7c1', X + 15, Y, 1, 16);
+      if (bot) R('#7d828c', X, Y + 13, 16, 3);
+      else if (x % 2 && y % 2 === 0) { R('#2e3138', X + 4, Y + 6, 8, 8); xGlass(cx, X + 5, Y + 7, 6, 6); }
+      break;
+    }
+    case 'Ù': // ciemna furtka obok podjazdu
+      snow();
+      R('#2e3138', X, Y + 2, 2, 14); R('#2e3138', X + 14, Y + 2, 2, 14); R('#ffffff', X, Y + 1, 2, 1); R('#ffffff', X + 14, Y + 1, 2, 1);
+      R('#3f434c', X + 2, Y + 4, 12, 1); R('#3f434c', X + 2, Y + 12, 12, 1);
+      for (let i = 3; i < 14; i += 2) R('#3f434c', X + i, Y + 4, 1, 9);
+      R('#c7ccd6', X + 11, Y + 8, 2, 1);
+      break;
+    case 'Û': // podjazd z szarej kostki (odśnieżony), przy brzegach śnieg
+      R('#aaa49b', X, Y, 16, 16);
+      for (let j = 0; j < 4; j++) {
+        R('#958f86', X, Y + j * 4 + 3, 16, 1);
+        for (let k = (j + y) % 2 ? 2 : 0; k < 16; k += 4) R('#958f86', X + k, Y + j * 4, 1, 3);
+      }
+      if (tile(x - 1, y) === 'ç') R('#eef4fb', X, Y, 2, 16);
+      if (tile(x + 1, y) === 'ç') R('#eef4fb', X + 14, Y, 2, 16);
+      if (tile(x, y + 1) === 'ç') R('#eef4fb', X, Y + 14, 16, 2);
+      break;
+    case 'Ö': // betonowy płot z okrągłymi dziurkami, na nim czapa śniegu
+      snow();
+      R('#c9c6bf', X, Y + 4, 16, 12); R('#b3b0a8', X, Y + 4, 16, 2); R('#ffffff', X, Y + 2, 16, 2);
+      if (x % 3 === 0) R('#a5a29a', X, Y + 4, 2, 12); // słupek
+      for (const a of [4, 11]) { R('#8d8a83', X + a - 1, Y + 8, 3, 3); R('#8d8a83', X + a - 2, Y + 9, 5, 1); R('#8d8a83', X + a, Y + 7, 1, 5); }
+      break;
+    case 'Ø': // biała skrzynka z prądem (piorunek)
+      snow(); R('#0002', X + 3, Y + 14, 11, 2);
+      R('#b9bcc4', X + 3, Y + 1, 10, 14); R('#f2f2ee', X + 4, Y + 2, 8, 12); R('#ffffff', X + 3, Y, 10, 1);
+      R('#f2b632', X + 7, Y + 5, 2, 1); R('#f2b632', X + 6, Y + 6, 2, 1); R('#f2b632', X + 7, Y + 7, 2, 1);
+      break;
+
+    // ---------- u wujka Ernesta w środku ----------
+    case 'ā': case 'ă': case 'ē': case 'ė': case 'ī': case 'ō': case 'ū': room(c); break;
+    case 'Č': case 'Ţ': on(); break; // choinkę i stół wigilijny rysuje js/render.js (xmasTree niżej)
+    case 'š': { // wersalka w kształcie litery L, z oparciem przy ścianie
+      on();
+      const up = tile(x, y - 1) !== 'š', dn = tile(x, y + 1) !== 'š', lw = tile(x - 1, y) === 'W', rt = tile(x + 1, y) !== 'š';
+      R('#4f6f9f', X, Y, 16, 16);
+      R('#6f8fc0', X + (lw ? 5 : 0), Y + (up && lw ? 4 : 1), 16 - (lw ? 5 : 0) - (rt && !lw ? 3 : 0), 15 - (up && lw ? 3 : 0) - (dn ? 3 : 0));
+      if (lw) R('#3f5a85', X, Y, 5, 16);
+      if (up && lw) R('#3f5a85', X, Y, 16, 4);
+      if (dn) R('#3f5a85', X, Y + 13, 16, 3);
+      if (rt && !lw) R('#3f5a85', X + 13, Y, 3, 16);
+      R('#8aa6d6', X + (lw ? 7 : 3), Y + (up && lw ? 6 : 3), 4, 1);
+      break;
+    }
+    case 'ť': { // telewizor na szafce: leci bajka o Mikołaju – sanie z reniferem jadą przez ekran
+      on();
+      R('#6b4a2e', X + 1, Y + 9, 14, 6); R('#8a6038', X + 1, Y + 9, 14, 2); R('#4a321e', X + 7, Y + 11, 2, 2);
+      R('#2a2a34', X + 1, Y - 3, 14, 12);
+      R('#1f2f6b', X + 2, Y - 2, 12, 9); R('#ffffff', X + 2, Y + 5, 12, 2);
+      R('#ffd23f', X + 3, Y - 1, 1, 1); R('#ffffff', X + 11, Y, 1, 1);
+      const s = Math.floor(G.clock * 3) % 12;
+      cx.save(); cx.beginPath(); cx.rect(X + 2, Y - 2, 12, 9); cx.clip();
+      R('#e5484d', X + s - 3, Y + 2, 4, 2); R('#ffd23f', X + s - 3, Y + 4, 5, 1);
+      R('#8b5a34', X + s + 2, Y + 1, 3, 2); R('#8b5a34', X + s + 2, Y + 3, 1, 1); R('#8b5a34', X + s + 4, Y + 3, 1, 1); R('#5a3a22', X + s + 4, Y, 1, 1);
+      cx.restore();
+      break;
+    }
+    case 'đ': // wysoka biała lodówka z magnesami
+      on();
+      R('#c7ccd6', X + 1, Y - 6, 14, 21); R('#f4f6f8', X + 2, Y - 6, 12, 20); R('#c7ccd6', X + 2, Y + 2, 12, 1);
+      R('#9aa1ad', X + 11, Y - 3, 1, 4); R('#9aa1ad', X + 11, Y + 5, 1, 5);
+      R('#e5484d', X + 4, Y - 4, 2, 2); R('#3fae5a', X + 7, Y - 2, 2, 2); R('#ffd23f', X + 5, Y + 6, 2, 2);
+      break;
+    case 'ď': { // zlew z kranem na blacie
+      on();
+      R('#c7ccd6', X + 1, Y, 15, 14); R('#9aa1ad', X + 1, Y + 12, 15, 2);
+      R('#8a929c', X + 4, Y + 3, 9, 7); R('#aeb6c0', X + 5, Y + 4, 7, 5);
+      R('#6b7078', X + 1, Y + 5, 4, 2); R('#6b7078', X + 4, Y + 6, 1, 2);
+      if (Math.floor(G.clock * 2) % 3 === 0) R('#4aa3f0', X + 4, Y + 8, 1, 1); // kap!
+      break;
+    }
+    case 'ĝ': { // łóżko Wiktorii: różowa rama, na poduszce pluszowy jednorożec, kołdra w serduszka
+      on();
+      const top = tile(x, y - 1) !== 'ĝ';
+      R('#c0507e', X + 1, Y + (top ? 1 : 0), 14, top ? 15 : 14);
+      if (top) {
+        R('#e06d9e', X + 1, Y + 1, 14, 2); R('#ffffff', X + 3, Y + 4, 10, 6);
+        R('#f4eefa', X + 8, Y + 3, 5, 5); R('#f2b632', X + 11, Y + 1, 1, 2); R('#ff9fc8', X + 8, Y + 3, 1, 3); R('#2a1a2e', X + 10, Y + 5, 1, 1);
+      }
+      const by = top ? 11 : 0;
+      R('#b48ae0', X + 2, Y + by, 12, (top ? 16 : 12) - by); R('#c9a6f0', X + 2, Y + by, 12, 1);
+      if (!top) {
+        for (const [a, b] of [[4, 2], [9, 5], [5, 8]]) { R('#ff7eb6', X + a, Y + b, 1, 1); R('#ff7eb6', X + a + 2, Y + b, 1, 1); R('#ff7eb6', X + a, Y + b + 1, 3, 1); R('#ff7eb6', X + a + 1, Y + b + 2, 1, 1); }
+        R('#a83e68', X + 1, Y + 13, 14, 3);
+      }
+      break;
+    }
+    case 'ğ': // szafa Wiktorii (zamknięta)
+      on();
+      R('#c98a4a', X + 1, Y - 6, 14, 21); R('#e0a868', X + 1, Y - 6, 14, 2);
+      R('#a86d34', X + 8, Y - 4, 1, 17); R('#5a3a22', X + 6, Y + 3, 1, 3); R('#5a3a22', X + 10, Y + 3, 1, 3);
+      R('#8a5a2a', X + 1, Y + 13, 14, 2);
+      break;
+    case 'ġ': { // okrągła pufa (każda ma inny kolor)
+      on();
+      const col = x % 2 ? '#ff7eb6' : '#4aa3f0';
+      R('#0002', X + 3, Y + 12, 11, 3);
+      cx.fillStyle = shade(col, 0.78); cx.beginPath(); cx.arc(X + 8, Y + 9, 6, 0, Math.PI * 2); cx.fill();
+      cx.fillStyle = col; cx.beginPath(); cx.arc(X + 8, Y + 7.5, 5.5, 0, Math.PI * 2); cx.fill();
+      R('#ffffff', X + 5, Y + 4, 3, 1);
+      break;
+    }
+    case 'ħ': // komoda w holu, na niej świąteczny stroik ze świeczką
+      on();
+      R('#8a5a2a', X + 1, Y + 3, 14, 12); R('#a8703a', X + 1, Y + 3, 14, 2);
+      R('#6b4226', X + 2, Y + 8, 12, 1); R('#6b4226', X + 2, Y + 12, 12, 1);
+      R('#d9b45a', X + 7, Y + 6, 2, 1); R('#d9b45a', X + 7, Y + 10, 2, 1);
+      R('#2f7a4a', X + 3, Y + 1, 10, 3); R('#3f9a5a', X + 4, Y, 8, 1);
+      R('#e5484d', X + 4, Y + 2, 1, 1); R('#ffd23f', X + 11, Y + 1, 1, 1); R('#e5484d', X + 12, Y + 2, 1, 1);
+      R('#f2f0e6', X + 7, Y - 3, 2, 4); candle(cx, X + 7, Y - 5);
+      break;
+    case 'ŭ': { // rowerek do ćwiczeń (pedały się kręcą)
+      on();
+      const p = Math.floor(G.clock * 4) % 2;
+      R('#0002', X + 2, Y + 13, 12, 2); R('#3a3d45', X + 2, Y + 12, 12, 2);
+      R('#e5484d', X + 4, Y + 4, 2, 9); R('#e5484d', X + 5, Y + 8, 6, 2); R('#e5484d', X + 10, Y + 3, 2, 10);
+      R('#2a2a34', X + 2, Y + 3, 5, 2); R('#2a2a34', X + 9, Y + 1, 5, 2);
+      R('#6b7078', X + 6, Y + 9, 4, 3); R('#c7ccd6', X + 6 + p * 3, Y + 10 + p, 1, 1);
+      break;
+    }
+    case 'ů': // hantle na stojaku
+      on();
+      R('#0002', X + 2, Y + 14, 12, 2); R('#5a5e66', X + 2, Y + 10, 12, 4); R('#6f747d', X + 2, Y + 10, 12, 1);
+      for (const b of [3, 7]) { R('#2a2a34', X + 3, Y + b, 3, 3); R('#2a2a34', X + 10, Y + b, 3, 3); R('#8a8f99', X + 6, Y + b + 1, 4, 1); }
+      break;
+    case 'ň': { // duże łóżko wujka i cioci (2×2): dwie poduszki, granatowa kołdra
+      on();
+      const top = tile(x, y - 1) !== 'ň', l = tile(x - 1, y) !== 'ň';
+      R('#8a5a2a', X, Y + (top ? 1 : 0), 16, top ? 15 : 14);
+      if (top) { R('#a8703a', X, Y + 1, 16, 2); R('#ffffff', X + (l ? 3 : 1), Y + 4, 12, 6); }
+      const by = top ? 11 : 0;
+      R('#2f4f8f', l ? X + 1 : X, Y + by, 15, (top ? 16 : 12) - by); R('#4a6fb0', l ? X + 1 : X, Y + by, 15, 1);
+      if (!top) R('#6b4226', X, Y + 13, 16, 3);
+      break;
+    }
+
     default:
       if (SHELVES[c]) { on(); shelf(cx, R, c, x, y, X, Y); break; }
       if (STOCK[c]) { on(); stockTile(cx, R, c, x, y, X, Y); break; }
@@ -1244,5 +1497,109 @@ export function fortPic(cx, ox, oy, n, need, t, peek) {
     R('#8a5cf0', ox, oy + 1, 32, 12); R('#a985f5', ox, oy + 1, 32, 2);
     for (let i = 0; i < 32; i += 4) R('#8a5cf0', ox + i, oy + 13, 2, 2);
     for (const [a, b] of [[4, 5], [12, 8], [20, 4], [27, 9]]) R('#ffd23f', ox + a, oy + b, 2, 2);
+  }
+}
+
+// ---------- WIGILIA U WUJKA ERNESTA ----------
+
+// Szyba w oknie domu wujka: w dzień odbija niebo, a wieczorem świeci ciepłym światłem z domu.
+function xGlass(cx, a, b, w, h) {
+  const ev = evening();
+  cx.fillStyle = ev ? '#ffd98a' : '#a9d2ef'; cx.fillRect(a, b, w, h);
+  cx.fillStyle = ev ? '#fff1c4' : '#d6ecfa'; cx.fillRect(a + 1, b + 1, Math.max(1, Math.floor(w / 3)), 2);
+}
+
+// Płomyk świeczki 2×2 w (X, Y) – migocze.
+export function candle(cx, X, Y) {
+  const f = Math.floor(G.clock * 7) % 3;
+  cx.fillStyle = f === 2 ? '#ff9a3a' : '#ffd23f'; cx.fillRect(X, Y, 2, 2);
+  cx.fillStyle = '#fff6c2'; cx.fillRect(X + (f % 2), Y + 1, 1, 1);
+}
+
+// Kolorowe lampki pod okapem dachu (kafelek w X, Y; x – numer kolumny, żeby kolory szły po kolei).
+// glow – wieczorem rysujemy je jeszcze raz na wierzchu, z poświatą.
+const LIGHTS = ['#ff4f4f', '#ffd23f', '#4aa3f0', '#7dff8a', '#ff7eb6'];
+export function roofLights(cx, X, Y, x, t, glow) {
+  const R = (c, a, b, w, h) => { cx.fillStyle = c; cx.fillRect(a, b, w, h); };
+  if (!glow) for (let i = 0; i < 16; i++) R('#1d1f24', X + i, Y + 13 + (i % 4 === 2 ? 1 : 0), 1, 1); // przewód
+  for (let i = 0; i < 4; i++) {
+    const k = x * 4 + i, col = LIGHTS[k % LIGHTS.length], on = (k + Math.floor(t * 2)) % 3 !== 0;
+    if (glow && on) { cx.globalAlpha = 0.35; R(col, X + i * 4 - 1, Y + 12, 6, 6); cx.globalAlpha = 1; }
+    R(on ? col : shade(col, 0.5), X + i * 4 + 1, Y + 14, 2, 2);
+  }
+}
+
+// CHOINKA (2×2 kafelki, lewy górny róg w ox, oy; korona sięga wyżej, pod sufit).
+// n – ile bombek już wisi (BAUBLE_AT), star – gwiazda na czubku, lit – łańcuch i migające lampki,
+// gifts – prezenty pod choinką. lightsOnly – wieczorem rysujemy na wierzchu tylko to, co świeci.
+const BAUBLE_COLS = ['#e5484d', '#4aa3f0', '#ffd23f', '#ff7eb6', '#8a5cf0'];
+const BAUBLE_AT = [[12, -2], [19, 4], [9, 9], [22, 14], [14, 19], [6, 20], [24, 21], [17, 10]];
+const LIGHT_AT = [[15, -6], [11, 0], [19, -1], [8, 6], [16, 6], [23, 8], [6, 15], [13, 13], [20, 11], [26, 18],
+  [10, 21], [18, 22], [4, 22], [27, 22]];
+export const TREE_STAR = [12, -18]; // gdzie siedzi gwiazda z czubka (od lewego górnego kafelka choinki)
+export function xmasTree(cx, ox, oy, n, star, lit, gifts, t, lightsOnly) {
+  const R = (c, a, b, w, h) => { cx.fillStyle = c; cx.fillRect(a, b, w, h); };
+  if (!lightsOnly) {
+    R('#0002', ox + 3, oy + 29, 26, 3);
+    R('#5a3a22', ox + 14, oy + 23, 4, 4);                                        // pień
+    R('#b8323a', ox + 11, oy + 26, 10, 6); R('#e5484d', ox + 11, oy + 26, 10, 2); // donica
+    for (const [top, h, w0, w1] of [[6, 18, 8, 30], [-2, 15, 6, 22], [-10, 12, 2, 14]]) { // trzy piętra gałęzi
+      for (let r = 0; r < h; r++) {
+        const w = Math.round(w0 + (w1 - w0) * r / (h - 1)), a = ox + 16 - Math.round(w / 2);
+        R(r === h - 1 ? '#17532f' : '#2f8f4f', a, oy + top + r, w, 1);
+        if (r < h - 1) R('#1f6b3f', ox + 16, oy + top + r, a + w - ox - 16, 1); // cień z prawej
+      }
+    }
+    if (lit) // złoty łańcuch
+      for (const [[a, b], [c, d]] of [[[11, 2], [24, 8]], [[8, 13], [27, 20]]])
+        for (let i = 0; i <= c - a; i += 2) R('#ffd23f', ox + a + i, oy + b + Math.round(i * (d - b) / (c - a)), 1, 1);
+    for (let i = 0; i < Math.min(n, BAUBLE_AT.length); i++) { // bombki
+      const [a, b] = BAUBLE_AT[i];
+      R('#d9b45a', ox + a + 1, oy + b - 1, 1, 1);
+      R(BAUBLE_COLS[i % BAUBLE_COLS.length], ox + a, oy + b, 3, 3); R('#ffffff', ox + a, oy + b, 1, 1);
+    }
+    if (gifts) { // prezenty pod choinką
+      const box = (a, b, w, h, c, rib) => {
+        R(c, ox + a, oy + b, w, h); R(shade(c, 0.78), ox + a, oy + b + h - 1, w, 1);
+        R(rib, ox + a + (w >> 1), oy + b, 1, h); R(rib, ox + a, oy + b + (h >> 1), w, 1); R(rib, ox + a + (w >> 1) - 1, oy + b - 1, 3, 1);
+      };
+      box(0, 25, 9, 7, '#e5484d', '#ffd23f'); box(23, 26, 9, 6, '#4aa3f0', '#ffffff'); box(7, 28, 6, 4, '#3fae5a', '#ff7eb6');
+    }
+  }
+  if (lit)
+    LIGHT_AT.forEach(([a, b], i) => {
+      const col = LIGHTS[(i + Math.floor(t * 2)) % LIGHTS.length], on = (i + Math.floor(t * 3)) % 4 !== 0;
+      if (lightsOnly && on) { cx.globalAlpha = 0.3; R(col, ox + a - 1, oy + b - 1, 4, 4); cx.globalAlpha = 1; }
+      R(on ? col : shade(col, 0.55), ox + a, oy + b, 2, 2);
+    });
+  if (star) {
+    const [a, b] = TREE_STAR;
+    if (lightsOnly || lit) {
+      const g = cx.createRadialGradient(ox + a + 4, oy + b + 3, 0, ox + a + 4, oy + b + 3, 10);
+      g.addColorStop(0, 'rgba(255,230,120,' + (lightsOnly ? 0.6 : 0.35) + ')'); g.addColorStop(1, 'rgba(255,210,63,0)');
+      cx.fillStyle = g; cx.fillRect(ox + a - 6, oy + b - 7, 20, 20);
+    }
+    blit(cx, ITEM.star, ox + a, oy + b, IPAL);
+    if (lit && Math.floor(t * 3) % 4 === 0) R('#ffffff', ox + a + 3, oy + b + 1, 1, 1);
+  }
+}
+
+// Wieczorem (po nakładce zmroku) rysujemy jeszcze raz to, co świeci: okna, lampki na dachu,
+// szybkę w drzwiach, świeczkę na komodzie i ekran telewizora.
+export function glowTile(cx, c, x, y, X, Y) {
+  const R = (col, a, b, w, h) => { cx.fillStyle = col; cx.fillRect(a, b, w, h); };
+  const halo = (a, b, w, h) => { cx.globalAlpha = 0.25; R('#ffd98a', a - 2, b - 2, w + 4, h + 4); cx.globalAlpha = 1; };
+  switch (c) {
+    case 'É': halo(X + 4, Y + 2, 8, 9); xGlass(cx, X + 4, Y + 2, 8, 9); R('#2e3138', X + 7, Y + 2, 2, 9); break;
+    case 'Õ': {
+      const wx = tile(x + 1, y) === 'Õ' ? X + 10 : X - 6;
+      halo(wx + 1, Y + 4, 10, 9); xGlass(cx, wx + 1, Y + 4, 10, 9); R('#2e3138', wx + 5, Y + 4, 2, 9);
+      break;
+    }
+    case 'Ë': R('#ffd98a', X + 10, Y + 3, 1, 10); break;
+    case 'Ò': if (tile(x, y + 1) === 'Ò' && x % 2 && y % 2 === 0) { halo(X + 5, Y + 7, 6, 6); xGlass(cx, X + 5, Y + 7, 6, 6); } break;
+    case 'Ã': if (!XROOF.includes(tile(x, y + 1)) || XWALL.includes(tile(x, y + 1))) roofLights(cx, X, Y, x, G.clock, true); break;
+    case 'ħ': cx.globalAlpha = 0.3; R('#ffd23f', X + 5, Y - 7, 6, 6); cx.globalAlpha = 1; candle(cx, X + 7, Y - 5); break;
+    case 'ť': cx.globalAlpha = 0.5; R('#8fb3ff', X + 2, Y - 2, 12, 9); cx.globalAlpha = 1; break;
   }
 }

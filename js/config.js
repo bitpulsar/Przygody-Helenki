@@ -29,6 +29,18 @@ export const PICNIC_TIME = 7;  // ile sekund trwa jedzenie lodów na ręczniku n
 // Części pikniku: do `unroll` mama rozwija ręcznik, od `sit` wszyscy siedzą na nim i jedzą lody,
 // a od `done` lody są zjedzone i nad ręcznikiem lecą serduszka.
 export const PICNIC = { unroll: 0.24, sit: 0.3, done: 0.9 };
+// Wigilia u wujka Ernesta:
+export const DRESS_TIME = 2.4; // ile sekund Helenka ubiera się ciepło przy drzwiach (przed wyjściem na śnieg)
+// Części ubierania: od `cap` ma już czapkę, od `scarf` szalik, od `mitts` rękawiczki, a od `hop` podskakuje.
+export const DRESS = { cap: 0.2, scarf: 0.45, mitts: 0.68, hop: 0.82 };
+export const LIFT_TIME = 4.2;  // ile sekund tata trzyma Helenkę w górze przy choince
+// Części podnoszenia: tata podnosi Helenkę, od `place` gwiazda leci z jej rąk na czubek choinki
+// (lot trwa `fly` z LIFT_TIME), a potem zapalają się lampki.
+export const LIFT = { place: 0.45, fly: 0.12 };
+export const THROW_TIME = 1.8; // ile sekund trwa jedna wymiana śnieżek
+// Części rzutu: do `hit` śnieżka leci, potem plask; od `back` leci śnieżka w Helenkę, a od `home` plask na niej.
+export const THROW = { hit: 0.3, back: 0.5, home: 0.8 };
+export const SUPPER_TIME = 4.5; // ile sekund trwa wigilijna kolacja
 export const SAVE_KEY = 'przygody-helenki-wyglad';
 export const MUSIC_KEY = 'przygody-helenki-muzyka'; // czy muzyka jest włączona
 export const DEFAULT_NAME = 'HELENA';

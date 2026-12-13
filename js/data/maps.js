@@ -61,6 +61,19 @@
 //         Ľ budka z lodami (3×2, rysuje ją iceKiosk() w js/tiles.js)
 //         ŕ parawan w paski  ž zamek z piasku  ŵ płycizna (można brodzić)  Ŵ głębokie morze
 //         a także: x = j parking (jak przy Aldiku), S piasek, p ścieżka, E przejście na sąsiednią mapę
+//  U wujka Ernesta, cioci Danieli i Wiktorii, z zewnątrz (według zdjęć; zimą, w śniegu):
+//         ç śnieg  Ç ośnieżony świerk  Ì zaspa (tu lepi się śnieżki)  Î bałwan
+//         Ã grafitowy dach z lampkami  Â szczyt domu (2 kafelki)  Õ szczyt z oknem na poddaszu (2 kafelki)
+//         È biała ściana  É okno  Ë drzwi z wieńcem
+//         Ò biały budynek obok  Ù furtka  Û podjazd z kostki  Ö betonowy płot  Ø skrzynka z prądem
+//  U wujka Ernesta w środku (według rysunku):
+//         podłogi: ā salon z jadalnią  ă kuchnia  ē hol  ė pokój Wiktorii  ī łazienka  ō siłownia  ū sypialnia
+//         Č choinka (2×2, rysuje ją xmasTree() w js/tiles.js)
+//         Ţ stół wigilijny (2×3 z krzesłami po bokach, nakrycia rysuje js/render.js)  š wersalka  ť telewizor
+//         đ lodówka  ď zlew z kranem  ĝ łóżko Wiktorii (2 kafelki w pionie)  ğ szafa  ġ pufa  ħ komoda
+//         ŭ rowerek do ćwiczeń  ů hantle  ň łóżko wujka i cioci (2×2)
+//         a także meble z domu: h krzesła, k blat, c kuchenka, o sedes, u umywalka, l lampka, L skrzynia z zabawkami,
+//         J i I drzwi, D drzwi wyjściowe, m wycieraczka, n buty, ^ i v schody
 // Wszystkie wiersze jednej mapy muszą mieć tę samą długość.
 
 export const MAPS = {
@@ -321,12 +334,70 @@ export const MAPS = {
     'ŴŴŴŴŴŴŴŴŴĦĦĦĦĦĦĦĦŴŴŴŴŴŴŴŴŴ',
     'ŴŴŴŴŴŴŴŴŴŴŴŴŴŴŴŴŴŴŴŴŴŴŴŴŴŴ',
   ],
+  // WIGILIA: dom wujka Ernesta, cioci Danieli i Wiktorii z zewnątrz (według zdjęć), zimą.
+  // Biały dom z ciemnym dachem i szczytem pośrodku, obok biały budynek i furtka.
+  // Podjazd z kostki prowadzi do drzwi, a za betonowym płotem jest ogród (tu bitwa na śnieżki).
+  // Opelek parkuje na chodniku przy podjeździe.
+  wujek: [
+    'ÇÇÇÇÇÇÇÇÇÇÇÇÇÇÇÇÇÇÇÇÇÇÇÇ',
+    'ÇççÇççççççççÂÂççççççÇççÇ',
+    'ÇçççççÃÃÃÃÃÃÕÕÃÃÃÃÃÃçççÇ',
+    'ÇçççççÃÃÃÃÃÃÈÈÃÃÃÃÃÃçççÇ',
+    'ÇÒÒÒÒçÈÉÈÉÈÈÉËÈÉÈÉÈÈçççÇ',
+    'ÇÒÒÒÒçÛÛÛÛÛÛÛÛçççççççççÇ',
+    'ÇÒÒÒÒçÛÛÛÛççÌççççççÎçççÇ',
+    'ÇÒÒÒÒçÛÛÛÛççççççÌççççççÇ',
+    'çççççÙÛÛÛÛÖÖÖÖÖÖÖÖÖÖÖÖÖÖ',
+    'ççççççÛÛÛÛçççççØçççççççç',
+    'ęęęęęęęęęęęóóęęęęęęęęęęę',
+    '------------------------',
+    '------------------------',
+    'ęęęęęęęęęęęęęęęęęęęęęęęę',
+    'ÇÇÇÇÇÇÇÇÇÇÇÇÇÇÇÇÇÇÇÇÇÇÇÇ',
+  ],
+  // Dom wujka Ernesta na parterze (według rysunku): po lewej duży pokój – przy lewej ścianie choinka,
+  // za nią stół wigilijny z krzesłami, niżej wersalka naprzeciwko telewizora, a na dole kuchnia
+  // (lodówka, zlew, blat i kuchenka). W środku pokój Wiktorii, pod nim hol z drzwiami wyjściowymi.
+  // Po prawej łazienka (za schodami), a pod nią schody na piętro i siłownia.
+  wujekDom: [
+    'WWWWWWWWWWWWWWWWWWWWWWWWW',
+    'WWWMWWWWMWWWWWWMWWWWMWWWW',
+    'WČČāāāāāāāāWĝėėėėėėėėėėğW',
+    'WČČhŢŢhāāāāWĝėėėėėėėėėėėW',
+    'WāāhŢŢhāāāāJėėėėėėėėėėėėW',
+    'WāāhŢŢhāāāāWėėėėėėėėėėėėW',
+    'WāāāāāāāāāāWLėėėėėėėėġġėW',
+    'WšāāāāāāāāāWWWWWWWWWWWWWW',
+    'WšāāāāāāāāťWēēēēħWīīoīuīW',
+    'WššāāāāāāāāWēēēēēIīīīīīīW',
+    'WāāāāāāāāāāJēēēēēWWWWWWWW',
+    'WđăăăăăăăăăWēēēēēW^^ōŭōůW',
+    'WďăăăăăăăăăWēēēēēJōōōōōōW',
+    'WkkkckkăăăăWnēmēēWōōōōōōW',
+    'WWWWWWWWWWWWWWDWWWWWWWWWW',
+  ],
+  // Dom wujka Ernesta na piętrze: sypialnia wujka i cioci, łazienka, a pod nimi korytarz ze schodami.
+  wujekPietro: [
+    'WWWWWWWWWWWWWWWW',
+    'WWWMWWWMWWWWWMWW',
+    'WňňlūūūūūğWīouīW',
+    'WňňūūūūūūūWīīīīW',
+    'WūūūūūūūūūWīīīīW',
+    'WūūūūūūūūūWīīīīW',
+    'WūūūūūūūūūWīīīīW',
+    'WWWWWJWWWWWWIWWW',
+    'WēēēēēēēēēēēēēēW',
+    'WēēēēēēēēēēēvvēW',
+    'WWWWWWWWWWWWWWWW',
+  ],
 };
 
 // Kafelki, przez które nie da się przejść.
 export const SOLID = 'WktsbLPHTfwBCcZXKMGOouyhzlNYURVAQ|jqi0+%$&@*()[]~ąśżńćł-ó!ĄĘÓŚŻŹŃĆ"ź<?>{}/'
   + 'üöäêÊøñåëïõœÜŸÿùú' // przedszkole
-  + 'ŤţşĦĽŕžŴ';         // nad morzem
+  + 'ŤţşĦĽŕžŴ'          // nad morzem
+  + 'ÇÃÂÕÈÉÒÙÖØÌÎ'      // u wujka Ernesta z zewnątrz
+  + 'ČŢšťđďĝğġħŭůň';    // u wujka Ernesta w środku
 
 // Kafelki, na które nie wolno wejść: zamiast tego na chwilę pojawia się ostrzeżenie (TOAST w dialogs.js).
 export const WARN = { '-': 'road', 'Ŵ': 'sea', 'ş': 'dune' };
@@ -353,6 +424,11 @@ export const TOUCH = {
   'Ü': 'artWall', 'Ÿ': 'board', 'ú': 'toyShelf',
   // nad morzem (budkę z lodami obsługuje js/story.js: iceShop)
   'ţ': 'signpost', 'ŕ': 'windbreak', 'ž': 'sandcastle',
+  // u wujka Ernesta (choinkę Č, stół Ţ i zaspę Ì obsługuje js/story.js: tree, supper, snowPile)
+  'Ã': 'wujekHouse', 'Â': 'wujekHouse', 'Õ': 'wujekHouse', 'È': 'wujekHouse', 'É': 'wujekHouse',
+  'Ò': 'neighborHouse', 'Ù': 'gate', 'Ö': 'concreteFence', 'Ø': 'powerBox', 'Î': 'snowman', 'Ç': 'snowSpruce',
+  'š': 'wersalka', 'ť': 'tvXmas', 'đ': 'fridgeXmas', 'ď': 'kitchenSink', 'ĝ': 'wikiBed', 'ğ': 'wardrobeW',
+  'ġ': 'pouf', 'ħ': 'komoda', 'ŭ': 'bike', 'ů': 'dumbbells', 'ň': 'wujekBed',
 };
 
 // Przejścia między mapami: wejście na kafelek `tile` na mapie `map`
@@ -362,6 +438,8 @@ export const TOUCH = {
 // `pack: true` – tędy wychodzi się tylko z plecakiem na plecach (bez niego mama przypomina z góry).
 // `day: true` – tędy wychodzi się tylko w dzień (w nocy mama woła, że czas spać).
 // `dirt: true` – tędy wychodzi się na dwór: Helenka się brudzi i przed snem musi się znowu wykąpać.
+// `warm: true` – tędy wychodzi się na mróz: najpierw Helenka ciepło się ubiera (czapka, szalik, rękawiczki).
+// `undress: true` – tędy wchodzi się do ciepłego domu: Helenka zdejmuje ciepłe ubrania.
 export const DOORS = [
   { map: 'house',   tile: 'D', to: 'out',     x: 5,  y: 5, dir: 'down', pack: true, day: true, dirt: true },
   { map: 'out',     tile: 'd', to: 'house',   x: 20, y: 6, dir: 'left' },
@@ -387,12 +465,18 @@ export const DOORS = [
   // nad morzem: ścieżką przez las z parkingu na molo i z powrotem
   { map: 'plazaParking', tile: 'E', to: 'plaza',        x: 12, y: 1,  dir: 'down' },
   { map: 'plaza',        tile: 'E', to: 'plazaParking', x: 11, y: 13, dir: 'up' },
+  // u wujka Ernesta: drzwi wejściowe (na dwór tylko w ciepłych ubraniach) i schody na piętro
+  { map: 'wujek',       tile: 'Ë', to: 'wujekDom',    x: 14, y: 13, dir: 'up', undress: true },
+  { map: 'wujekDom',    tile: 'D', to: 'wujek',       x: 13, y: 5,  dir: 'down', warm: true, dirt: true },
+  { map: 'wujekDom',    tile: '^', to: 'wujekPietro', x: 12, y: 8,  dir: 'left' },
+  { map: 'wujekPietro', tile: 'v', to: 'wujekDom',    x: 18, y: 12, dir: 'down' },
 ];
 
 // OPELEK – nasze auto. Stoi na chodniku przy ulicy (2 kafelki ó obok siebie).
 // Na każdej mapie, gdzie parkuje: x, y – lewy kafelek auta, exit – gdzie wysiada Helenka,
 // to – dokąd Opelek zwykle jedzie z tej mapy (spod domu rano najpierw do przedszkola:
-// SCHOOL niżej, a po przedszkolu nad morze: BEACH niżej). col – kolor auta.
+// SCHOOL niżej, a po przedszkolu nad morze: BEACH niżej; w Wigilię do wujka Ernesta: XMAS niżej).
+// col – kolor auta.
 // Wiersz pod autem to droga: tędy Opelek przyjeżdża z lewej i odjeżdża w prawo.
 export const OPELEK = {
   // col: '#e5484d',
@@ -402,7 +486,21 @@ export const OPELEK = {
     babcia: { x: 8, y: 9, exit: [8, 8], to: 'out' },
     przedszkole: { x: 8, y: 17, exit: [8, 16], to: 'out' },
     plazaParking: { x: 7, y: 2, exit: [7, 3], to: 'out' },
+    wujek: { x: 11, y: 10, exit: [11, 9], to: 'out' },
   },
+};
+
+// WIGILIA u wujka Ernesta, cioci Danieli i Wiktorii: po nocy, która zapada po obiedzie u babci Dorotki,
+// rano mama zaprasza na Wigilię. Opelek jedzie na mapę `map` (dom z zewnątrz, ogród w śniegu),
+// a w domu (`home`) czeka choinka do ubrania i stół wigilijny. maps – wszystkie mapy u wujka
+// (tam wieczorem robi się ciemno), outdoor – mapy w śniegu (pada śnieg, wszyscy chodzą w czapkach).
+// tree – kafelek choinki, table – stołu, pile – zaspy, z której Helenka lepi śnieżki.
+// seat – wolne krzesło przy stole, na którym Helenka siada do kolacji (pozostali siedzą na krzesłach
+// z NPCS w items.js). lifter – kto podnosi Helenkę do czubka choinki (stoi przy choince).
+// snow – w kogo trzeba trafić śnieżką w bitwie w ogrodzie.
+export const XMAS = {
+  map: 'wujek', home: 'wujekDom', maps: ['wujek', 'wujekDom', 'wujekPietro'], outdoor: ['wujek'],
+  tree: 'Č', table: 'Ţ', pile: 'Ì', seat: [3, 4], lifter: 'tataW', snow: ['wiktoria', 'ernest', 'tataW'],
 };
 
 // NAD MORZEM: po przedszkolu mama, tata i Helenka jadą Opelkiem na parking `parking`,

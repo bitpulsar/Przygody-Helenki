@@ -1,15 +1,17 @@
 // FABUŁA: co się dzieje przy rozmowie z postaciami, zabawie i otwieraniu skrzyni.
-import { G, tile, walkable, map, mamaSleeps, needBath, allCrayons, allNaps, allShells, beachCoins } from './state.js';
+import { G, tile, walkable, map, mamaSleeps, needBath, allCrayons, allNaps, allShells, beachCoins, npcHidden } from './state.js';
 import {
   WEAR_TIME, WEAR, HANG_TIME, HANG, DAD_SPEED, WASH_TIME, DRY_TIME, BRUSH_TIME, BRUSH, SLEEP_TIME,
   RING_EVERY, DRIVE_TIME, FORT_TIME, LUNCH_TIME, DRAW_TIME, PICNIC_TIME, PICNIC,
+  DRESS_TIME, DRESS, LIFT_TIME, LIFT, THROW_TIME, THROW, SUPPER_TIME,
 } from './config.js';
 import {
   TOTAL_STARS, FLOWERS_NEEDED, NAMES, SHELVES, STOCK, TOWELS, KIDS, LIKE_MAX, OREO_PACK, FORT_NEED, SHELL_NEED, ICE_NEED,
+  NPCS, BAUBLE_NEED, CLOTHES, SNOW_MAX,
 } from './data/items.js';
-import { DOORS, TATA, OPELEK, WASH_MAP, SCHOOL, BEACH } from './data/maps.js';
+import { DOORS, TATA, OPELEK, WASH_MAP, SCHOOL, BEACH, XMAS } from './data/maps.js';
 import { TOYS } from './data/rides.js';
-import { lines, TOAST, STAR_HINT } from './data/dialogs.js';
+import { lines, fill, TOAST, STAR_HINT } from './data/dialogs.js';
 import { say, hud, toast, ending, vars } from './ui.js';
 import { beep, jingle, ring, honk, engine } from './audio.js';
 import { duckMusic } from './music.js';
@@ -234,6 +236,39 @@ export function talk(npc) {
       else if (S.q.sprzedawczyni === 2) say(L('aldiCoupon'));
       else say(L('aldiAfter'));
       break;
+
+    // WIGILIA U WUJKA ERNESTA (etapy q.wiktoria w js/state.js)
+    // Wiktoria i wujek Ernest: choinka, bitwa na śnieżki, kolacja i pożegnanie.
+    case 'wiktoria': case 'ernest': {
+      const w = S.q.wiktoria;
+      if (w === 2 && !S.q.choinka) { S.q.choinka = 1; jingle(); say(L('treeStart'), hud); }
+      else if (w === 2) say(L(npc.id + 'Tree'));
+      else if (w === 3) snowTarget(npc);
+      else say(L(npc.id + (w === 4 ? 'Supper' : 'Bye')));
+      break;
+    }
+    // Tata podniesie Helenkę do czubka choinki, w ogrodzie rzuca się śnieżkami, a po kolacji czeka przy Opelku.
+    case 'tataW': {
+      const w = S.q.wiktoria;
+      if (w === 2) say(L('tataTree'));
+      else if (w === 3) snowTarget(npc);
+      else if (w === 4) say(L('tataSupper'));
+      else if (!waitForStars('starsLeftXmasTata')) say(L('tataXmasCar'));
+      break;
+    }
+    // Mama i ciocia Daniela gotują w kuchni wigilijną kolację. Ciocia wie, gdzie są ciepłe rzeczy Wiktorii.
+    case 'mamaW': {
+      const w = S.q.wiktoria;
+      if (w === 5) { if (!waitForStars('starsLeftXmas')) say(L('mamaXmasCar')); }
+      else say(L(w === 2 ? 'mamaKitchen' : w === 3 ? 'mamaSnow' : 'mamaSupper'));
+      break;
+    }
+    case 'daniela': {
+      const w = S.q.wiktoria;
+      if (w === 3) say(L(S.warmKit ? 'danielaSnow' : CLOTHES.every(k => S.inv[k]) ? 'danielaDress' : 'danielaClothes'));
+      else say(L(w === 2 ? 'danielaKitchen' : w === 4 ? 'danielaSupper' : 'danielaBye'));
+      break;
+    }
   }
 }
 
@@ -510,7 +545,7 @@ export function chest() {
 const ready = () => G.S.inv.telescope && allGifts() && G.S.stars >= TOTAL_STARS;
 // Helenka jest u babci, w przedszkolu, nad morzem albo w drodze: na teleskop poczekamy do powrotu do domu.
 const away = () => (G.S.q.babcia >= 2 && G.S.q.babcia <= 5) || (G.S.q.przedszkole >= 1 && G.S.q.przedszkole <= 4)
-  || (G.S.q.plaza >= 2 && G.S.q.plaza <= 3);
+  || (G.S.q.plaza >= 2 && G.S.q.plaza <= 3) || (G.S.q.wiktoria >= 2 && G.S.q.wiktoria <= 5);
 
 // Helenka patrzy przez teleskop w niebo i zapada noc. Teraz trzeba iść spać – sen kończy grę.
 export function checkWin() {
@@ -540,13 +575,16 @@ export function bed(x, y) {
 
 // Rano: Helenka budzi się w łóżeczku i może dokończyć przygody.
 // Wieczorem znowu trzeba będzie się wykąpać i umyć zęby.
+// Pierwszego ranka po obiedzie u babci Dorotki jest Wigilia: mama zaprasza do wujka Ernesta.
 function newDay() {
   const S = G.S;
   S.sleep = null; S.night = false; S.dir = 'down';
   S.clean = false; S.teeth = false;
   G.flash = 1.2; G.needRelease = true;
   [523, 659, 784, 1046, 784, 1318].forEach((f, i) => setTimeout(() => beep(f, 0.12, 'triangle'), i * 120)); // kukuryku!
-  say(L('newDay'), hud);
+  const ls = L('newDay');
+  if (S.q.babcia === 6 && !S.q.wiktoria) { S.q.wiktoria = 1; ls.push(...L('xmasInvite')); }
+  say(ls, hud);
 }
 
 // Zegar zasypiania: kołysanka, ekran ciemnieje, a na końcu sen, czyli ekran końcowy.
@@ -589,6 +627,7 @@ export function warn(key) {
 // OPELEK: rano tata wiezie Helenkę do przedszkola, a po południu przywozi ją z niego mama.
 // Po przedszkolu cała rodzina jedzie nad morze (BEACH w maps.js), a stamtąd po lodach wraca do domu.
 // Do babci jedzie się po telefonie (ale najpierw przedszkole i morze), a do domu po obiedzie (wtedy zapada noc).
+// Następnego ranka jest Wigilia u wujka Ernesta (XMAS w maps.js), skąd wraca się po kolacji (znowu w nocy).
 export function car() {
   const S = G.S, sp = OPELEK.spots[S.map], q = S.q.babcia, p = S.q.przedszkole, pl = S.q.plaza;
   if (!sp) return;
@@ -606,9 +645,15 @@ export function car() {
     if (waitForStars('starsLeftPlaza')) return;
     return say(L('carBeachBack'), () => startDrive(sp, sp.to, 'tata'));
   }
+  if (S.map === XMAS.map) { // u wujka Ernesta: wracamy dopiero po wigilijnej kolacji
+    if (S.q.wiktoria < 5) return say(L('carXmasWait'));
+    if (waitForStars('starsLeftXmas')) return;
+    return say(L('carXmasBack'), () => { S.night = true; startDrive(sp, sp.to, 'tata'); });
+  }
   if (q < 2 || q > 5) { // w domu
     if (p === 0) return say([...L('carSchool'), ...(q === 1 ? L('carSchoolFirst') : [])], () => startDrive(sp, SCHOOL.map, 'tata'));
     if (pl === 1) return say([...L('carBeach'), ...(q === 1 ? L('carBeachFirst') : [])], () => startDrive(sp, BEACH.parking, 'tata'));
+    if (S.q.wiktoria === 1) return say(L('carXmas'), () => startDrive(sp, XMAS.map, 'tata'));
     if (q === 1) return say(L('carGo'), () => startDrive(sp, sp.to, 'tata'));
     return say(L(q === 0 ? 'carHome' : 'carRest'));
   }
@@ -673,6 +718,12 @@ export function tickDrive(dt) {
   if (S.q.plaza === 3) { // znad morza do domu: dzień trwa dalej
     S.q.plaza = 4;
     return say(L('homePlaza'), () => { hud(); checkWin(); });
+  }
+  if (A.to === XMAS.map) { S.q.wiktoria = 2; return say(L('arriveXmas'), hud); }
+  if (S.q.wiktoria === 5) { // od wujka Ernesta do domu: noc. Może to już koniec przygód?
+    S.q.wiktoria = 6; S.warm = false; S.inv.snowball = 0;
+    if (ready()) { S.won = true; jingle(); return say(L('winHome'), hud); }
+    return say(L('homeXmas'), hud);
   }
   if (S.q.babcia === 1) { S.q.babcia = 2; return say(L('arriveBabcia'), hud); }
   // powrót do domu: noc. Może to już koniec przygód?
@@ -902,4 +953,158 @@ export function tickPicnic(dt) {
   S.picnic = null; S.inv.ice = 0; S.q.lody = 2; S.stars++; G.needRelease = true;
   jingle();
   say(L('picnicDone'), () => { S.q.plaza = 3; hud(); checkWin(); }); // mama i tata idą do Opelka
+}
+
+// ---------- WIGILIA U WUJKA ERNESTA ----------
+
+// CHOINKA (XMAS.tree): Helenka wiesza na niej bombki znalezione w domu. Kiedy wiszą wszystkie,
+// tata (XMAS.lifter) podnosi ją do czubka i Helenka zakłada gwiazdę (animacja w js/render.js).
+export function tree() {
+  const S = G.S, q = S.q;
+  if (q.choinka === 2) { beep(440, 0.08, 'triangle'); return say(L(q.wiktoria === 4 ? 'treeGifts' : 'treeDone')); }
+  if (!q.choinka) { beep(440, 0.08, 'triangle'); return say(L('treeLook')); }
+  if (!S.inv.bauble) { beep(440, 0.08, 'triangle'); return say(L('treeNeed')); }
+  S.tree = Math.min(BAUBLE_NEED, S.tree + S.inv.bauble); S.inv.bauble = 0;
+  beep(1318, 0.06, 'triangle'); setTimeout(() => beep(1568, 0.08, 'triangle'), 90); // dzyń, dzyń
+  if (S.tree < BAUBLE_NEED) return say(L('treeHang'), hud);
+  jingle();
+  say([...L('treeHang'), ...L('treeAll')], startLift);
+}
+
+// Tata podchodzi… a właściwie od razu podnosi Helenkę: stoi przy choince (NPCS w items.js).
+function startLift() {
+  const S = G.S;
+  const n = NPCS.find(n => n.id === XMAS.lifter && n.map === S.map && !npcHidden(n));
+  if (!n) return finishTree();
+  S.lift = { t: 0, dur: LIFT_TIME, n };
+  beep(523, 0.1, 'triangle'); setTimeout(() => beep(784, 0.14, 'triangle'), 120); // hop!
+  hud();
+}
+
+// Zegar podnoszenia (części: LIFT w config.js): gwiazda leci na czubek, zapalają się lampki,
+// a na końcu tata stawia Helenkę z powrotem na podłodze.
+export function tickLift(dt) {
+  const S = G.S, A = S.lift;
+  if (!A) return;
+  const u0 = A.t / A.dur;
+  A.t += dt;
+  const u = A.t / A.dur, on = LIFT.place + LIFT.fly;
+  if (u0 < LIFT.place && u >= LIFT.place) beep(988, 0.08, 'triangle'); // fiuu – gwiazda leci
+  if (u0 < on && u >= on) [1046, 1318, 1568, 2093].forEach((f, i) => setTimeout(() => beep(f, 0.08, 'triangle'), i * 70)); // lampki!
+  if (u < 1) return;
+  S.lift = null; G.needRelease = true;
+  finishTree();
+}
+
+// Choinka ubrana: gwiazdka w nagrodę, a potem wszyscy idą rzucać się śnieżkami do ogrodu.
+function finishTree() {
+  const S = G.S;
+  S.q.choinka = 2; S.stars++;
+  jingle();
+  say(L('treeStar'), () => { S.q.wiktoria = 3; S.q.sniezki = 1; hud(); checkWin(); });
+}
+
+// CIEPŁE UBRANIA: drzwi z `warm` (DOORS w maps.js) prowadzą na mróz. Za pierwszym razem trzeba mieć
+// czapkę, szalik i rękawiczki (CLOTHES w items.js), potem Helenka ubiera się przy drzwiach (animacja).
+export function dressUp() {
+  const S = G.S;
+  if (!S.warmKit && !CLOTHES.every(k => S.inv[k])) {
+    beep(660, 0.1, 'triangle'); setTimeout(() => beep(880, 0.14, 'triangle'), 120);
+    return say(L('needWarm'));
+  }
+  const first = !S.warmKit;
+  if (first) { for (const k of CLOTHES) S.inv[k] = 0; S.warmKit = true; }
+  S.dress = { t: 0, dur: DRESS_TIME, first };
+  beep(523, 0.08, 'triangle');
+  hud();
+}
+
+// Zegar ubierania (części: DRESS w config.js): szur – czapka, szur – szalik, szur – rękawiczki, hop!
+export function tickDress(dt) {
+  const S = G.S, A = S.dress;
+  if (!A) return;
+  const u0 = A.t / A.dur;
+  A.t += dt;
+  const u = A.t / A.dur, now = p => u0 < p && u >= p;
+  [DRESS.cap, DRESS.scarf, DRESS.mitts].forEach((p, i) => { if (now(p)) beep(392 + i * 98, 0.06, 'triangle'); });
+  if (now(DRESS.hop)) jingle();
+  if (u < 1) return;
+  S.dress = null; S.warm = true; S.dir = 'down'; G.needRelease = true;
+  hud();
+  if (A.first) say(L('dressFirst'));
+  else toast(TOAST.dress);
+}
+
+// Drzwi z `undress`: w ciepłym domu Helenka zdejmuje ciepłe ubrania (śnieżki topnieją).
+export function undress() {
+  const S = G.S;
+  if (!S.warm) return;
+  S.warm = false; S.inv.snowball = 0;
+  toast(TOAST.undress);
+  hud();
+}
+
+// ZASPA (XMAS.pile): w czasie bitwy na śnieżki Helenka lepi z niej śnieżkę (najwyżej SNOW_MAX naraz).
+export function snowPile() {
+  const S = G.S;
+  if (S.q.wiktoria !== 3) { beep(440, 0.08, 'triangle'); return say(L('snowPile')); }
+  if (S.inv.snowball >= SNOW_MAX) { beep(440, 0.08, 'triangle'); return say(L('snowFull')); }
+  S.inv.snowball++;
+  beep(294, 0.05, 'triangle'); setTimeout(() => beep(349, 0.06, 'triangle'), 80); // chrup, chrup
+  toast(fill(TOAST.snowball, vars()));
+  G.needRelease = true;
+  hud();
+}
+
+// BITWA NA ŚNIEŻKI: Helenka rzuca śnieżką w postać npc, a ta odrzuca (animacja w js/render.js).
+function snowTarget(npc) {
+  const S = G.S;
+  if (!S.inv.snowball) { beep(440, 0.08, 'triangle'); return say(L(npc.id + 'Snow')); }
+  S.inv.snowball--;
+  S.throw = { t: 0, dur: THROW_TIME, n: npc };
+  beep(880, 0.05, 'triangle'); // fiuu
+  hud();
+}
+
+// Zegar rzutu (części: THROW w config.js). Kiedy trafione są wszystkie osoby z XMAS.snow,
+// Helenka wygrywa bitwę i dostaje gwiazdkę, a ciocia woła na wigilijną kolację.
+export function tickThrow(dt) {
+  const S = G.S, A = S.throw;
+  if (!A) return;
+  const u0 = A.t / A.dur;
+  A.t += dt;
+  const u = A.t / A.dur, now = p => u0 < p && u >= p;
+  if (now(THROW.hit) || now(THROW.home)) beep(196, 0.1, 'triangle'); // plask!
+  if (now(THROW.back)) beep(880, 0.05, 'triangle');                 // fiuu – leci z powrotem
+  if (u < 1) return;
+  S.throw = null; G.needRelease = true;
+  const id = A.n.id;
+  if (S.hits[id]) return say(L('snowAgain'), hud);
+  S.hits[id] = true;
+  if (!XMAS.snow.every(k => S.hits[k])) return say(L(id + 'Hit'), hud);
+  S.stars++; S.inv.snowball = 0; S.q.sniezki = 2;
+  jingle();
+  say([...L(id + 'Hit'), ...L('snowDone')], () => { S.q.wiktoria = 4; hud(); checkWin(); });
+}
+
+// STÓŁ WIGILIJNY (XMAS.table, albo wolne krzesło XMAS.seat): kolacja zaczyna się po pierwszej gwiazdce.
+export function supper() {
+  const S = G.S, w = S.q.wiktoria;
+  beep(440, 0.08, 'triangle');
+  if (w > 4) return say(L('supperAfter'));
+  if (w < 4) return say(L('tableWait'));
+  say(L('supperStart'), () => { S.supper = { t: 0, dur: SUPPER_TIME }; });
+}
+
+// Zegar kolacji: łyżki stukają o talerze, a na końcu gwiazdka, prezenty i pora wracać do domu.
+export function tickSupper(dt) {
+  const S = G.S, A = S.supper;
+  if (!A) return;
+  const n0 = Math.floor(A.t * 1.5);
+  A.t += dt;
+  if (Math.floor(A.t * 1.5) > n0 && A.t < A.dur) beep(1568, 0.04, 'triangle'); // dzyń – łyżka
+  if (A.t < A.dur) return;
+  S.supper = null; S.stars++; G.needRelease = true;
+  jingle();
+  say(L('supperDone'), () => { S.q.wiktoria = 5; hud(); checkWin(); });
 }
